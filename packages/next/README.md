@@ -7,6 +7,7 @@ Building blocks every Next.js 16 app here repeats, in one place:
   commit SHA and the dev origins allowlist.
 - **`@cbrl/next/server`** (Route Handlers): an uncached `/api/health` and a CSP
   report endpoint that strips personal data from reported URLs.
+- **`@cbrl/next/pages`** (Client Components): `ErrorPage`, `NotFoundPage`, `GlobalError`.
 - **`@cbrl/next`** (isomorphic, safe in Client Components): `safeNext`, the
   open-redirect guard for `?next=` params.
 
@@ -168,6 +169,32 @@ Returns `raw` only when it is a same-origin path: starts with `/`, not `//` or
 `/\`, no control characters (browsers strip tabs and newlines, turning `/\t/evil.com`
 into `//evil.com`). Otherwise returns `fallback`. `isSafeInternalPath(raw)` is the
 underlying type guard.
+
+## Error and not-found pages
+
+`@cbrl/next/pages` (Client Component entry; optional peers `@cbrl/design`,
+`lucide-react`, `react`) — pt-BR defaults, every string overridable:
+
+```tsx
+// app/error.tsx
+'use client'
+import { ErrorPage } from '@cbrl/next/pages'
+export default function Error({ reset }: { reset: () => void }) {
+  return <ErrorPage reset={reset} homeHref="/" homeLabel="Voltar ao início" />
+}
+
+// app/not-found.tsx
+import { NotFoundPage } from '@cbrl/next/pages'
+export default function NotFound() {
+  return <NotFoundPage homeHref="/" homeLabel="Voltar ao início" />
+}
+
+// app/global-error.tsx — replaces the root layout: import the global CSS here
+;('use client')
+import './globals.css'
+import { GlobalError } from '@cbrl/next/pages'
+export default GlobalError
+```
 
 ## Rolling out an enforced CSP
 

@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsdown'
 
 export default defineConfig({
-  entry: { index: 'src/index.ts' },
+  entry: { index: 'src/index.ts', form: 'src/form.ts' },
   unbundle: true,
   platform: 'neutral',
   dts: true,

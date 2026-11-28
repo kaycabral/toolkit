@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
     // Unit-coverage ratchet (autoUpdate = one-way, só sobe). Seed honesto
     // gravado pelo primeiro run com --coverage.
     coverage: {

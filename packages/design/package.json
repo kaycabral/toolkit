@@ -26,6 +26,7 @@
   ],
   "exports": {
     ".": "./dist/index.js",
+    "./form": "./dist/form.js",
     "./package.json": "./package.json",
     "./globals.css": "./dist/globals.css",
     "./tokens.css": "./dist/tokens.css",
@@ -55,7 +56,13 @@
     "next-themes": "^0.4.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-hook-form": "^7.55.0",
     "tailwindcss": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-hook-form": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
@@ -76,6 +83,7 @@
     "publint": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-hook-form": "^7.92.0",
     "shadcn": "^4.7.0",
     "tailwindcss": "^4.3.0",
     "tsdown": "catalog:",

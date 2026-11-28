@@ -276,6 +276,16 @@ hash and would close the dialog at once. The hook re-states the URL through
 Uncontrolled use: `defaultOpen`/`defaultValue`. Slots: `settings-dialog`,
 `settings-dialog-nav`, `settings-dialog-content`.
 
+### Forms (react-hook-form)
+
+`@cbrl/design/form` ships shadcn's `Form`, `FormField`, `FormItem`, `FormLabel`,
+`FormControl`, `FormDescription`, `FormMessage` and `useFormField`. It needs the
+optional peer `react-hook-form ^7.55`; the root entry never imports it.
+
+```tsx
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@cbrl/design/form'
+```
+
 ## Compatibility contract
 
 Breaking changes ship only as major versions (minor while `0.x`). The public
