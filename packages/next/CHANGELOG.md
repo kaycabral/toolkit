@@ -1,5 +1,11 @@
 # @cbrl/next
 
+## 0.4.0
+
+### Minor Changes
+
+- [#85](https://github.com/kaycabral/toolkit/pull/85) [`27a568f`](https://github.com/kaycabral/toolkit/commit/27a568f0747eaf4a1ba7460092626f685ea27526) Thanks [@kaycabral](https://github.com/kaycabral)! - `ErrorPage` and `GlobalError` accept `retryLabel`, so every string on the pages is overridable (pt-BR default "Tentar de novo").
+
 ## 0.3.0
 
 ### Minor Changes
