@@ -27,6 +27,7 @@
   "exports": {
     ".": "./dist/index.js",
     "./form": "./dist/form.js",
+    "./tokens": "./dist/tokens.js",
     "./package.json": "./package.json",
     "./globals.css": "./dist/globals.css",
     "./tokens.css": "./dist/tokens.css",

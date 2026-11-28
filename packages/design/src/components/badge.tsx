@@ -13,16 +13,29 @@ const badgeVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80',
         destructive:
           'bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20',
-        // Status tones, tinted like `destructive` (shadcn style). Palette colors
-        // (no tokens yet); same hues as StatusDot.
+        // Status variants, tinted like `destructive`; same colors as `tone`.
         success:
-          'bg-emerald-500/15 text-emerald-700 focus-visible:ring-emerald-500/20 dark:text-emerald-300 [a]:hover:bg-emerald-500/25',
+          'bg-success/15 text-success-muted-foreground focus-visible:ring-success/20 [a]:hover:bg-success/25',
         warning:
-          'bg-amber-500/15 text-amber-700 focus-visible:ring-amber-500/20 dark:text-amber-300 [a]:hover:bg-amber-500/25',
-        info: 'bg-sky-500/15 text-sky-700 focus-visible:ring-sky-500/20 dark:text-sky-300 [a]:hover:bg-sky-500/25',
+          'bg-warning/15 text-warning-muted-foreground focus-visible:ring-warning/20 [a]:hover:bg-warning/25',
+        info: 'bg-info/15 text-info-muted-foreground focus-visible:ring-info/20 [a]:hover:bg-info/25',
         outline: 'border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground',
         ghost: 'hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50',
         link: 'text-primary underline-offset-4 hover:underline',
+      },
+      /**
+       * Semantic tint on top of any `variant` (wins over its colors). Use it
+       * for status: `<Badge tone="success">`.
+       */
+      tone: {
+        neutral: 'bg-muted text-muted-foreground [a]:hover:bg-muted/80',
+        success:
+          'bg-success-muted text-success-muted-foreground focus-visible:ring-success/20 [a]:hover:bg-success-muted/80',
+        warning:
+          'bg-warning-muted text-warning-muted-foreground focus-visible:ring-warning/20 [a]:hover:bg-warning-muted/80',
+        info: 'bg-info-muted text-info-muted-foreground focus-visible:ring-info/20 [a]:hover:bg-info-muted/80',
+        destructive:
+          'bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 [a]:hover:bg-destructive/20',
       },
     },
     defaultVariants: {
@@ -34,6 +47,7 @@ const badgeVariants = cva(
 function Badge({
   className,
   variant = 'default',
+  tone,
   asChild = false,
   ...props
 }: React.ComponentProps<'span'> & VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
@@ -43,7 +57,8 @@ function Badge({
     <Comp
       data-slot="badge"
       data-variant={variant}
-      className={cn(badgeVariants({ variant }), className)}
+      data-tone={tone ?? undefined}
+      className={cn(badgeVariants({ variant, tone }), className)}
       {...props}
     />
   )

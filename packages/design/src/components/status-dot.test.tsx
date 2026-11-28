@@ -10,7 +10,7 @@ describe('StatusDot', () => {
     const dot = screen.getByRole('img', { name: 'Online' })
     expect(dot).toHaveAttribute('data-slot', 'status-dot')
     expect(dot).toHaveAttribute('data-tone', 'success')
-    expect(dot).toHaveClass('bg-emerald-500', 'size-2')
+    expect(dot).toHaveClass('bg-success', 'size-2')
   })
 
   it('is decorative without a label and defaults to muted', () => {
@@ -36,6 +36,8 @@ describe('StatusDot', () => {
 
   it('exposes statusDotVariants', () => {
     expect(statusDotVariants({ tone: 'destructive', size: 'sm' })).toContain('bg-destructive')
+    expect(statusDotVariants({ tone: 'success' })).toContain('bg-success')
+    expect(statusDotVariants({ tone: 'neutral' })).toContain('bg-muted-foreground/50')
   })
 
   it('has no accessibility violations', async () => {

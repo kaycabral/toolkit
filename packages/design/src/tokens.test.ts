@@ -47,3 +47,26 @@ describe('surface tokens', () => {
     expect(token(block('@theme'), 'shadow-popup')).toMatch(/rgb\(0 0 0/)
   })
 })
+
+describe('JS tokens export', () => {
+  it('mirrors every :root color in tokens.css', async () => {
+    const { tokens } = await import('./tokens')
+    const light = block(':root')
+    for (const [name, value] of Object.entries(tokens)) {
+      const cssName = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
+      expect(token(light, cssName)).toBe(value.oklch)
+      expect(value.hex).toMatch(/^#[0-9a-f]{6}$/)
+    }
+  })
+
+  it.each([':root', '.dark'])('%s defines every semantic token', (sel) => {
+    const scope = block(sel)
+    for (const n of ['success', 'warning', 'info']) {
+      for (const s of ['', '-foreground', '-muted', '-muted-foreground']) {
+        expect(token(scope, `${n}${s}`)).toMatch(/^oklch\(/)
+      }
+    }
+    expect(token(scope, 'positive')).toMatch(/^oklch\(/)
+    expect(token(scope, 'negative')).toMatch(/^oklch\(/)
+  })
+})
