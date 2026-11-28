@@ -1,7 +1,7 @@
 {
   "name": "@cbrl/next",
   "version": "0.2.0",
-  "description": "Next.js 16 building blocks: security headers with a reporting CSP, commit SHA, dev origins, health and CSP-report route handlers, safeNext.",
+  "description": "Next.js 16 building blocks: security headers with a reporting CSP, commit SHA, dev origins, health and CSP-report route handlers, safeNext, error/not-found pages.",
   "license": "MIT",
   "author": "Kayron Cabral",
   "homepage": "https://github.com/kaycabral/toolkit/tree/main/packages/next#readme",
@@ -25,6 +25,7 @@
   "exports": {
     ".": "./dist/index.mjs",
     "./config": "./dist/config.mjs",
+    "./pages": "./dist/pages.mjs",
     "./server": "./dist/server.mjs",
     "./package.json": "./package.json"
   },
@@ -42,16 +43,34 @@
     "@cbrl/log": "workspace:^"
   },
   "peerDependencies": {
-    "next": "^16.0.0"
+    "@cbrl/design": ">=0.7.0",
+    "lucide-react": ">=0.400.0",
+    "next": "^16.0.0",
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@cbrl/design": {
+      "optional": true
+    },
+    "lucide-react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
+    "@cbrl/design": "workspace:*",
     "@cbrl/eslint-config": "workspace:*",
     "@cbrl/testing": "workspace:*",
     "@cbrl/tsconfig": "workspace:*",
     "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "eslint": "catalog:",
+    "lucide-react": "^1.77.0",
     "next": "^16.4.6",
     "publint": "catalog:",
     "react": "catalog:",
