@@ -40,6 +40,8 @@ export type ErrorPageProps = {
   reset: () => void
   homeHref?: string
   homeLabel?: string
+  /** Label of the button that calls `reset`. */
+  retryLabel?: string
   title?: string
   description?: string
 }
@@ -49,6 +51,7 @@ export function ErrorPage({
   reset,
   homeHref = '/',
   homeLabel = 'Voltar ao início',
+  retryLabel = 'Tentar de novo',
   title = 'Algo deu errado por aqui',
   description = 'Não conseguimos carregar esta página agora. Tente de novo em alguns instantes.',
 }: ErrorPageProps) {
@@ -60,7 +63,7 @@ export function ErrorPage({
       role="alert"
     >
       <Button type="button" onClick={reset}>
-        Tentar de novo
+        {retryLabel}
       </Button>
       <Button asChild variant="outline">
         <Link href={homeHref}>{homeLabel}</Link>
@@ -108,6 +111,7 @@ export function GlobalError({
   lang = 'pt-BR',
   homeHref = '/',
   homeLabel = 'Voltar ao início',
+  retryLabel = 'Tentar de novo',
   title = 'Algo deu errado',
   description = 'Ocorreu um erro inesperado. Tente de novo ou recarregue a página.',
 }: GlobalErrorProps) {
@@ -121,7 +125,7 @@ export function GlobalError({
           role="alert"
         >
           <Button type="button" onClick={reset}>
-            Tentar de novo
+            {retryLabel}
           </Button>
           <Button asChild variant="outline">
             <a href={homeHref}>{homeLabel}</a>
