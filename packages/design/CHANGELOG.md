@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.9.0
+
+### Minor Changes
+
+- [#89](https://github.com/kaycabral/toolkit/pull/89) [`18713c0`](https://github.com/kaycabral/toolkit/commit/18713c052199774b4fd7e9158f86145ba13fbe2e) Thanks [@kaycabral](https://github.com/kaycabral)! - Add layout primitives: `Container` (cva `size` prose/sm/md/lg/xl + `gutter`, `asChild`), `PageHeader` (title, description, actions) with `PageHeaderSkeleton`, and `ThemeToggle` (icon/text variants, pt-BR labels overridable). `SheetContent`, `DialogContent` and `DialogFooter` accept `closeLabel` to localize the built-in close button.
+
 ## 0.8.0
 
 ### Minor Changes
