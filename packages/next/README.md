@@ -180,7 +180,14 @@ underlying type guard.
 'use client'
 import { ErrorPage } from '@cbrl/next/pages'
 export default function Error({ reset }: { reset: () => void }) {
-  return <ErrorPage reset={reset} homeHref="/" homeLabel="Voltar ao início" />
+  return (
+    <ErrorPage
+      reset={reset}
+      homeHref="/"
+      homeLabel="Voltar ao início"
+      retryLabel="Tentar de novo"
+    />
+  )
 }
 
 // app/not-found.tsx

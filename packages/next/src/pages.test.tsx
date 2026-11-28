@@ -57,4 +57,18 @@ describe('GlobalError', () => {
   it('accepts a custom lang', () => {
     expect(renderToStaticMarkup(<GlobalError reset={vi.fn()} lang="en" />)).toContain('lang="en"')
   })
+
+  it('accepts a custom retry label', () => {
+    const view = renderToStaticMarkup(<GlobalError reset={vi.fn()} retryLabel="Try again" />)
+    expect(view).toContain('Try again')
+    expect(view).not.toContain('Tentar de novo')
+  })
+})
+
+describe('ErrorPage retryLabel', () => {
+  it('overrides the retry button text', () => {
+    const view = renderToStaticMarkup(<ErrorPage reset={vi.fn()} retryLabel="Try again" />)
+    expect(view).toContain('Try again')
+    expect(view).not.toContain('Tentar de novo')
+  })
 })
