@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -30,6 +31,22 @@ function Modal({ showCloseButton = true }: { showCloseButton?: boolean }) {
 }
 
 describe('Dialog', () => {
+  it('overrides the close labels with closeLabel', () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent closeLabel="Fechar">
+          <DialogTitle>Editar</DialogTitle>
+          <DialogDescription>Descrição</DialogDescription>
+          <DialogFooter showCloseButton closeLabel="Cancelar">
+            <DialogClose>Ok</DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>,
+    )
+    expect(screen.getByRole('button', { name: 'Fechar' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeInTheDocument()
+  })
+
   it('renders title, description and the default close button when open', () => {
     render(<Modal />)
     expect(screen.getByRole('dialog')).toBeInTheDocument()

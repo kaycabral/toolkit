@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetFooter,
@@ -12,17 +13,23 @@ import {
   SheetTrigger,
 } from './sheet'
 
-function Drawer({ side }: { side?: 'top' | 'right' | 'bottom' | 'left' }) {
+function Drawer({
+  side,
+  closeLabel,
+}: {
+  side?: 'top' | 'right' | 'bottom' | 'left'
+  closeLabel?: string
+}) {
   return (
     <Sheet defaultOpen>
       <SheetTrigger>Abrir</SheetTrigger>
-      <SheetContent side={side}>
+      <SheetContent side={side} closeLabel={closeLabel}>
         <SheetHeader>
           <SheetTitle>Filtros</SheetTitle>
           <SheetDescription>Refine a listagem.</SheetDescription>
         </SheetHeader>
         <SheetFooter>
-          <button type="button">Aplicar</button>
+          <SheetClose>Aplicar</SheetClose>
         </SheetFooter>
       </SheetContent>
     </Sheet>
@@ -30,6 +37,14 @@ function Drawer({ side }: { side?: 'top' | 'right' | 'bottom' | 'left' }) {
 }
 
 describe('Sheet', () => {
+  it('labels the close button with closeLabel (default "Close")', () => {
+    const { unmount } = render(<Drawer />)
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+    unmount()
+    render(<Drawer closeLabel="Fechar menu" />)
+    expect(screen.getByRole('button', { name: 'Fechar menu' })).toBeInTheDocument()
+  })
+
   it('renders the content when open', () => {
     render(<Drawer />)
     expect(screen.getByText('Filtros')).toBeInTheDocument()

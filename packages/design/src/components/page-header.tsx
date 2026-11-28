@@ -1,0 +1,69 @@
+import * as React from 'react'
+
+import { cn } from '../lib/cn'
+import { Skeleton } from './skeleton'
+
+type PageHeaderProps = Omit<React.ComponentProps<'div'>, 'title'> & {
+  /** Page title, rendered as the page's `<h1>`. */
+  title: React.ReactNode
+  /** Optional supporting copy under the title. */
+  description?: React.ReactNode
+  /** Optional trailing actions (buttons, menus), aligned to the end of the row. */
+  actions?: React.ReactNode
+}
+
+/**
+ * Title row of an app page: `<h1>` + optional description on the start side,
+ * optional actions on the end side (wrapping below on narrow screens).
+ * Outer spacing is the caller's job — pass it via `className`.
+ */
+function PageHeader({ title, description, actions, className, ...props }: PageHeaderProps) {
+  return (
+    <div
+      data-slot="page-header"
+      className={cn('flex flex-wrap items-center justify-between gap-2', className)}
+      {...props}
+    >
+      <div className="min-w-0 flex-1">
+        <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{title}</h1>
+        {description ? (
+          <p
+            data-slot="page-header-description"
+            className="text-muted-foreground mt-1 text-sm md:text-base"
+          >
+            {description}
+          </p>
+        ) : null}
+      </div>
+      {actions ? (
+        <div data-slot="page-header-actions" className="flex flex-wrap items-center gap-2">
+          {actions}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+type PageHeaderSkeletonProps = React.ComponentProps<'div'> & {
+  /** Width class of the title bar. */
+  titleWidth?: string
+  /** Width class of the description bar; `null` hides it. */
+  descriptionWidth?: string | null
+}
+
+/** Loading placeholder whose dimensions mirror `PageHeader` (title + description). */
+function PageHeaderSkeleton({
+  titleWidth = 'w-40',
+  descriptionWidth = 'w-64',
+  className,
+  ...props
+}: PageHeaderSkeletonProps) {
+  return (
+    <div data-slot="page-header-skeleton" className={className} {...props}>
+      <Skeleton className={cn('h-6 md:h-7', titleWidth)} />
+      {descriptionWidth ? <Skeleton className={cn('mt-1 h-4 md:h-5', descriptionWidth)} /> : null}
+    </div>
+  )
+}
+
+export { PageHeader, PageHeaderSkeleton, type PageHeaderProps, type PageHeaderSkeletonProps }
