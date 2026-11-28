@@ -6,6 +6,7 @@ export default defineConfig({
     config: 'src/config.ts',
     server: 'src/server.ts',
     pages: 'src/pages.tsx',
+    analytics: 'src/analytics.tsx',
   },
   platform: 'node',
   dts: true,

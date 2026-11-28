@@ -8,6 +8,8 @@ Building blocks every Next.js 16 app here repeats, in one place:
 - **`@cbrl/next/server`** (Route Handlers): an uncached `/api/health` and a CSP
   report endpoint that strips personal data from reported URLs.
 - **`@cbrl/next/pages`** (Client Components): `ErrorPage`, `NotFoundPage`, `GlobalError`.
+- **`@cbrl/next/analytics`** (Client Component): `WebAnalytics`, cookieless Vercel
+  Web Analytics that strips query/fragment and redacts private ids from URLs.
 - **`@cbrl/next`** (isomorphic, safe in Client Components): `safeNext`, the
   open-redirect guard for `?next=` params.
 
@@ -202,6 +204,26 @@ import './globals.css'
 import { GlobalError } from '@cbrl/next/pages'
 export default GlobalError
 ```
+
+## Web Analytics
+
+`@cbrl/next/analytics` (Client Component entry; optional peer `@vercel/analytics`).
+`<Analytics />` with a `beforeSend` that never lets the query string or fragment
+leave the browser (OAuth codes, tokens, filters) and replaces the private ids of
+the listed routes by their placeholder. First match wins, so list static siblings
+before the dynamic rule. Unparseable URLs drop the event.
+
+```tsx
+// app/layout.tsx
+import { WebAnalytics } from '@cbrl/next/analytics'
+
+;<WebAnalytics redactRoutes={['/orders/new', '/orders/[id]', '/invites/[orgId]/[inviteId]']} />
+// /orders/42/edit?tab=x → /orders/[id]/edit
+```
+
+`beforeSend` runs after the redaction with the redacted event (return `null` to
+drop it). `redactAnalyticsUrl(url, routes)` and `createAnalyticsBeforeSend(routes,
+hook)` are exported for tests and custom wiring.
 
 ## Rolling out an enforced CSP
 

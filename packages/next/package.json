@@ -1,7 +1,7 @@
 {
   "name": "@cbrl/next",
   "version": "0.4.0",
-  "description": "Next.js 16 building blocks: security headers with a reporting CSP, commit SHA, dev origins, health and CSP-report route handlers, safeNext, error/not-found pages.",
+  "description": "Next.js 16 building blocks: security headers with a reporting CSP, commit SHA, dev origins, health and CSP-report route handlers, safeNext, error/not-found pages, redacted Vercel Web Analytics.",
   "license": "MIT",
   "author": "Kayron Cabral",
   "homepage": "https://github.com/kaycabral/toolkit/tree/main/packages/next#readme",
@@ -18,12 +18,14 @@
     "nextjs",
     "csp",
     "security-headers",
-    "health-check"
+    "health-check",
+    "analytics"
   ],
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": "./dist/index.mjs",
+    "./analytics": "./dist/analytics.mjs",
     "./config": "./dist/config.mjs",
     "./pages": "./dist/pages.mjs",
     "./server": "./dist/server.mjs",
@@ -43,12 +45,16 @@
     "@cbrl/log": "workspace:^"
   },
   "peerDependencies": {
+    "@vercel/analytics": ">=2.0.0",
     "@cbrl/design": ">=0.8.0",
     "lucide-react": ">=0.400.0",
     "next": "^16.0.0",
     "react": "^19.0.0"
   },
   "peerDependenciesMeta": {
+    "@vercel/analytics": {
+      "optional": true
+    },
     "@cbrl/design": {
       "optional": true
     },
@@ -68,6 +74,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@vercel/analytics": "^2.0.1",
     "@vitest/coverage-v8": "catalog:",
     "eslint": "catalog:",
     "lucide-react": "^1.77.0",
