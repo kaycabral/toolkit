@@ -181,6 +181,59 @@ import { ChevronDown } from 'lucide-react'
 </ButtonGroup>
 ```
 
+### Page layout
+
+`Container` centers content and caps its width; `gutter` adds the horizontal
+padding (vertical spacing stays with the caller). Use `asChild` to render a
+semantic element.
+
+| `size`  | max width        |     | `gutter` | padding                  |
+| ------- | ---------------- | --- | -------- | ------------------------ |
+| `prose` | 840px            |     | `none`   | — (default)              |
+| `sm`    | 1120px           |     | `sm`     | `px-6`                   |
+| `md`    | 1200px (default) |     | `md`     | `px-6 sm:px-10 lg:px-14` |
+| `lg`    | 1280px           |     |          |                          |
+| `xl`    | 1600px           |     |          |                          |
+
+```tsx
+import { Container, PageHeader, PageHeaderSkeleton, Button } from '@cbrl/design'
+
+<Container asChild size="xl" className="px-4 py-5 md:px-6 md:py-8">
+  <main>
+    <PageHeader
+      title="Imóveis"
+      description="Gerencie seus imóveis."
+      actions={<Button>Novo imóvel</Button>}
+      className="mb-6 md:mb-8"
+    />
+  </main>
+</Container>
+
+// loading.tsx
+<PageHeaderSkeleton titleWidth="w-32" descriptionWidth={null} />
+```
+
+### Theme toggle
+
+`ThemeToggle` flips light/dark through `next-themes` (mount `ThemeProvider`).
+`variant="icon"` (default) is a ghost sun/moon button; `variant="text"` is a mono
+uppercase label. Labels default to pt-BR and are overridable via `labels`.
+
+```tsx
+<ThemeToggle
+  variant="text"
+  labels={{
+    light: 'light',
+    dark: 'dark',
+    switchToLight: 'Switch to light theme',
+    switchToDark: 'Switch to dark theme',
+  }}
+/>
+```
+
+`SheetContent`, `DialogContent` and `DialogFooter` take `closeLabel` to localize
+their built-in close button (default `"Close"`).
+
 ### App shell
 
 `AppShell` renders the whole authenticated layout (collapsible sidebar with brand,
