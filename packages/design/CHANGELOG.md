@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.7.0
+
+### Minor Changes
+
+- [#81](https://github.com/kaycabral/toolkit/pull/81) [`46f8aa9`](https://github.com/kaycabral/toolkit/commit/46f8aa967268a27c16911220c4365cb1b90d7f0d) Thanks [@kaycabral](https://github.com/kaycabral)! - Add `@cbrl/design/form`: react-hook-form bindings (`Form`, `FormField`, `FormItem`, `FormLabel`, `FormControl`, `FormDescription`, `FormMessage`, `useFormField`). `react-hook-form` is an optional peer dependency, so it lives in its own entry and the root entry keeps working without it.
+
 ## 0.6.3
 
 ### Patch Changes

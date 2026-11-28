@@ -1,5 +1,16 @@
 # @cbrl/next
 
+## 0.3.0
+
+### Minor Changes
+
+- [#81](https://github.com/kaycabral/toolkit/pull/81) [`46f8aa9`](https://github.com/kaycabral/toolkit/commit/46f8aa967268a27c16911220c4365cb1b90d7f0d) Thanks [@kaycabral](https://github.com/kaycabral)! - Add `@cbrl/next/pages` (client-safe): `ErrorPage`, `NotFoundPage` and `GlobalError` screens built on `@cbrl/design`, with pt-BR default copy. `@cbrl/design`, `lucide-react` and `react` are optional peers needed only by this entry.
+
+### Patch Changes
+
+- Updated dependencies [[`46f8aa9`](https://github.com/kaycabral/toolkit/commit/46f8aa967268a27c16911220c4365cb1b90d7f0d)]:
+  - @cbrl/design@0.7.0
+
 ## 0.2.0
 
 ### Minor Changes
