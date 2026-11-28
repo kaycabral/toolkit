@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.8.0
+
+### Minor Changes
+
+- [#83](https://github.com/kaycabral/toolkit/pull/83) [`379bc70`](https://github.com/kaycabral/toolkit/commit/379bc7083fcea537a1b0bf50e899a5a6e163d506) Thanks [@kaycabral](https://github.com/kaycabral)! - Add semantic color tokens (`success`, `warning`, `info` with `-foreground`, `-muted` and `-muted-foreground`; `positive`/`negative` for finance amounts) in light and dark, a `tone` prop on `Badge` and `neutral` tone on `StatusDot` (both now token-based), and a `@cbrl/design/tokens` JS export with light-theme hex/oklch values for OG images and emails.
+
 ## 0.7.0
 
 ### Minor Changes

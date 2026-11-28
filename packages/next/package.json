@@ -43,7 +43,7 @@
     "@cbrl/log": "workspace:^"
   },
   "peerDependencies": {
-    "@cbrl/design": ">=0.7.0",
+    "@cbrl/design": ">=0.8.0",
     "lucide-react": ">=0.400.0",
     "next": "^16.0.0",
     "react": "^19.0.0"
