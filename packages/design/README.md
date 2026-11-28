@@ -99,8 +99,8 @@ pass a localized `overflowLabel`). Without `max` it renders every child, as befo
 
 ### Status
 
-`StatusDot` is a small status indicator: `tone` (`success`, `warning`,
-`destructive`, `info`, `muted`), `size` (`sm`, `default`, `lg`) and an optional
+`StatusDot` is a small status indicator: `tone` (`neutral`, `success`,
+`warning`, `destructive`, `info`; `muted` is an alias of `neutral`), `size` (`sm`, `default`, `lg`) and an optional
 `pulse` ring (off under reduced motion). Give it a `label` when nothing next to
 it says the status; without one it is decorative (`aria-hidden`).
 
@@ -111,9 +111,36 @@ it says the status; without one it is decorative (`aria-hidden`).
 <StatusDot tone="destructive" label="Falha na sincronização" />
 ```
 
-`Badge` has the same tones as tinted variants for status text:
-`<Badge variant="success">Ativo</Badge>` (`warning`, `info`, and the existing
-`destructive`, `secondary` for neutral).
+`Badge` takes the same `tone` (`neutral`, `success`, `warning`, `info`,
+`destructive`) as a soft tint for status text: `<Badge tone="success">Ativo</Badge>`.
+The older `variant="success" | "warning" | "info"` keep working.
+
+### Semantic color tokens
+
+Use these instead of raw palette colors (`green-600`, `red-500`, `amber-*`) when
+the color means something. All have light and dark values and are Tailwind
+utilities (`bg-success`, `text-negative`, `border-warning`, ...):
+
+| Token                                                                    | Use                                                  |
+| ------------------------------------------------------------------------ | ---------------------------------------------------- |
+| `success`, `success-foreground`                                          | Solid fill for OK/done/active, text on it            |
+| `warning`, `warning-foreground`                                          | Solid fill for pending/attention, text on it         |
+| `info`, `info-foreground`                                                | Solid fill for informational/in progress, text on it |
+| `success-muted`, `success-muted-foreground` (also `warning-*`, `info-*`) | Soft banner/badge fill and the text on it            |
+| `destructive`                                                            | Errors and destructive actions (existing)            |
+| `positive`, `negative`                                                   | Finance amounts: income vs expense (`text-positive`) |
+
+Every foreground pair and `positive`/`negative` on the page meet WCAG AA (4.5:1).
+
+For places CSS variables do not reach (OG images, emails), the light-theme
+values are exported as plain strings:
+
+```ts
+import { tokens } from '@cbrl/design/tokens'
+
+tokens.success.hex // '#008236'
+tokens.negative.oklch // 'oklch(0.577 0.245 27.325)'
+```
 
 ### Button group
 

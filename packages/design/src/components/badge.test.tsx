@@ -25,6 +25,14 @@ describe('Badge', () => {
     }
   })
 
+  it('applies a semantic tone over the default variant', () => {
+    render(<Badge tone="success">Ativo</Badge>)
+    const badge = screen.getByText('Ativo')
+    expect(badge).toHaveAttribute('data-tone', 'success')
+    expect(badge.className).toContain('bg-success-muted')
+    expect(badge.className).not.toContain('bg-primary')
+  })
+
   it('renders as a child element when asChild is set', () => {
     render(
       <Badge asChild>

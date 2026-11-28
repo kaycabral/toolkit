@@ -3,16 +3,17 @@ import * as React from 'react'
 
 import { cn } from '../lib/cn'
 
-// Tone colors match the Badge status variants (success/warning/info use the
-// Tailwind palette, destructive the token), so a dot and a badge of the same
-// tone read as one status.
+// Tone colors come from the semantic tokens, like Badge `tone`, so a dot and
+// a badge of the same tone read as one status.
 const statusDotVariants = cva('relative inline-flex shrink-0 rounded-full', {
   variants: {
     tone: {
-      success: 'bg-emerald-500 dark:bg-emerald-400',
-      warning: 'bg-amber-500 dark:bg-amber-400',
+      neutral: 'bg-muted-foreground/50',
+      success: 'bg-success',
+      warning: 'bg-warning',
       destructive: 'bg-destructive',
-      info: 'bg-sky-500 dark:bg-sky-400',
+      info: 'bg-info',
+      /** Alias of `neutral`, kept for compatibility. */
       muted: 'bg-muted-foreground/50',
     },
     size: {
