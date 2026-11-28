@@ -1,5 +1,11 @@
 # @cbrl/next
 
+## 0.5.0
+
+### Minor Changes
+
+- [#87](https://github.com/kaycabral/toolkit/pull/87) [`4db2df7`](https://github.com/kaycabral/toolkit/commit/4db2df74c84949816a4ee4a99d2f41970ea15fe2) Thanks [@kaycabral](https://github.com/kaycabral)! - Add `@cbrl/next/analytics` with `WebAnalytics`: Vercel Web Analytics whose URLs drop query string and fragment and redact private ids of the listed routes, plus an optional extra `beforeSend` hook. `@vercel/analytics` is an optional peer.
+
 ## 0.4.0
 
 ### Minor Changes
