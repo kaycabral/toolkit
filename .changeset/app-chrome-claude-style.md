@@ -13,6 +13,7 @@ App chrome and settings like the Claude app.
 - `Avatar` gets `shape="square"` (for businesses, spaces) and `AvatarFallback` a `colorSeed` that paints a stable color per id; `DropdownMenuItem` gets `variant="highlight"` (blue label) for creation actions.
 - Settings rows: `SettingsItem` gets `htmlFor`, `leading` (icon/avatar), `layout="stacked"`, `as="li"` and the standard compact width for inputs/selects; `SettingsGroup` gets `listLabel`; new `SettingsEmpty`. `AlertDialogAction` takes a `variant`. New `DropdownMenuAccountHeader` (the `UserMenu` header) for app-composed account menus.
 - `Table variant="settings"`: the Claude-app list inside a settings group (small muted header, 44px rows, edges aligned, no hover fill).
+- `useAutosaveForm`: settings fields that save themselves (blur/Enter, Escape undoes — the settings dialog no longer closes on that Escape, select/switch on change), with a confirmation toast and `onSaved`.
 - Tooltips open after 500ms by default (was 0), so clicking a button does not flash its tooltip; `AppShell` no longer forces 0.
 - Sidebar texts are pt-BR ("Alternar barra lateral", "Barra lateral").
 - `ThemeProvider` defaults to `attribute="class"`, `defaultTheme="system"`, `enableSystem`.

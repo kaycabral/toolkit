@@ -260,6 +260,11 @@ export {
   type AppToolbarLabels,
 } from './components/sidebar-peek'
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip'
+export {
+  useAutosaveForm,
+  type AutosaveFormOptions,
+  type AutosaveResult,
+} from './hooks/use-autosave-form'
 export { useElementSize, type ElementSize } from './hooks/use-element-size'
 export { useHashSection, type HashSection } from './hooks/use-hash-section'
 export { useIsMobile } from './hooks/use-mobile'

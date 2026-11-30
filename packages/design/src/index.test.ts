@@ -221,6 +221,7 @@ describe('public API surface', () => {
         "statusDotVariants",
         "tabsListVariants",
         "typographyVariants",
+        "useAutosaveForm",
         "useElementSize",
         "useHashSection",
         "useIsMobile",

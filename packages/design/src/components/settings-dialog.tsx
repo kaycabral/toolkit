@@ -3,6 +3,7 @@
 import { Search, X } from 'lucide-react'
 import * as React from 'react'
 
+import { isDirtyField } from '../hooks/use-autosave-form'
 import { useScrollStrip } from '../hooks/use-scroll-strip'
 import { cn } from '../lib/cn'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './dialog'
@@ -158,6 +159,12 @@ export function SettingsDialog<K extends string>({
         )}
         onOpenAutoFocus={(event) => event.preventDefault()}
         onEscapeKeyDown={(event) => {
+          // A field with an unsaved edit: this Escape undoes it (the field
+          // handles that, e.g. `useAutosaveForm`), it does not close.
+          if (isDirtyField(document.activeElement)) {
+            event.preventDefault()
+            return
+          }
           // Clear the search first; a second Escape closes the dialog.
           if (query === '') return
           event.preventDefault()

@@ -135,6 +135,20 @@ describe('SettingsDialog', () => {
     expect(screen.getByText('Outra')).toBeInTheDocument()
   })
 
+  it('lets Escape undo a field edit instead of closing', async () => {
+    const onOpenChange = vi.fn()
+    render(
+      <SettingsDialog open onOpenChange={onOpenChange} sections={SECTIONS}>
+        <label htmlFor="f">Campo</label>
+        <input id="f" defaultValue="a" />
+      </SettingsDialog>,
+    )
+    const field = screen.getByLabelText('Campo')
+    await userEvent.type(field, 'b')
+    await userEvent.keyboard('{Escape}')
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
   it('separates section groups with a divider', () => {
     render(
       <SettingsDialog
