@@ -407,7 +407,16 @@ and select triggers at the standard compact width; `layout="stacked"` puts a
 large control (a textarea) under the label. For a variable set of rows (units,
 rules) give the group a `listLabel` and render `SettingsItem as="li"`; an empty
 group shows `SettingsEmpty`. Small actions go in the group's `action`, never as
-big buttons at the end. Account menus composed by apps start with
+big buttons at the end. Fields that save themselves (no "Salvar" button) use `useAutosaveForm({ submit,
+successMessage, onSaved })`: spread `formProps` on the `<form>`; text fields
+(uncontrolled, with `defaultValue`) save on blur or Enter and Escape undoes;
+selects, switches and pickers call `saveSoon()` after changing. A value set
+by a picker goes in a hidden input controlled by state (`value={state}`), then
+`saveSoon()` — an uncontrolled hidden input is reset by React's re-render
+before the save reads it. Pass the router's refresh as `onSaved` when the
+page must reload its data.
+
+Account menus composed by apps start with
 `DropdownMenuAccountHeader` (the `UserMenu` header) and use `USER_MENU_WIDTH`.
 
 Texts default to pt-BR; override them with `labels` (`title`, `nav`, `search`,
