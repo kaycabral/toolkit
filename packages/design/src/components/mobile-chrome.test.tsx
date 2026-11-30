@@ -5,6 +5,7 @@ import { Building2, CalendarDays, User } from 'lucide-react'
 import { ThemeProvider } from 'next-themes'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { AppBarActions, AppBarButton } from './app-bar'
 import { AppShell } from './app-shell'
 import { PageHeader } from './page-header'
 import { SettingsDialog, SettingsGroup, SettingsItem } from './settings-dialog'
@@ -136,6 +137,26 @@ describe('SettingsDialog phone home extras', () => {
     expect(screen.getByRole('button', { name: 'Aparência' })).toBeInTheDocument()
     expect(screen.getByRole('radiogroup', { name: 'Aparência' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Encerrar' })).toBeInTheDocument()
+  })
+
+  it("puts a section's AppBarActions on the settings bar", async () => {
+    const user = userEvent.setup()
+    const onAdd = vi.fn()
+    render(
+      <ThemeProvider attribute="class">
+        <SettingsDialog defaultOpen sections={[{ key: 'contas', label: 'Contas', group: 'app' }]}>
+          <AppBarActions>
+            <AppBarButton aria-label="Nova conta" onClick={onAdd}>
+              +
+            </AppBarButton>
+          </AppBarActions>
+        </SettingsDialog>
+      </ThemeProvider>,
+    )
+    expect(screen.queryByRole('button', { name: 'Nova conta' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Contas' }))
+    await user.click(screen.getByRole('button', { name: 'Nova conta' }))
+    expect(onAdd).toHaveBeenCalledOnce()
   })
 
   it('names a section by its mobileLabel and drops a group title the bar repeats', async () => {

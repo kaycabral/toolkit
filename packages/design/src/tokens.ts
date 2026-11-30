@@ -10,6 +10,8 @@ export const tokens = {
   cardForeground: { oklch: 'oklch(0.145 0 0)', hex: '#0a0a0a' },
   popover: { oklch: 'oklch(1 0 0)', hex: '#ffffff' },
   popoverForeground: { oklch: 'oklch(0.145 0 0)', hex: '#0a0a0a' },
+  sheet: { oklch: 'oklch(0.965 0 0)', hex: '#f3f3f3' },
+  sheetRaised: { oklch: 'oklch(1 0 0)', hex: '#ffffff' },
   primary: { oklch: 'oklch(0.205 0 0)', hex: '#171717' },
   primaryForeground: { oklch: 'oklch(0.985 0 0)', hex: '#fafafa' },
   secondary: { oklch: 'oklch(0.97 0 0)', hex: '#f5f5f5' },

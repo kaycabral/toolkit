@@ -1,6 +1,7 @@
 import { expectNoA11yViolations } from '@cbrl/testing/a11y'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import * as React from 'react'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -92,6 +93,34 @@ describe('DropdownMenu', () => {
       'data-variant',
       'highlight',
     )
+  })
+
+  it('reopens collapsed after a pick inside a drill closed it', async () => {
+    const user = userEvent.setup()
+    function Picker() {
+      const [value, setValue] = React.useState('padrao')
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger>Filtros</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>Selecionar</DropdownMenuItem>
+            <DropdownMenuDrill label="Ordenar por" value={value}>
+              <DropdownMenuRadioGroup value={value} onValueChange={setValue}>
+                <DropdownMenuRadioItem value="padrao">Padrão</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="az">Alfabética</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuDrill>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )
+    }
+    render(<Picker />)
+    await user.click(screen.getByRole('button', { name: 'Filtros' }))
+    await user.click(screen.getByRole('menuitem', { name: /Ordenar por/ }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'Alfabética' }))
+    await user.click(screen.getByRole('button', { name: 'Filtros' }))
+    expect(screen.getByRole('menu')).not.toHaveAttribute('data-drill')
+    expect(screen.getByRole('menuitem', { name: /Ordenar por\s*az/ })).toBeInTheDocument()
   })
 
   it('renders a portal of its own', () => {

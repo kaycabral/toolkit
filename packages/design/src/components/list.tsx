@@ -30,7 +30,8 @@ const listVariants = cva('group/list flex flex-col', {
     // frame — they breathe). `bordered={false}` is a plain spaced stack (e.g.
     // inside an existing Card).
     bordered: {
-      true: 'overflow-hidden rounded-md border',
+      // Phones: plain rows on the page, as the Claude app's project list.
+      true: 'overflow-hidden rounded-md border max-md:overflow-visible max-md:rounded-none max-md:border-0',
       false: 'gap-1',
     },
   },
@@ -43,27 +44,30 @@ const listVariants = cva('group/list flex flex-col', {
 // the frame on both sides (`inset-x-4`) so it never touches the rounded border.
 // Hidden on the last row.
 const BORDERED_ROW =
-  'relative after:bg-border after:pointer-events-none after:absolute after:inset-x-4 after:bottom-0 after:h-px last:after:hidden'
+  'relative after:bg-border after:pointer-events-none after:absolute after:inset-x-4 after:bottom-0 after:h-px last:after:hidden max-md:after:hidden'
 
 // `min-h-16` (4rem / 64px) pins a uniform row height across every list so
 // navigating between them doesn't flick. It's the nearest step on the spacing
 // scale that clears a two-line row (leading size-9 + title + description, ~61px
 // natural); a title-only row (e.g. customers) would otherwise render shorter.
 // On-scale on purpose — no arbitrary `min-h-[…]`.
-const listItemVariants = cva('flex min-h-16 items-center gap-3 px-4 py-3 text-sm', {
-  variants: {
-    // `interactive` rows respond to hover/focus and signal clickability — used
-    // when a whole row is a link/button. Note: don't combine with the `actions`
-    // slot (a ⋯ menu nested inside a row-level link is invalid).
-    interactive: {
-      true: 'hover:bg-accent/40 focus-visible:ring-ring/50 cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset',
-      false: '',
+const listItemVariants = cva(
+  'flex min-h-16 items-center gap-3 px-4 py-3 text-sm max-md:gap-4 max-md:px-0',
+  {
+    variants: {
+      // `interactive` rows respond to hover/focus and signal clickability — used
+      // when a whole row is a link/button. Note: don't combine with the `actions`
+      // slot (a ⋯ menu nested inside a row-level link is invalid).
+      interactive: {
+        true: 'hover:bg-accent/40 focus-visible:ring-ring/50 cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset',
+        false: '',
+      },
+    },
+    defaultVariants: {
+      interactive: false,
     },
   },
-  defaultVariants: {
-    interactive: false,
-  },
-})
+)
 
 function ListItem({
   className,
@@ -128,7 +132,10 @@ function ListItemTitle({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="list-item-title"
-      className={cn('truncate text-sm leading-snug font-medium', className)}
+      className={cn(
+        'truncate text-sm leading-snug font-medium max-md:text-base max-md:font-normal',
+        className,
+      )}
       {...props}
     />
   )
@@ -138,7 +145,7 @@ function ListItemDescription({ className, ...props }: React.ComponentProps<'div'
   return (
     <div
       data-slot="list-item-description"
-      className={cn('text-muted-foreground truncate text-xs', className)}
+      className={cn('text-muted-foreground truncate text-xs max-md:text-sm', className)}
       {...props}
     />
   )
