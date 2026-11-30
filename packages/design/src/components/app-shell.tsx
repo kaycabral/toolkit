@@ -238,7 +238,10 @@ export function AppShell({
     <TooltipProvider>
       <SidebarProvider defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
         <SidebarPeekProvider>
-          {peek ? (
+          {/* Desktop only, on the same JS signal as the headers: at the md edge
+              (CSS desktop, JS phone) its `md:flex` would otherwise cover the
+              phone menu button. */}
+          {peek && mobileState !== true ? (
             <AppToolbar labels={toolbarLabels} className={desktopBar ? 'h-14' : 'h-12'} />
           ) : null}
           {peek ? (

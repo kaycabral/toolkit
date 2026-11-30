@@ -41,6 +41,10 @@ describe('AppShell mobileAccount', () => {
     await user.click(avatar)
     expect(onOpen).toHaveBeenCalledOnce()
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    // The desktop toolbar (toggle/back/forward) is not rendered on phones: at
+    // the md edge its CSS would show it over the phone menu button.
+    expect(screen.queryByRole('button', { name: /barra lateral/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument()
   })
 })
 
