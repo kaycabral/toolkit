@@ -11,6 +11,22 @@ export type HashSection<K extends string> = {
   close: () => void
 }
 
+// Asks mounted `useHashSection`s to re-read the hash (see `openHashSection`).
+const RESYNC = 'cbrl:hash-section'
+
+/**
+ * Opens `#<prefix>/<section>` from code (an avatar, a shortcut). Setting
+ * `location.hash` to the value it already has fires no `hashchange` — and the
+ * hash can be back in the URL while the section is closed (Next.js restores
+ * its stored URL after a server action refresh) — so in that case the hook is
+ * told to re-read it instead.
+ */
+export function openHashSection(prefix: string, section: string): void {
+  const hash = `#${prefix}/${encodeURIComponent(section)}`
+  if (window.location.hash === hash) window.dispatchEvent(new Event(RESYNC))
+  else window.location.hash = hash
+}
+
 function parse(hash: string, prefix: string, keys?: readonly string[]): string | null {
   const head = `#${prefix}/`
   if (!hash.startsWith(head)) return null
@@ -48,9 +64,24 @@ export function useHashSection(prefix: string, keys?: readonly string[]): HashSe
       }
       sync()
     }
+    // A link to the section the URL already holds (`<a href="#…">`) fires no
+    // `hashchange` either: re-read once the click has run.
+    const onClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null
+      const href = link?.getAttribute('href')
+      if (href?.startsWith(`#${prefix}/`) && href === window.location.hash) {
+        window.setTimeout(sync, 0)
+      }
+    }
     sync()
     window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
+    window.addEventListener(RESYNC, sync)
+    document.addEventListener('click', onClick)
+    return () => {
+      window.removeEventListener('hashchange', onHashChange)
+      window.removeEventListener(RESYNC, sync)
+      document.removeEventListener('click', onClick)
+    }
   }, [prefix, keysId])
 
   const open = React.useCallback(

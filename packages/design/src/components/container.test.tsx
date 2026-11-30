@@ -30,7 +30,7 @@ describe('Container', () => {
       </Container>,
     )
     const el = screen.getByText('x')
-    expect(el.className).toContain('lg:px-14')
+    expect(el).toHaveClass('px-4', 'md:px-6')
     expect(el.className).toContain('py-4')
   })
 
