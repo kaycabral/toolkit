@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.13.0
+
+### Minor Changes
+
+- [#104](https://github.com/kaycabral/toolkit/pull/104) [`76e602d`](https://github.com/kaycabral/toolkit/commit/76e602dba965073b71856aa3e9ec0934afffd72b) Thanks [@kaycabral](https://github.com/kaycabral)! - Phones, Claude app style: `List` drops its card and dividers for plain rows; `--sheet` / `--sheet-raised` tokens give modal sheets (settings, create dialogs) a tone apart from the page; `CreateDialog` (✕, title, round ✓; pill fields) plus `SheetBar` and `SHEET_DIALOG_CLASS` for screens with their own form; a settings section's `AppBarActions` land on the settings bar; and a `DropdownMenuDrill` left open no longer reopens the menu empty.
+
 ## 0.12.0
 
 ### Minor Changes
