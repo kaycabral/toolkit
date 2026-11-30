@@ -100,6 +100,8 @@ export type SettingsDialogProps<K extends string = string> = {
   about?: SettingsAbout
   /** Phones: the workspace switcher on top (replaces the `account` card). */
   workspaces?: SettingsWorkspaces
+  /** Phones: a second level right under the workspaces (units, branches); give it a `title`. */
+  units?: SettingsWorkspaces
   /**
    * Phones: the theme tiles (Claro / Escuro / Sistema) right in the home, at
    * the end. Pass the key of the app's appearance section to drop it there.
@@ -179,6 +181,7 @@ export function SettingsDialog<K extends string>({
   account,
   about,
   workspaces,
+  units,
   appearance,
   signOut,
   groupLabels,
@@ -232,6 +235,7 @@ export function SettingsDialog<K extends string>({
             }
             extras={{
               workspaces,
+              units,
               signOut,
               groupLabels,
               appearance: appearance

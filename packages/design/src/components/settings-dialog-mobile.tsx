@@ -27,6 +27,8 @@ import {
 /** What the phone home shows besides the sections. */
 export type MobileSettingsExtras = {
   workspaces?: SettingsWorkspaces
+  /** Second level right under the workspaces (units, branches). */
+  units?: SettingsWorkspaces
   appearance?: SettingsAppearanceLabels
   signOut?: SettingsSignOut
   /** Headings of the section groups, by `group` (else the group itself). */
@@ -273,6 +275,7 @@ function SettingsHome<K extends string>({
   return (
     <nav aria-label={label} className="grid gap-6 px-4 pt-2 pb-8">
       {top}
+      {extras.units ? <WorkspacesCard workspaces={extras.units} /> : null}
       {groupSections(sections).map((group, index) => (
         <section key={group.label ?? index} className="grid gap-2">
           {group.label ? (

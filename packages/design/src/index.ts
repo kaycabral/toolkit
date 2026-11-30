@@ -10,6 +10,7 @@ export {
 
 export {
   AppShell,
+  type AppShellAction,
   type AppShellMobileAccount,
   type AppShellNavLink,
   type AppShellProps,

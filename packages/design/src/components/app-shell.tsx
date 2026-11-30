@@ -40,6 +40,45 @@ export type AppShellNavLink = (
   props: { onNavigate: () => void; children: React.ReactNode },
 ) => React.ReactNode
 
+/**
+ * The shell's create action: a route (`NavItem`, rendered through
+ * `renderNavLink`) or a callback (`onSelect`, e.g. opening a dialog). Apps may
+ * change it per route ("Nova transação" on Transações, "Novo objetivo" on
+ * Objetivos).
+ */
+export type AppShellAction =
+  | NavItem
+  | {
+      label: string
+      icon: React.ComponentType<{ className?: string }>
+      onSelect: () => void
+    }
+
+const isCallback = (
+  action: AppShellAction,
+): action is Extract<AppShellAction, { onSelect: () => void }> => 'onSelect' in action
+
+/** The action's element: the app's link for a route, a button for a callback. */
+function renderAction(
+  action: AppShellAction,
+  renderNavLink: AppShellNavLink,
+  onNavigate: () => void,
+  children: React.ReactNode,
+): React.ReactNode {
+  if (!isCallback(action)) return renderNavLink(action, { onNavigate, children })
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onNavigate()
+        action.onSelect()
+      }}
+    >
+      {children}
+    </button>
+  )
+}
+
 export type AppShellMobileAccount = {
   name: string | null
   secondary?: string | null
@@ -85,10 +124,11 @@ export type AppShellProps = {
   /**
    * Primary action on top of the sidebar (e.g. "Criar", "Publicar imóvel"),
    * drawn like the Claude app's "new chat": the first row of the sidebar list,
-   * styled as the primary button, in the same rhythm as the nav items. Rendered through
-   * `renderNavLink`, like the nav items.
+   * styled as the primary button, in the same rhythm as the nav items. A route
+   * goes through `renderNavLink`, like the nav items; a callback is a button.
+   * On phones it is the pill at the bottom of the drawer, beside the account.
    */
-  primaryAction?: NavItem
+  primaryAction?: AppShellAction
   /**
    * Sidebar collapse behavior. Defaults to `offcanvas`, the Claude-app chrome:
    * a fixed toolbar (toggle, back, forward), the sidebar fully hidden when
@@ -225,13 +265,7 @@ export function AppShell({
               // The toolbar's row on md+, so the content starts below it.
               <div aria-hidden className="hidden h-12 shrink-0 md:block" />
             )}
-            <ShellScroll
-              mobile={isMobile}
-              primaryAction={primaryAction}
-              renderNavLink={renderNavLink}
-            >
-              {children}
-            </ShellScroll>
+            <ShellScroll mobile={isMobile}>{children}</ShellScroll>
           </SidebarInset>
         </SidebarPeekProvider>
       </SidebarProvider>
@@ -288,7 +322,7 @@ function ShellNav({
   pathname: string
   renderNavLink: AppShellNavLink
   navLabel: string
-  primaryAction?: NavItem
+  primaryAction?: AppShellAction
   /** Name the rows in a tooltip: only when the sidebar can fold to icons
    * (`collapsible="icon"`); elsewhere the label is always visible. */
   labelTooltips: boolean
@@ -297,7 +331,7 @@ function ShellNav({
 }) {
   const { setOpenMobile } = useSidebar()
   const onNavigate = () => setOpenMobile(false)
-  const content = (item: NavItem) => (
+  const content = (item: { icon: React.ComponentType; label: string }) => (
     <>
       <item.icon />
       <span>{item.label}</span>
@@ -319,7 +353,7 @@ function ShellNav({
                 tooltip={labelTooltips ? primaryAction.label : undefined}
                 className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground font-medium shadow-xs"
               >
-                {renderNavLink(primaryAction, { onNavigate, children: content(primaryAction) })}
+                {renderAction(primaryAction, renderNavLink, onNavigate, content(primaryAction))}
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -405,7 +439,12 @@ function MobileHeader({
 }) {
   const { setOpenMobile } = useSidebar()
   return (
-    <header data-slot="mobile-header" className="bg-background pt-safe px-safe z-30 shrink-0">
+    // Floats over the scroller, translucent: the content blurs beneath it as
+    // it scrolls, like the Claude app's bar.
+    <header
+      data-slot="mobile-header"
+      className="bg-background/70 supports-[backdrop-filter]:bg-background/55 pt-safe px-safe absolute inset-x-0 top-0 z-30 backdrop-blur-xl backdrop-saturate-150"
+    >
       <div className="relative flex h-16 items-center gap-2 px-4">
         <button
           type="button"
@@ -416,9 +455,12 @@ function MobileHeader({
           <MenuGlyph />
         </button>
         {title ? (
-          <h1 className="pointer-events-none absolute inset-x-20 truncate text-center text-base font-semibold">
+          <div
+            data-slot="mobile-header-title"
+            className="pointer-events-none absolute inset-x-20 truncate text-center text-base font-semibold"
+          >
             {title}
-          </h1>
+          </div>
         ) : null}
         <div className="ml-auto flex items-center gap-2">{end}</div>
       </div>
@@ -427,7 +469,7 @@ function MobileHeader({
 }
 
 /** The create action as a pill (Claude's "Nova conversa" / "Novo projeto"). */
-function PrimaryPill({ item }: { item: NavItem }) {
+function PrimaryPill({ item }: { item: AppShellAction }) {
   return (
     <span className="bg-primary text-primary-foreground pointer-events-auto inline-flex h-12 items-center gap-2.5 rounded-full px-5 text-base font-medium shadow-lg [&_svg]:size-5">
       <item.icon aria-hidden />
@@ -452,7 +494,7 @@ function MobileSidebar({
   brand?: React.ReactNode
   headerStart?: React.ReactNode
   account?: React.ReactNode
-  primaryAction?: NavItem
+  primaryAction?: AppShellAction
   renderNavLink: AppShellNavLink
   children: React.ReactNode
 }) {
@@ -472,10 +514,12 @@ function MobileSidebar({
           {account}
         </div>
         {primaryAction
-          ? renderNavLink(primaryAction, {
+          ? renderAction(
+              primaryAction,
+              renderNavLink,
               onNavigate,
-              children: <PrimaryPill item={primaryAction} />,
-            })
+              <PrimaryPill item={primaryAction} />,
+            )
           : null}
       </SidebarFooter>
     </>
@@ -489,44 +533,21 @@ function MobileSidebar({
  * shell. `scrollbar-gutter: stable` keeps the content from shifting when a
  * page starts to scroll; a screen that fills the viewport (marks itself
  * `data-fills-viewport`, e.g. a calendar grid) gets the gutter back. On
- * phones it clears the home indicator, and the create action floats as a pill
- * on the bottom right (Claude app's "Novo projeto").
+ * phones the translucent header floats over it (Claude app): the content
+ * starts below the header and scrolls under it, and clears the home indicator.
  */
-function ShellScroll({
-  mobile,
-  primaryAction,
-  renderNavLink,
-  children,
-}: {
-  mobile: boolean
-  primaryAction?: NavItem
-  renderNavLink: AppShellNavLink
-  children: React.ReactNode
-}) {
-  const fab = mobile ? primaryAction : undefined
-  let bottom: string | undefined
-  if (fab) bottom = 'pb-[calc(env(safe-area-inset-bottom,0px)+5.5rem)]'
-  else if (mobile) bottom = 'pb-safe'
+function ShellScroll({ mobile, children }: { mobile: boolean; children: React.ReactNode }) {
   return (
-    <>
-      <div
-        data-slot="app-scroll"
-        className={cn(
-          'min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain has-[[data-fills-viewport]]:[scrollbar-gutter:auto]',
-          bottom,
-        )}
-      >
-        {children}
-      </div>
-      {fab ? (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-end px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
-          {renderNavLink(fab, {
-            onNavigate: () => undefined,
-            children: <PrimaryPill item={fab} />,
-          })}
-        </div>
-      ) : null}
-    </>
+    <div
+      data-slot="app-scroll"
+      className={cn(
+        'min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain has-[[data-fills-viewport]]:[scrollbar-gutter:auto]',
+        mobile &&
+          'pb-safe pt-[calc(env(safe-area-inset-top,0px)+4rem)] [scroll-padding-top:calc(env(safe-area-inset-top,0px)+4rem)]',
+      )}
+    >
+      {children}
+    </div>
   )
 }
 

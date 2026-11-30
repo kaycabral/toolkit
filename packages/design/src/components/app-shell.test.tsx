@@ -260,11 +260,11 @@ describe('AppShell', () => {
     )
 
     const header = within(screen.getByRole('banner'))
-    expect(header.getByRole('heading', { name: 'Minhas assinaturas' })).toBeInTheDocument()
+    expect(header.getByText('Minhas assinaturas')).toBeInTheDocument()
     expect(header.getByText('sinos')).toBeInTheDocument()
     expect(header.queryByRole('button', { name: 'Conta compacta' })).not.toBeInTheDocument()
-    // The create action floats over the content.
-    expect(screen.getByRole('link', { name: 'Novo agendamento' })).toBeInTheDocument()
+    // The create action lives only in the drawer (no floating pill).
+    expect(screen.queryByRole('link', { name: 'Novo agendamento' })).not.toBeInTheDocument()
 
     await user.click(header.getByRole('button', { name: 'Abrir menu' }))
     const drawer = within(screen.getByRole('dialog'))
@@ -274,7 +274,6 @@ describe('AppShell', () => {
     expect(drawer.getByRole('link', { name: 'Minhas assinaturas' })).toBeInTheDocument()
     await user.click(drawer.getByRole('link', { name: 'Novo agendamento' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('link', { name: 'Novo agendamento' }))
     setViewportWidth(1024)
   })
 
@@ -290,7 +289,7 @@ describe('AppShell', () => {
         <main>x</main>
       </AppShell>,
     )
-    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+    expect(within(screen.getByRole('banner')).queryByText(/\S/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
     const drawer = within(screen.getByRole('dialog'))
     expect(drawer.getAllByRole('link')).toHaveLength(2)
@@ -312,7 +311,7 @@ describe('AppShell', () => {
         <main>x</main>
       </AppShell>,
     )
-    expect(screen.getByRole('heading', { name: 'Início' })).toBeInTheDocument()
+    expect(within(screen.getByRole('banner')).getByText('Início')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
     expect(within(screen.getByRole('dialog')).getByText('contexto')).toBeInTheDocument()
     setViewportWidth(1024)

@@ -6,6 +6,7 @@ import { ThemeProvider } from 'next-themes'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AppShell } from './app-shell'
+import { PageHeader } from './page-header'
 import { SettingsDialog } from './settings-dialog'
 import { WorkspacePicker } from './workspace-picker'
 
@@ -175,5 +176,82 @@ describe('WorkspacePicker', () => {
   it('renders without brand or footer', () => {
     render(<WorkspacePicker title="T" items={[]} onSelect={vi.fn()} />)
     expect(screen.getByRole('heading', { name: 'T' })).toBeInTheDocument()
+  })
+})
+
+describe('AppShell callback action', () => {
+  it('runs onSelect from the drawer pill and from the desktop row', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    const props = {
+      sections: [],
+      pathname: '/',
+      renderNavLink: (item: { href: string }, { children }: { children: React.ReactNode }) => (
+        <a href={item.href}>{children}</a>
+      ),
+      primaryAction: { label: 'Nova transação', icon: CalendarDays, onSelect },
+    }
+    const { unmount } = render(
+      <AppShell {...props}>
+        <main>x</main>
+      </AppShell>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Nova transação' }),
+    )
+    expect(onSelect).toHaveBeenCalledOnce()
+    unmount()
+    setWidth(1024)
+    render(
+      <AppShell {...props}>
+        <main>x</main>
+      </AppShell>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Nova transação' }))
+    expect(onSelect).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('SettingsDialog units', () => {
+  it('lists the second level under its heading', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    render(
+      <ThemeProvider attribute="class">
+        <SettingsDialog
+          defaultOpen
+          sections={[{ key: 'a', label: 'A' }]}
+          workspaces={{ items: [{ id: 'b', name: 'Barbearia' }], current: 'b', onSelect: vi.fn() }}
+          units={{
+            title: 'Unidades',
+            items: [
+              { id: 'c', name: 'Centro' },
+              { id: 'n', name: 'Norte' },
+            ],
+            current: 'c',
+            onSelect,
+          }}
+        />
+      </ThemeProvider>,
+    )
+    const units = screen.getByRole('list', { name: 'Unidades' })
+    await user.click(within(units).getByRole('button', { name: /Norte/ }))
+    expect(onSelect).toHaveBeenCalledWith('n')
+  })
+})
+
+describe('PageHeader on phones', () => {
+  // jsdom has no media queries: this only checks the title stays in the
+  // accessibility tree (sr-only, not removed) with or without actions.
+  it('keeps the title as the page heading, with or without actions', () => {
+    const { unmount } = render(
+      <PageHeader title="Transações" actions={<button type="button">Nova</button>} />,
+    )
+    expect(screen.getByRole('heading', { name: 'Transações' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Nova' })).toBeInTheDocument()
+    unmount()
+    render(<PageHeader title="Painel" />)
+    expect(screen.getByRole('heading', { name: 'Painel' })).toBeInTheDocument()
   })
 })
