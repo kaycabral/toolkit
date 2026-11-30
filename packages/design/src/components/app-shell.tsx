@@ -2,9 +2,10 @@
 
 import * as React from 'react'
 
-import { useIsMobile } from '../hooks/use-mobile'
+import { useMobileState } from '../hooks/use-mobile'
 import { cn } from '../lib/cn'
 import { initials } from '../lib/initials'
+import { MOBILE_BAR, MOBILE_BAR_ROW, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
 import { isActive, type NavItem, type NavSection } from '../lib/nav'
 import { Avatar, AvatarFallback, AvatarImage } from './avatar'
 import {
@@ -182,7 +183,10 @@ export function AppShell({
   onOpenChange,
   children,
 }: AppShellProps) {
-  const isMobile = useIsMobile()
+  // `undefined` until hydrated: both headers render, CSS picks one, so phones
+  // never flash the desktop header (which scrolls with the content).
+  const mobileState = useMobileState()
+  const isMobile = mobileState === true
   const peek = collapsible === 'offcanvas'
   const activeLabel = sections
     .flatMap((section) => section.items)
@@ -251,21 +255,16 @@ export function AppShell({
                 never a CSS `md:` query, which disagrees with it by a pixel at
                 the boundary (#1374). On phones the account menu (`account`)
                 lives in the drawer's footer, as in the Claude app. */}
-            {isMobile ? (
-              <MobileHeader title={title ?? activeLabel} menuLabel={menuLabel} end={headerEnd} />
-            ) : (
-              <ShellHeader
-                headerStart={headerStart}
-                headerEnd={headerEnd}
-                toolbar={peek}
-                desktop={desktopBar}
-              />
-            )}
+            <ShellHeaders
+              mobile={mobileState}
+              phone={{ title: title ?? activeLabel, menuLabel, end: headerEnd }}
+              desktop={{ headerStart, headerEnd, toolbar: peek, desktop: desktopBar }}
+            />
             {desktopBar ? null : (
               // The toolbar's row on md+, so the content starts below it.
               <div aria-hidden className="hidden h-12 shrink-0 md:block" />
             )}
-            <ShellScroll mobile={isMobile}>{children}</ShellScroll>
+            <ShellScroll mobile={mobileState}>{children}</ShellScroll>
           </SidebarInset>
         </SidebarPeekProvider>
       </SidebarProvider>
@@ -279,7 +278,9 @@ function ShellHeader({
   headerEnd,
   toolbar,
   desktop,
+  className,
 }: {
+  className?: string
   headerStart?: React.ReactNode
   headerEnd?: React.ReactNode
   /** The fixed toolbar owns the toggle on md+ (offcanvas). */
@@ -298,6 +299,7 @@ function ShellHeader({
         // Collapsed, the fixed toolbar sits over the header's left end.
         toolbar && !open && 'md:pl-28',
         !desktop && 'md:hidden',
+        className,
       )}
     >
       <SidebarTrigger className={toolbar ? 'md:hidden' : undefined} />
@@ -404,10 +406,6 @@ const MOBILE_ACCOUNT = cn(
   '[&_[data-slot=avatar-fallback]]:rounded-full [&_[data-slot=avatar-fallback]]:bg-transparent [&_[data-slot=avatar-fallback]]:text-base [&_[data-slot=avatar-image]]:rounded-full [&_[data-slot=sidebar-menu]]:w-auto',
 )
 
-/** Round, softly filled icon button of the phone chrome (Claude-app style). */
-export const MOBILE_ROUND_BUTTON =
-  'bg-muted/80 text-foreground border-border/60 hover:bg-muted active:bg-muted focus-visible:ring-ring/50 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-sm backdrop-blur outline-none focus-visible:ring-3 [&_svg]:size-5'
-
 /** Two lines, the second shorter — the Claude app's menu glyph. */
 function MenuGlyph() {
   return (
@@ -432,10 +430,12 @@ function MobileHeader({
   title,
   menuLabel,
   end,
+  className,
 }: {
   title?: React.ReactNode
   menuLabel: string
   end?: React.ReactNode
+  className?: string
 }) {
   const { setOpenMobile } = useSidebar()
   return (
@@ -443,9 +443,9 @@ function MobileHeader({
     // it scrolls, like the Claude app's bar.
     <header
       data-slot="mobile-header"
-      className="bg-background/70 supports-[backdrop-filter]:bg-background/55 pt-safe px-safe absolute inset-x-0 top-0 z-30 backdrop-blur-xl backdrop-saturate-150"
+      className={cn(MOBILE_BAR, 'pt-safe px-safe absolute inset-x-0 top-0', className)}
     >
-      <div className="relative flex h-16 items-center gap-2 px-4">
+      <div className={cn('relative flex items-center gap-2 px-4', MOBILE_BAR_ROW)}>
         <button
           type="button"
           aria-label={menuLabel}
@@ -536,14 +536,28 @@ function MobileSidebar({
  * phones the translucent header floats over it (Claude app): the content
  * starts below the header and scrolls under it, and clears the home indicator.
  */
-function ShellScroll({ mobile, children }: { mobile: boolean; children: React.ReactNode }) {
+const PHONE_SCROLL =
+  'pb-safe pt-[calc(env(safe-area-inset-top,0px)+4rem)] [scroll-padding-top:calc(env(safe-area-inset-top,0px)+4rem)]'
+const PHONE_SCROLL_CSS =
+  'max-md:pb-safe max-md:pt-[calc(env(safe-area-inset-top,0px)+4rem)] max-md:[scroll-padding-top:calc(env(safe-area-inset-top,0px)+4rem)]'
+
+function ShellScroll({
+  mobile,
+  children,
+}: {
+  /** `undefined` before hydration: the phone offsets then come from CSS. */
+  mobile: boolean | undefined
+  children: React.ReactNode
+}) {
+  let phone: string | undefined
+  if (mobile === true) phone = PHONE_SCROLL
+  else if (mobile === undefined) phone = PHONE_SCROLL_CSS
   return (
     <div
       data-slot="app-scroll"
       className={cn(
         'min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain has-[[data-fills-viewport]]:[scrollbar-gutter:auto]',
-        mobile &&
-          'pb-safe pt-[calc(env(safe-area-inset-top,0px)+4rem)] [scroll-padding-top:calc(env(safe-area-inset-top,0px)+4rem)]',
+        phone,
       )}
     >
       {children}
@@ -581,5 +595,32 @@ function MobileAccountButton({ account }: { account: AppShellMobileAccount }) {
         </AvatarFallback>
       </Avatar>
     </button>
+  )
+}
+
+/**
+ * The phone header or the desktop one, on the sidebar's own `isMobile` signal
+ * (#1374). Before hydration (`undefined`) both render and CSS shows one, so a
+ * phone never paints the desktop header first.
+ */
+function ShellHeaders({
+  mobile,
+  phone,
+  desktop,
+}: {
+  mobile: boolean | undefined
+  phone: Omit<React.ComponentProps<typeof MobileHeader>, 'className'>
+  desktop: Omit<React.ComponentProps<typeof ShellHeader>, 'className'>
+}) {
+  const unknown = mobile === undefined
+  return (
+    <>
+      {mobile === false ? null : (
+        <MobileHeader {...phone} className={unknown ? 'md:hidden' : undefined} />
+      )}
+      {mobile === true ? null : (
+        <ShellHeader {...desktop} className={unknown ? 'max-md:hidden' : undefined} />
+      )}
+    </>
   )
 }

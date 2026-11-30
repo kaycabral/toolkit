@@ -213,34 +213,6 @@ describe('AppShell callback action', () => {
   })
 })
 
-describe('SettingsDialog units', () => {
-  it('lists the second level under its heading', async () => {
-    const user = userEvent.setup()
-    const onSelect = vi.fn()
-    render(
-      <ThemeProvider attribute="class">
-        <SettingsDialog
-          defaultOpen
-          sections={[{ key: 'a', label: 'A' }]}
-          workspaces={{ items: [{ id: 'b', name: 'Barbearia' }], current: 'b', onSelect: vi.fn() }}
-          units={{
-            title: 'Unidades',
-            items: [
-              { id: 'c', name: 'Centro' },
-              { id: 'n', name: 'Norte' },
-            ],
-            current: 'c',
-            onSelect,
-          }}
-        />
-      </ThemeProvider>,
-    )
-    const units = screen.getByRole('list', { name: 'Unidades' })
-    await user.click(within(units).getByRole('button', { name: /Norte/ }))
-    expect(onSelect).toHaveBeenCalledWith('n')
-  })
-})
-
 describe('PageHeader on phones', () => {
   // jsdom has no media queries: this only checks the title stays in the
   // accessibility tree (sr-only, not removed) with or without actions.

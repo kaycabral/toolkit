@@ -4,7 +4,9 @@ import { ChevronLeft, ChevronRight, ExternalLink, FileText, Info, X } from 'luci
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import * as React from 'react'
 
+import { cn } from '../lib/cn'
 import { initials } from '../lib/initials'
+import { MOBILE_BAR, MOBILE_BAR_ROW, MOBILE_ROUND_BUTTON as ROUND } from '../lib/mobile-chrome'
 import { Avatar, AvatarFallback, AvatarImage } from './avatar'
 import { DialogDescription, DialogTitle } from './dialog'
 import {
@@ -27,8 +29,6 @@ import {
 /** What the phone home shows besides the sections. */
 export type MobileSettingsExtras = {
   workspaces?: SettingsWorkspaces
-  /** Second level right under the workspaces (units, branches). */
-  units?: SettingsWorkspaces
   appearance?: SettingsAppearanceLabels
   signOut?: SettingsSignOut
   /** Headings of the section groups, by `group` (else the group itself). */
@@ -42,10 +42,6 @@ export type MobileSettingsExtras = {
  * and chevron. A row pushes its section, with a round back button. The round
  * (i) on the right opens the app's version and links.
  */
-
-/** Round, softly filled icon button of the phone chrome (as in `AppShell`). */
-const ROUND =
-  'bg-muted/80 text-foreground border-border/60 hover:bg-muted active:bg-muted focus-visible:ring-ring/50 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-sm outline-none focus-visible:ring-3 [&_svg]:size-5'
 
 export type SettingsAboutLink = {
   label: string
@@ -167,8 +163,17 @@ export function MobileSettings<K extends string>({
   const active = sections.find((s) => s.key === current)
   const inSection = view === 'section' && active !== undefined
   return (
-    <div data-slot="settings-mobile" className="flex min-h-0 flex-1 flex-col">
-      <div className="relative flex h-16 shrink-0 items-center px-4">
+    <div data-slot="settings-mobile" className="relative flex min-h-0 flex-1 flex-col">
+      {/* The same translucent bar as the app's: it floats over the list,
+          which scrolls under it. */}
+      <div
+        data-slot="settings-mobile-bar"
+        className={cn(
+          MOBILE_BAR,
+          'absolute inset-x-0 top-0 flex items-center px-4',
+          MOBILE_BAR_ROW,
+        )}
+      >
         {inSection ? (
           <button type="button" aria-label={labels.back} className={ROUND} onClick={onBack}>
             <ChevronLeft aria-hidden />
@@ -191,7 +196,7 @@ export function MobileSettings<K extends string>({
         ) : null}
       </div>
 
-      <div className="pb-safe min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div className="pb-safe min-h-0 flex-1 overflow-y-auto overscroll-contain pt-16 [scroll-padding-top:4rem]">
         {inSection ? (
           <div
             role="region"
@@ -275,7 +280,6 @@ function SettingsHome<K extends string>({
   return (
     <nav aria-label={label} className="grid gap-6 px-4 pt-2 pb-8">
       {top}
-      {extras.units ? <WorkspacesCard workspaces={extras.units} /> : null}
       {groupSections(sections).map((group, index) => (
         <section key={group.label ?? index} className="grid gap-2">
           {group.label ? (

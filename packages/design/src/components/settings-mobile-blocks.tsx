@@ -27,8 +27,6 @@ export type SettingsWorkspaces = {
   /** "Adicionar conta" / "Novo espaço"; left out without it. */
   onAdd?: () => void
   addLabel?: string
-  /** Heading over the card (e.g. "Unidades" for the second level). */
-  title?: string
 }
 
 export type SettingsSignOut = { label?: string; onSelect: () => void }
@@ -41,19 +39,8 @@ export type SettingsAppearanceLabels = {
 }
 
 export function WorkspacesCard({ workspaces }: { workspaces: SettingsWorkspaces }) {
-  const list = <WorkspacesList workspaces={workspaces} />
-  if (!workspaces.title) return list
   return (
-    <section className="grid gap-2">
-      <h3 className="text-muted-foreground px-4 text-sm">{workspaces.title}</h3>
-      {list}
-    </section>
-  )
-}
-
-function WorkspacesList({ workspaces }: { workspaces: SettingsWorkspaces }) {
-  return (
-    <ul aria-label={workspaces.title} className="bg-card overflow-hidden rounded-2xl">
+    <ul className="bg-card overflow-hidden rounded-2xl">
       {workspaces.items.map((item) => {
         const current = item.id === workspaces.current
         return (
