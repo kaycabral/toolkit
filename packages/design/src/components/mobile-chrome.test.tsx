@@ -95,9 +95,11 @@ describe('SettingsDialog phone home extras', () => {
         addLabel: 'Adicionar conta',
       },
       appearance: 'aparencia',
+      groupLabels: { conta: 'Minha conta' },
       signOut: { onSelect: signOut },
     })
     expect(screen.queryByText('Ignored')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Minha conta' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Guardian App/ })).toHaveAttribute(
       'aria-current',
       'true',

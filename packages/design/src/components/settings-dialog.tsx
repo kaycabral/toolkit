@@ -107,6 +107,8 @@ export type SettingsDialogProps<K extends string = string> = {
   appearance?: boolean | K
   /** Phones: "Sair" as the last row of the home. */
   signOut?: SettingsSignOut
+  /** Phones: headings of the section groups, by `group` (else the group itself). */
+  groupLabels?: Readonly<Record<string, string>>
   /** Content of the active section; apps switch on the value. */
   children?: React.ReactNode
   className?: string
@@ -179,6 +181,7 @@ export function SettingsDialog<K extends string>({
   workspaces,
   appearance,
   signOut,
+  groupLabels,
   children,
   className,
 }: SettingsDialogProps<K>) {
@@ -230,6 +233,7 @@ export function SettingsDialog<K extends string>({
             extras={{
               workspaces,
               signOut,
+              groupLabels,
               appearance: appearance
                 ? {
                     title: labels.appearance,

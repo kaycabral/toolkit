@@ -29,6 +29,8 @@ export type MobileSettingsExtras = {
   workspaces?: SettingsWorkspaces
   appearance?: SettingsAppearanceLabels
   signOut?: SettingsSignOut
+  /** Headings of the section groups, by `group` (else the group itself). */
+  groupLabels?: Readonly<Record<string, string>>
 }
 
 /*
@@ -275,7 +277,7 @@ function SettingsHome<K extends string>({
         <section key={group.label ?? index} className="grid gap-2">
           {group.label ? (
             <h3 className="text-muted-foreground px-4 text-sm first-letter:uppercase">
-              {group.label}
+              {(group.label && extras.groupLabels?.[group.label]) ?? group.label}
             </h3>
           ) : null}
           <ul className="bg-card overflow-hidden rounded-2xl">
