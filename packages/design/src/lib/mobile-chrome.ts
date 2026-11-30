@@ -15,8 +15,12 @@ export const MOBILE_BAR =
 export const MOBILE_SHEET_BAR =
   'bg-sheet/70 supports-[backdrop-filter]:bg-sheet/55 z-30 backdrop-blur-xl backdrop-saturate-150'
 
-/** Height of the bar's row (4rem); pair with `MOBILE_BAR_OFFSET` on the scroller. */
-export const MOBILE_BAR_ROW = 'h-16'
+/**
+ * Height of the bar's row: 3.5rem (56px), the Claude app's — the 44px round
+ * buttons with a 6px breath above and below. Scrollers under the bar pad
+ * their top by the same 3.5rem.
+ */
+export const MOBILE_BAR_ROW = 'h-14'
 
 /** Round, softly filled icon button of the phone chrome. */
 export const MOBILE_ROUND_BUTTON =

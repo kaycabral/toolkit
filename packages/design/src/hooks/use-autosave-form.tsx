@@ -1,7 +1,12 @@
 'use client'
 
+import { Check } from 'lucide-react'
 import * as React from 'react'
 import { toast } from 'sonner'
+
+import { AppBarActions, AppBarButton } from '../components/app-bar'
+import { cn } from '../lib/cn'
+import { useIsMobile } from './use-mobile'
 
 export type AutosaveResult = { ok: true } | { ok: false; error: string }
 
@@ -27,18 +32,23 @@ export function isDirtyField(element: Element | null): boolean {
 }
 
 /**
- * Settings fields that save themselves, as in the Claude app — no "Salvar"
- * button: a text field saves when it loses focus or on Enter, Escape undoes
- * the edit, a select/switch saves on change (call `saveSoon`). Nothing is
- * sent when nothing changed; an invalid form (a required field left empty)
- * goes back to the saved values. Spread `formProps` on the `<form>` and give
- * its fields `defaultValue`s.
+ * Settings fields as in the Claude app. Larger screens save by themselves — a
+ * text field when it loses focus or on Enter, Escape undoes the edit, a
+ * select/switch on change (call `saveSoon`). Phones save only from the ✓ on
+ * the settings bar (render `saveAction` inside the section): it starts
+ * disabled, lights up once something changed, and leaving the section (back)
+ * discards the draft. Nothing is sent when nothing changed; an invalid form (a
+ * required field left empty) goes back to the saved values. Spread
+ * `formProps` on the `<form>` and give its fields `defaultValue`s.
  */
 export function useAutosaveForm({ submit, successMessage, onSaved }: AutosaveFormOptions) {
   const formRef = React.useRef<HTMLFormElement>(null)
   const saved = React.useRef<string | null>(null)
   const [error, setError] = React.useState<string | null>(null)
   const [pending, startTransition] = React.useTransition()
+  const [dirty, setDirty] = React.useState(false)
+  const formId = React.useId()
+  const mobile = useIsMobile()
 
   React.useEffect(() => {
     if (formRef.current && saved.current === null) saved.current = snapshot(formRef.current)
@@ -63,6 +73,7 @@ export function useAutosaveForm({ submit, successMessage, onSaved }: AutosaveFor
         return
       }
       setError(null)
+      setDirty(false)
       toast.success(successMessage)
       onSaved?.()
     })
@@ -84,17 +95,46 @@ export function useAutosaveForm({ submit, successMessage, onSaved }: AutosaveFor
     }
   }
 
+  const markDirty = () => {
+    const form = formRef.current
+    if (form) setDirty(snapshot(form) !== saved.current)
+  }
+
   return {
     /** The last save's error, for the row's description. */
     error,
     pending,
-    /** Saves after the current event (for selects, switches, pickers). */
+    /** Phones: something changed since the last save (the ✓ is lit). */
+    dirty,
+    /** Saves after the current event (for selects, switches, pickers); phones only mark the draft. */
     saveSoon: () => {
-      setTimeout(save, 0)
+      setTimeout(mobile ? markDirty : save, 0)
     },
+    /** Phones: the ✓ on the settings bar that saves the section; null elsewhere. */
+    saveAction: mobile ? (
+      <AppBarActions>
+        <AppBarButton
+          type="submit"
+          form={formId}
+          aria-label="Salvar"
+          disabled={!dirty || pending}
+          className={cn(
+            'disabled:pointer-events-none disabled:opacity-50',
+            dirty &&
+              !pending &&
+              'bg-primary text-primary-foreground hover:bg-primary/90 border-transparent',
+          )}
+        >
+          <Check />
+        </AppBarButton>
+      </AppBarActions>
+    ) : null,
     formProps: {
       ref: formRef,
-      onBlur: save,
+      id: formId,
+      onBlur: mobile ? undefined : save,
+      onInput: mobile ? markDirty : undefined,
+      onChange: mobile ? markDirty : undefined,
       onKeyDown,
       onSubmit: (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault()
