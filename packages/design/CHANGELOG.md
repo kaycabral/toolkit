@@ -1,5 +1,13 @@
 # @cbrl/design
 
+## 0.12.0
+
+### Minor Changes
+
+- [#100](https://github.com/kaycabral/toolkit/pull/100) [`387eef8`](https://github.com/kaycabral/toolkit/commit/387eef83f36e43faf1da1346d6837d992c583c7a) Thanks [@kaycabral](https://github.com/kaycabral)! - Phone chrome like the Claude app: `AppBarActions` + `AppBarButton` put page actions (e.g. filters) on the right of the app bar, `FloatingAction` floats the screen's create pill at the bottom right (phones only), `DropdownMenuDrill` expands a choice ("Categoria / Todas ›") in place of the whole menu, and `Main`/`Container` use a 16px gutter on phones.
+
+- [#102](https://github.com/kaycabral/toolkit/pull/102) [`3cc5a50`](https://github.com/kaycabral/toolkit/commit/3cc5a5009d1cace35e887e02fd0a5301ee4f842e) Thanks [@kaycabral](https://github.com/kaycabral)! - `SettingsDialog` on phones: a section can take a `mobileLabel` (e.g. "Perfil" for "Conta") for the home row and the app bar, and a `SettingsGroup` titled like the open section drops its heading, since the app bar already names it (Claude app).
+
 ## 0.11.1
 
 ### Patch Changes
