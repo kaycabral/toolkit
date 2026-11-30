@@ -14,9 +14,10 @@ import { PanelLeftIcon } from 'lucide-react'
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state'
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
-// Narrower than shadcn's 16rem default, kept on the spacing scale (spacing-56 =
-// 14rem). Next steps down if still wide: 13rem (-52), 12rem (-48).
-const SIDEBAR_WIDTH = '14rem'
+// Close to the Claude app's sidebar (the shell's reference), on the spacing
+// scale (spacing-80 = 20rem, 320px). Phones keep 18rem so the sheet leaves a
+// strip of the page visible.
+const SIDEBAR_WIDTH = '20rem'
 const SIDEBAR_WIDTH_MOBILE = '18rem'
 const SIDEBAR_WIDTH_ICON = '3rem'
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b'
