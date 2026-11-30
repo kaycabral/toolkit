@@ -141,7 +141,7 @@ export function AppShell({
     </>
   )
   return (
-    <TooltipProvider delayDuration={0}>
+    <TooltipProvider>
       <SidebarProvider defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
         <SidebarPeekProvider>
           {peek ? (

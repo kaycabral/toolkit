@@ -5,8 +5,15 @@ import * as React from 'react'
 
 import { cn } from '../lib/cn'
 
+/**
+ * Hover delay before a tooltip opens: long enough that clicking a button does
+ * not flash its tooltip, short enough to still help. Moving between nearby
+ * tooltips skips the delay (Radix `skipDelayDuration`).
+ */
+const TOOLTIP_DELAY = 500
+
 function TooltipProvider({
-  delayDuration = 0,
+  delayDuration = TOOLTIP_DELAY,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
   return (
