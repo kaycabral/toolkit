@@ -92,13 +92,19 @@ describe('AppShell', () => {
         sections={sections}
         pathname="/me/appointments"
         renderNavLink={renderNavLink}
-        sidebarAction={<button type="button">Publicar</button>}
+        primaryAction={{ href: '/publicar', label: 'Publicar', icon: CreditCard, match: 'exact' }}
       >
         <main>conteúdo</main>
       </AppShell>,
     )
     expect(screen.getByRole('banner')).toHaveClass('md:hidden')
-    expect(screen.getByRole('button', { name: 'Publicar' })).toBeInTheDocument()
+    // The primary action is a link rendered by the app, outside the nav landmark.
+    expect(screen.getByRole('link', { name: 'Publicar' })).toHaveAttribute('href', '/publicar')
+    expect(
+      within(screen.getByRole('navigation', { name: 'Navegação principal' })).queryByRole('link', {
+        name: 'Publicar',
+      }),
+    ).not.toBeInTheDocument()
     // No brand: the sidebar starts with the action, as in the Claude app.
     expect(screen.queryByText('Minha conta')).not.toBeInTheDocument()
   })

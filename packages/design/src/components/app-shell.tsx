@@ -65,11 +65,12 @@ export type AppShellProps = {
   /** Right of the top header (e.g. notifications). */
   headerEnd?: React.ReactNode
   /**
-   * Primary action on top of the sidebar, under the brand (e.g. "Criar",
-   * "Publicar imóvel"), as in the Claude app. Typically a `SidebarMenuButton`
-   * or a full-width `Button`.
+   * Primary action on top of the sidebar (e.g. "Criar", "Publicar imóvel"),
+   * drawn like the Claude app's "new chat": the first row of the sidebar list,
+   * highlighted, in the same rhythm as the nav items. Rendered through
+   * `renderNavLink`, like the nav items.
    */
-  sidebarAction?: React.ReactNode
+  primaryAction?: NavItem
   /**
    * Sidebar collapse behavior. Defaults to `offcanvas`, the Claude-app chrome:
    * a fixed toolbar (toggle, back, forward), the sidebar fully hidden when
@@ -104,7 +105,7 @@ export function AppShell({
   account,
   headerStart,
   headerEnd,
-  sidebarAction,
+  primaryAction,
   collapsible = 'offcanvas',
   toolbarLabels,
   navLabel = 'Navegação principal',
@@ -121,10 +122,11 @@ export function AppShell({
   if (peek) toolbarRow = desktopBar ? 'md:pt-14' : 'md:pt-12'
   const sidebar = (
     <>
-      {/* Offcanvas: the fixed toolbar sits on top of the sidebar (md+). */}
-      <SidebarHeader className={toolbarRow}>
+      {/* Offcanvas: the fixed toolbar sits on top of the sidebar (md+); with
+          no brand the header is only that row, so the list starts right
+          under the toolbar, as in the Claude app. */}
+      <SidebarHeader className={cn(toolbarRow, !brand && 'p-0')}>
         {brand ? <div className="flex items-center gap-2 px-2 py-1.5">{brand}</div> : null}
-        {sidebarAction}
       </SidebarHeader>
       <SidebarContent>
         <ShellNav
@@ -132,6 +134,7 @@ export function AppShell({
           pathname={pathname}
           renderNavLink={renderNavLink}
           navLabel={navLabel}
+          primaryAction={primaryAction}
         />
       </SidebarContent>
       {footer ? <SidebarFooter>{footer}</SidebarFooter> : null}
@@ -242,45 +245,69 @@ function ShellNav({
   pathname,
   renderNavLink,
   navLabel,
+  primaryAction,
 }: {
   sections: NavSection[]
   pathname: string
   renderNavLink: AppShellNavLink
   navLabel: string
+  primaryAction?: NavItem
 }) {
   const { setOpenMobile } = useSidebar()
   const onNavigate = () => setOpenMobile(false)
+  const content = (item: NavItem) => (
+    <>
+      <item.icon />
+      <span>{item.label}</span>
+    </>
+  )
 
   return (
-    <nav aria-label={navLabel}>
-      {sections.map((section) => (
-        <SidebarGroup key={section.label}>
-          {section.label ? <SidebarGroupLabel>{section.label}</SidebarGroupLabel> : null}
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {section.items.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={isActive(item, pathname)}
-                    tooltip={item.label}
-                  >
-                    {renderNavLink(item, {
-                      onNavigate,
-                      children: (
-                        <>
-                          <item.icon />
-                          <span>{item.label}</span>
-                        </>
-                      ),
-                    })}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
+    <>
+      {primaryAction ? (
+        // The first row of the list, like the Claude app's "new chat": same
+        // height and spacing as the nav rows, highlighted. Its group keeps no
+        // bottom padding and the first nav group no top padding, so the gap
+        // to the first route is a row gap, not two group paddings.
+        <SidebarGroup className="pb-0.5">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                tooltip={primaryAction.label}
+                className="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+              >
+                {renderNavLink(primaryAction, { onNavigate, children: content(primaryAction) })}
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarGroup>
-      ))}
-    </nav>
+      ) : null}
+      <nav aria-label={navLabel}>
+        {sections.map((section, index) => (
+          <SidebarGroup
+            key={section.label}
+            className={primaryAction && index === 0 ? 'pt-0' : undefined}
+          >
+            {section.label ? <SidebarGroupLabel>{section.label}</SidebarGroupLabel> : null}
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-0.5">
+                {section.items.map((item) => (
+                  <SidebarMenuItem key={item.href}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive(item, pathname)}
+                      tooltip={item.label}
+                    >
+                      {renderNavLink(item, { onNavigate, children: content(item) })}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
+      </nav>
+    </>
   )
 }

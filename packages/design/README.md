@@ -251,8 +251,8 @@ pinned sidebar collapses it. `collapsible="icon"` keeps the rail of icons and
 the toggle in the header. Toolbar texts: `toolbarLabels`. With nothing in
 `headerStart`/`headerEnd`, the top bar shows only on phones (where it holds the
 sidebar trigger and `account`), as in the Claude app: put context switchers in
-the account menu and primary actions in `sidebarAction`, on top of the sidebar
-under the brand (e.g. "Criar"). `brand` is optional; the Claude-app chrome
+the account menu and the primary action in `primaryAction` (a nav item: the
+first, highlighted row of the sidebar list, e.g. "Criar"). `brand` is optional; the Claude-app chrome
 leaves it out.
 
 ```tsx
