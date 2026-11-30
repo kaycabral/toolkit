@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.11.1
+
+### Patch Changes
+
+- [#98](https://github.com/kaycabral/toolkit/pull/98) [`a119f0d`](https://github.com/kaycabral/toolkit/commit/a119f0de981e149dc4246050a88bc102de82acdf) Thanks [@kaycabral](https://github.com/kaycabral)! - `AppShell`: the desktop toolbar (toggle, back, forward) is no longer rendered in phone mode. At the `md` edge (CSS desktop, JS phone) it covered the phone menu button and swallowed its taps.
+
 ## 0.11.0
 
 ### Minor Changes
