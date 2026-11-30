@@ -1,11 +1,13 @@
 import { expectNoA11yViolations } from '@cbrl/testing/a11y'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuDrill,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -89,5 +91,38 @@ describe('DropdownMenu', () => {
       'data-variant',
       'highlight',
     )
+  })
+
+  it('expands a drill in place of the whole menu and collapses it back', async () => {
+    const user = userEvent.setup()
+    render(
+      <DropdownMenu defaultOpen>
+        <DropdownMenuTrigger>Filtros</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Selecionar</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuDrill label="Ordenar por" value="Padrão">
+            <DropdownMenuRadioGroup value="padrao">
+              <DropdownMenuRadioItem value="padrao">Padrão</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="az">Alfabética</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuDrill>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    )
+    expect(screen.queryByRole('menuitemradio', { name: 'Alfabética' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('menuitem', { name: /Ordenar por/ }))
+    expect(screen.getByRole('menuitemradio', { name: 'Alfabética' })).toBeVisible()
+    // The rest of the menu is hidden by CSS keyed on these markers (no CSS in jsdom).
+    expect(screen.getByRole('menu')).toHaveAttribute('data-drill')
+    expect(screen.getByRole('menuitem', { name: 'Selecionar' })).not.toHaveAttribute(
+      'data-drill-open',
+    )
+    await expectNoA11yViolations(document.body)
+
+    await user.click(screen.getByRole('menuitem', { name: /Ordenar por/ }))
+    expect(screen.queryByRole('menuitemradio', { name: 'Alfabética' })).not.toBeInTheDocument()
+    expect(screen.getByRole('menu')).not.toHaveAttribute('data-drill')
   })
 })

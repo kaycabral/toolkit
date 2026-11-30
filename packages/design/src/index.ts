@@ -8,6 +8,7 @@ export {
   type NavSection,
 } from './lib/nav'
 
+export { AppBarActions, AppBarButton, FloatingAction } from './components/app-bar'
 export {
   AppShell,
   type AppShellAction,
@@ -104,6 +105,7 @@ export {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuDrill,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,

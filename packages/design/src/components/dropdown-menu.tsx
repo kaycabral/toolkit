@@ -3,7 +3,7 @@
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
 import * as React from 'react'
 
-import { CheckIcon, ChevronRightIcon } from 'lucide-react'
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
 import { cn } from '../lib/cn'
 
 function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
@@ -22,25 +22,117 @@ function DropdownMenuTrigger({
   return <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
 }
 
+// Which `DropdownMenuDrill` of the open menu is expanded (null: none).
+const DrillContext = React.createContext<{
+  open: string | null
+  setOpen: (id: string | null) => void
+} | null>(null)
+
 function DropdownMenuContent({
   className,
   align = 'start',
   sideOffset = 4,
+  children,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  // Lives with the content: closing the menu unmounts it, so it reopens collapsed.
+  const [drill, setDrill] = React.useState<string | null>(null)
+  const drillValue = React.useMemo(() => ({ open: drill, setOpen: setDrill }), [drill])
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         align={align}
+        data-drill={drill === null ? undefined : ''}
         className={cn(
+          // An expanded drill takes the whole menu (Claude app's "Categoria").
+          'data-drill:[&>*:not([data-drill-open])]:hidden',
           'bg-popover text-popover-foreground ring-foreground/10 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg p-1 shadow-md ring-1 duration-100 data-[state=closed]:overflow-hidden',
           className,
         )}
         {...props}
-      />
+      >
+        <DrillContext.Provider value={drillValue}>{children}</DrillContext.Provider>
+      </DropdownMenuPrimitive.Content>
     </DropdownMenuPrimitive.Portal>
+  )
+}
+
+const DRILL_ROW =
+  "focus:bg-accent focus:text-accent-foreground flex cursor-default items-center gap-3 rounded-md px-1.5 py-1.5 text-sm outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+
+/** Label over the current value, as the drill row shows it. */
+function DrillLabel({
+  label,
+  value,
+  strong,
+}: {
+  label: React.ReactNode
+  value?: React.ReactNode
+  strong?: boolean
+}) {
+  return (
+    <span className="grid min-w-0 flex-1">
+      <span className={cn('truncate', strong && 'font-semibold')}>{label}</span>
+      {value ? <span className="text-muted-foreground truncate text-xs">{value}</span> : null}
+    </span>
+  )
+}
+
+/**
+ * A choice inside the menu, as the Claude app's "Ordenar por / Padrão ›":
+ * the row shows the label over the current value; selecting it expands the
+ * options in place of the whole menu, under a header that collapses it back.
+ * Put the options (usually a `DropdownMenuRadioGroup`) in `children`. Must be
+ * a direct child of `DropdownMenuContent`.
+ */
+function DropdownMenuDrill({
+  label,
+  value,
+  children,
+  className,
+}: {
+  label: React.ReactNode
+  /** Current value, under the label (e.g. "Todos"). */
+  value?: React.ReactNode
+  children: React.ReactNode
+  className?: string
+}) {
+  const id = React.useId()
+  const drill = React.useContext(DrillContext)
+  const expanded = drill?.open === id
+  if (!expanded) {
+    return (
+      <DropdownMenuPrimitive.Item
+        data-slot="dropdown-menu-drill"
+        className={cn(DRILL_ROW, className)}
+        onSelect={(event) => {
+          event.preventDefault()
+          drill?.setOpen(id)
+        }}
+      >
+        <DrillLabel label={label} value={value} />
+        <ChevronRightIcon className="text-muted-foreground" />
+      </DropdownMenuPrimitive.Item>
+    )
+  }
+  return (
+    <div data-slot="dropdown-menu-drill" data-drill-open="" className={className}>
+      <DropdownMenuPrimitive.Item
+        className={DRILL_ROW}
+        aria-expanded
+        onSelect={(event) => {
+          event.preventDefault()
+          drill?.setOpen(null)
+        }}
+      >
+        <DrillLabel label={label} value={value} strong />
+        <ChevronDownIcon className="text-muted-foreground" />
+      </DropdownMenuPrimitive.Item>
+      <DropdownMenuSeparator />
+      {children}
+    </div>
   )
 }
 
@@ -239,6 +331,7 @@ export {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuDrill,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,

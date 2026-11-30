@@ -10,7 +10,9 @@ import { cn } from '../lib/cn'
 //   • `narrow`  constrains forms / short content to a readable column anchored
 //     LEFT — never stretched across the screen, never centered away from lists,
 //   • `full`    drops the cap for genuine full-bleed surfaces.
-const frameVariants = cva('w-full flex-1 p-6', {
+// Phones use the Claude app's spacing: a 16px gutter, the content right under
+// the app bar and room at the bottom for the floating action.
+const frameVariants = cva('w-full flex-1 px-4 pt-2 pb-24 md:p-6', {
   variants: {
     width: {
       narrow: 'mx-auto max-w-7xl',
