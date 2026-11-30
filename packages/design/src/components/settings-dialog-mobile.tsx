@@ -169,9 +169,10 @@ export function MobileSettings<K extends string>({
   labels: MobileSettingsLabels
   children?: React.ReactNode
 }) {
-  const found = sections.find((s) => s.key === current)
   // Phones name a section by its `mobileLabel` everywhere (bar, region, list).
-  const active = found ? { ...found, label: found.mobileLabel ?? found.label } : undefined
+  const active = sections
+    .map((s) => ({ ...s, label: s.mobileLabel ?? s.label }))
+    .find((s) => s.key === current)
   const inSection = view === 'section' && active !== undefined
   return (
     <div data-slot="settings-mobile" className="relative flex min-h-0 flex-1 flex-col">
