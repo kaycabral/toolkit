@@ -2,7 +2,14 @@ import { expectNoA11yViolations } from '@cbrl/testing/a11y'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage } from './avatar'
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+  avatarColorIndex,
+} from './avatar'
 
 describe('Avatar', () => {
   it('shows the fallback when the image is not loaded (jsdom never loads)', () => {
@@ -86,5 +93,31 @@ describe('Avatar', () => {
       </Avatar>,
     )
     await expectNoA11yViolations(container)
+  })
+
+  it('paints the fallback with a stable color per seed and squares non-people', () => {
+    render(
+      <>
+        <Avatar shape="square">
+          <AvatarFallback colorSeed="org-a">AA</AvatarFallback>
+        </Avatar>
+        <Avatar>
+          <AvatarFallback colorSeed="org-a">AB</AvatarFallback>
+        </Avatar>
+        <Avatar>
+          <AvatarFallback>AC</AvatarFallback>
+        </Avatar>
+      </>,
+    )
+    const color = (text: string) =>
+      screen
+        .getByText(text)
+        .className.split(' ')
+        .find((c) => c.startsWith('bg-') && c !== 'bg-muted')
+    expect(color('AA')).toBeDefined()
+    expect(color('AA')).toBe(color('AB'))
+    expect(color('AC')).toBeUndefined()
+    expect(avatarColorIndex('org-a')).toBe(avatarColorIndex('org-a'))
+    expect(new Set(['a', 'b', 'c', 'd', 'e', 'f'].map(avatarColorIndex)).size).toBeGreaterThan(1)
   })
 })

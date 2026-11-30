@@ -59,9 +59,88 @@ describe('AppShell', () => {
         <main>conteúdo</main>
       </AppShell>,
     )
-    await userEvent.click(screen.getAllByRole('button', { name: 'Toggle Sidebar' })[0]!)
+    await userEvent.click(screen.getAllByRole('button', { name: 'Alternar barra lateral' })[0]!)
     // Controlled and collapsed: the toggle asks the app to expand it.
     expect(onOpenChange).toHaveBeenCalledWith(true)
+  })
+
+  it('defaults to the Claude-app chrome: toolbar, offcanvas sidebar, header clear of it', async () => {
+    render(
+      <AppShell
+        brand={<span>Minha conta</span>}
+        sections={sections}
+        pathname="/me/appointments"
+        renderNavLink={renderNavLink}
+        defaultOpen={false}
+        toolbarLabels={{ back: 'Anterior' }}
+      >
+        <main>conteúdo</main>
+      </AppShell>,
+    )
+    expect(screen.getByRole('button', { name: 'Anterior' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Avançar' })).toBeInTheDocument()
+    // Collapsed: the header leaves room for the fixed toolbar on md+.
+    expect(screen.getByRole('banner')).toHaveClass('md:pl-28')
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar barra lateral' }))
+    expect(screen.getByRole('button', { name: 'Ocultar barra lateral' })).toBeInTheDocument()
+    expect(screen.getByRole('banner')).not.toHaveClass('md:pl-28')
+  })
+
+  it('shows the top bar only on phones when it has nothing to hold, and the sidebar action', () => {
+    render(
+      <AppShell
+        sections={sections}
+        pathname="/me/appointments"
+        renderNavLink={renderNavLink}
+        primaryAction={{ href: '/publicar', label: 'Publicar', icon: CreditCard, match: 'exact' }}
+      >
+        <main>conteúdo</main>
+      </AppShell>,
+    )
+    expect(screen.getByRole('banner')).toHaveClass('md:hidden')
+    // The primary action is a link rendered by the app, outside the nav landmark.
+    expect(screen.getByRole('link', { name: 'Publicar' })).toHaveAttribute('href', '/publicar')
+    expect(
+      within(screen.getByRole('navigation', { name: 'Navegação principal' })).queryByRole('link', {
+        name: 'Publicar',
+      }),
+    ).not.toBeInTheDocument()
+    // No brand: the sidebar starts with the action, as in the Claude app.
+    expect(screen.queryByText('Minha conta')).not.toBeInTheDocument()
+  })
+
+  it('gives the rows no tooltip when their label is always visible', async () => {
+    const user = userEvent.setup()
+    renderShell()
+    await user.hover(screen.getByRole('link', { name: 'Meus agendamentos' }))
+    await new Promise((resolve) => setTimeout(resolve, 700))
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+  })
+
+  it('keeps the top bar on desktop when it holds header content', () => {
+    renderShell()
+    expect(screen.getByRole('banner')).not.toHaveClass('md:hidden')
+  })
+
+  it('keeps the icon rail and the header toggle with collapsible="icon"', () => {
+    render(
+      <AppShell
+        brand={<span>Minha conta</span>}
+        sections={sections}
+        pathname="/me/appointments"
+        renderNavLink={renderNavLink}
+        collapsible="icon"
+        defaultOpen={false}
+        primaryAction={{ href: '/novo', label: 'Novo', icon: CreditCard, match: 'exact' }}
+      >
+        <main>conteúdo</main>
+      </AppShell>,
+    )
+    expect(screen.queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Novo' })).toHaveAttribute('href', '/novo')
+    expect(
+      within(screen.getByRole('banner')).getByRole('button', { name: 'Alternar barra lateral' }),
+    ).not.toHaveClass('md:hidden')
   })
 
   it('renders the brand, nav links, footer and header slots', () => {

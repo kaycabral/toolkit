@@ -71,7 +71,7 @@ describe('Sidebar', () => {
   it('starts expanded and collapses when the trigger is clicked', async () => {
     render(<Tree />)
     expect(screen.getByRole('status', { name: 'Sidebar state' })).toHaveTextContent('expanded')
-    await userEvent.click(screen.getByRole('button', { name: /toggle sidebar/i }))
+    await userEvent.click(screen.getByRole('button', { name: /alternar barra lateral/i }))
     expect(screen.getByRole('status', { name: 'Sidebar state' })).toHaveTextContent('collapsed')
   })
 
@@ -109,7 +109,7 @@ describe('Sidebar', () => {
       </SidebarProvider>,
     )
     expect(screen.getByLabelText('Buscar')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /toggle sidebar/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /alternar barra lateral/i })).toBeInTheDocument()
     expect(screen.getByText('Conteúdo')).toBeInTheDocument()
   })
 
@@ -130,7 +130,7 @@ describe('Sidebar', () => {
       render(<Tree />)
       // Mobile drawer is closed at first → its content is not mounted.
       expect(screen.queryByText('Topo')).not.toBeInTheDocument()
-      await userEvent.click(screen.getByRole('button', { name: /toggle sidebar/i }))
+      await userEvent.click(screen.getByRole('button', { name: /alternar barra lateral/i }))
       // Toggling sets openMobile → the Sheet mounts the sidebar content.
       expect(await screen.findByText('Topo')).toBeInTheDocument()
     } finally {

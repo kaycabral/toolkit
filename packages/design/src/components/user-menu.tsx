@@ -49,6 +49,47 @@ export type UserMenuProps = {
 // the same size Google and most apps use for the account avatar) inside a
 // slightly larger ghost target (`icon-lg`, 36px) for a subtle hover ring, both
 // on-scale tokens. Mirrors `AppShell`: shared chrome, injected behavior.
+/**
+ * Width of the account menu's popup (17rem, 272px — the Claude app's). Apps
+ * composing their own account menu (e.g. with a context switcher) use it on
+ * their `DropdownMenuContent` so every app's menu has the same size.
+ */
+export const USER_MENU_WIDTH = 'w-68'
+
+/**
+ * Who is signed in, on top of an account menu (name over e-mail, optionally
+ * with the avatar). `UserMenu` draws it; apps composing their own account
+ * menu put it first in their `DropdownMenuContent`.
+ */
+export function DropdownMenuAccountHeader({
+  name,
+  secondary = null,
+  avatarUrl,
+}: {
+  name: string | null
+  secondary?: string | null
+  /** Pass it (even `null`) to show the avatar beside the identity. */
+  avatarUrl?: string | null
+}) {
+  return (
+    <DropdownMenuLabel
+      data-slot="dropdown-menu-account-header"
+      className="flex items-center gap-2 font-normal"
+    >
+      {avatarUrl === undefined ? null : (
+        <Avatar size="default">
+          {avatarUrl ? <AvatarImage src={avatarUrl} alt={name ?? secondary ?? ''} /> : null}
+          <AvatarFallback>{initials(name, secondary)}</AvatarFallback>
+        </Avatar>
+      )}
+      <span className="flex min-w-0 flex-col gap-1">
+        {name ? <span className="text-foreground truncate text-sm font-medium">{name}</span> : null}
+        {secondary ? <span className="truncate text-xs">{secondary}</span> : null}
+      </span>
+    </DropdownMenuLabel>
+  )
+}
+
 export function UserMenu({
   name,
   secondary = null,
@@ -74,15 +115,10 @@ export function UserMenu({
           </Button>
         )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align={align} className="w-56">
+      <DropdownMenuContent align={align} className={USER_MENU_WIDTH}>
         {name || secondary ? (
           <>
-            <DropdownMenuLabel className="flex flex-col gap-1 font-normal">
-              {name ? <span className="text-sm font-medium">{name}</span> : null}
-              {secondary ? (
-                <span className="text-muted-foreground truncate text-xs">{secondary}</span>
-              ) : null}
-            </DropdownMenuLabel>
+            <DropdownMenuAccountHeader name={name} secondary={secondary} />
             <DropdownMenuSeparator />
           </>
         ) : null}

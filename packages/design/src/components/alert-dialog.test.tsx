@@ -47,4 +47,19 @@ describe('AlertDialog', () => {
     // Content is portalled to document.body, so scan the whole document.
     await expectNoA11yViolations(document.body)
   })
+
+  it('takes the confirming action variant (destructive by default)', () => {
+    render(
+      <AlertDialog open>
+        <AlertDialogContent>
+          <AlertDialogTitle>Confirmar</AlertDialogTitle>
+          <AlertDialogDescription>Texto</AlertDialogDescription>
+          <AlertDialogAction variant="default">Seguir</AlertDialogAction>
+          <AlertDialogAction>Excluir</AlertDialogAction>
+        </AlertDialogContent>
+      </AlertDialog>,
+    )
+    expect(screen.getByRole('button', { name: 'Seguir' })).not.toHaveClass('bg-destructive')
+    expect(screen.getByRole('button', { name: 'Excluir' }).className).toContain('destructive')
+  })
 })

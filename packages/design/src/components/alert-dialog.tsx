@@ -108,12 +108,16 @@ function AlertDialogDescription({
 
 function AlertDialogAction({
   className,
+  variant = 'destructive',
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Action>) {
+}: React.ComponentProps<typeof AlertDialogPrimitive.Action> & {
+  /** Button look of the confirming action (destructive by default). */
+  variant?: NonNullable<Parameters<typeof buttonVariants>[0]>['variant']
+}) {
   return (
     <AlertDialogPrimitive.Action
       data-slot="alert-dialog-action"
-      className={cn(buttonVariants({ variant: 'destructive' }), className)}
+      className={cn(buttonVariants({ variant }), className)}
       {...props}
     />
   )

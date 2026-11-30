@@ -10,7 +10,13 @@ export {
 
 export { AppShell, type AppShellNavLink, type AppShellProps } from './components/app-shell'
 
-export { UserMenu, userMenuInitials, type UserMenuProps } from './components/user-menu'
+export {
+  DropdownMenuAccountHeader,
+  USER_MENU_WIDTH,
+  UserMenu,
+  userMenuInitials,
+  type UserMenuProps,
+} from './components/user-menu'
 
 export { Calendar } from './components/calendar'
 export { DateField, type DateFieldProps } from './components/date-field'
@@ -180,6 +186,7 @@ export {
 } from './components/tabs'
 export { Textarea } from './components/textarea'
 export { ThemeProvider } from './components/theme-provider'
+export { ThemeSetting, type ThemeChoice, type ThemeSettingLabels } from './components/theme-setting'
 export {
   ThemeToggle,
   type ThemeToggleLabels,
@@ -187,6 +194,11 @@ export {
 } from './components/theme-toggle'
 export { Typography, typographyVariants } from './components/typography'
 
+export {
+  AccountSettings,
+  type AccountSettingsLabels,
+  type SettingsAccount,
+} from './components/account-settings'
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from './components/collapsible'
 export { Popover, PopoverContent, PopoverTrigger } from './components/popover'
 export { ScrollArea, ScrollBar } from './components/scroll-area'
@@ -194,6 +206,11 @@ export { Separator } from './components/separator'
 export { SettingRow, SettingRowGroup } from './components/setting-row'
 export {
   SettingsDialog,
+  SettingsEmpty,
+  SettingsGroup,
+  SettingsItem,
+  matchSections as matchSettingsSections,
+  type SettingsDialogLabels,
   type SettingsDialogProps,
   type SettingsDialogSection,
 } from './components/settings-dialog'
@@ -234,7 +251,20 @@ export {
   SidebarTrigger,
   useSidebar,
 } from './components/sidebar'
+export {
+  APP_TOOLBAR_HEIGHT,
+  AppToolbar,
+  PeekSidebar,
+  SidebarPeekProvider,
+  useSidebarPeek,
+  type AppToolbarLabels,
+} from './components/sidebar-peek'
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip'
+export {
+  useAutosaveForm,
+  type AutosaveFormOptions,
+  type AutosaveResult,
+} from './hooks/use-autosave-form'
 export { useElementSize, type ElementSize } from './hooks/use-element-size'
 export { useHashSection, type HashSection } from './hooks/use-hash-section'
 export { useIsMobile } from './hooks/use-mobile'

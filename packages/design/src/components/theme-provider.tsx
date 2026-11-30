@@ -14,8 +14,24 @@ import type * as React from 'react'
  * </ThemeProvider>
  * ```
  */
-function ThemeProvider({ children, ...props }: React.ComponentProps<typeof NextThemesProvider>) {
-  return <NextThemesProvider {...props}>{children}</NextThemesProvider>
+function ThemeProvider({
+  children,
+  attribute = 'class',
+  defaultTheme = 'system',
+  enableSystem = true,
+  ...props
+}: React.ComponentProps<typeof NextThemesProvider>) {
+  // Defaults: follow the system until the user picks a theme (`ThemeSetting`).
+  return (
+    <NextThemesProvider
+      attribute={attribute}
+      defaultTheme={defaultTheme}
+      enableSystem={enableSystem}
+      {...props}
+    >
+      {children}
+    </NextThemesProvider>
+  )
 }
 
 export { ThemeProvider }

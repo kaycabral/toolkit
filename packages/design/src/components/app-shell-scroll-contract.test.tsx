@@ -61,5 +61,8 @@ describe('AppShell inner-scroll contract', () => {
     const scroller = appShell.match(/data-slot="app-scroll"[\s\S]*?className="([^"]*)"/)?.[1] ?? ''
     expect(scroller).toContain('overflow-y-auto')
     expect(scroller).toContain('overscroll-contain')
+    // No layout shift when a page starts to scroll; full-viewport screens opt out.
+    expect(scroller).toContain('[scrollbar-gutter:stable]')
+    expect(scroller).toContain('has-[[data-fills-viewport]]:[scrollbar-gutter:auto]')
   })
 })
