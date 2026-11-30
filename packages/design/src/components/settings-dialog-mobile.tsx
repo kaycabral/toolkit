@@ -216,7 +216,7 @@ export function MobileSettings<K extends string>({
           {inSection ? <AppBarSlot className="ml-auto" /> : null}
         </div>
 
-        <div className="pb-safe min-h-0 flex-1 overflow-y-auto overscroll-contain pt-16 [scroll-padding-top:4rem]">
+        <div className="pb-safe min-h-0 flex-1 overflow-y-auto overscroll-contain pt-14 [scroll-padding-top:3.5rem]">
           {inSection ? (
             <div
               role="region"

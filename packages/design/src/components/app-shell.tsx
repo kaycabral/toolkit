@@ -547,9 +547,9 @@ function MobileSidebar({
  * starts below the header and scrolls under it, and clears the home indicator.
  */
 const PHONE_SCROLL =
-  'pb-safe pt-[calc(env(safe-area-inset-top,0px)+4rem)] [scroll-padding-top:calc(env(safe-area-inset-top,0px)+4rem)]'
+  'pb-safe pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] [scroll-padding-top:calc(env(safe-area-inset-top,0px)+3.5rem)]'
 const PHONE_SCROLL_CSS =
-  'max-md:pb-safe max-md:pt-[calc(env(safe-area-inset-top,0px)+4rem)] max-md:[scroll-padding-top:calc(env(safe-area-inset-top,0px)+4rem)]'
+  'max-md:pb-safe max-md:pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] max-md:[scroll-padding-top:calc(env(safe-area-inset-top,0px)+3.5rem)]'
 
 function ShellScroll({
   mobile,
