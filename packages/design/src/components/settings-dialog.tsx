@@ -344,6 +344,7 @@ export function SettingsEmpty({ children }: { children: React.ReactNode }) {
 export function SettingsItem({
   label,
   description,
+  leading,
   htmlFor,
   layout = 'inline',
   as: Row = 'div',
@@ -352,6 +353,8 @@ export function SettingsItem({
 }: {
   label: React.ReactNode
   description?: React.ReactNode
+  /** Before the label: an icon or avatar identifying the row (e.g. a business). */
+  leading?: React.ReactNode
   /** Id of the control: the label becomes its `<label>`. */
   htmlFor?: string
   layout?: 'inline' | 'stacked'
@@ -371,17 +374,20 @@ export function SettingsItem({
         className,
       )}
     >
-      <div className="grid min-w-0 gap-0.5">
-        {htmlFor ? (
-          <label htmlFor={htmlFor} className="text-sm">
-            {label}
-          </label>
-        ) : (
-          <div className="text-sm">{label}</div>
-        )}
-        {description ? (
-          <p className="text-muted-foreground text-sm leading-snug">{description}</p>
-        ) : null}
+      <div className="flex min-w-0 items-center gap-3">
+        {leading ? <span className="flex shrink-0">{leading}</span> : null}
+        <div className="grid min-w-0 gap-0.5">
+          {htmlFor ? (
+            <label htmlFor={htmlFor} className="text-sm">
+              {label}
+            </label>
+          ) : (
+            <div className="text-sm">{label}</div>
+          )}
+          {description ? (
+            <p className="text-muted-foreground text-sm leading-snug">{description}</p>
+          ) : null}
+        </div>
       </div>
       {children === undefined ? null : (
         <div

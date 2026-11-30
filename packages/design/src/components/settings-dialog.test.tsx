@@ -183,7 +183,7 @@ describe('settings rows', () => {
           </SettingsItem>
         </SettingsGroup>
         <SettingsGroup title="Unidades" listLabel="Unidades">
-          <SettingsItem as="li" label="Centro" />
+          <SettingsItem as="li" label="Centro" leading={<span>ícone</span>} />
           <SettingsItem as="li" label="Zona Sul" />
         </SettingsGroup>
         <SettingsGroup title="Regras">
@@ -197,6 +197,7 @@ describe('settings rows', () => {
       within(screen.getByRole('list', { name: 'Unidades' })).getAllByRole('listitem'),
     ).toHaveLength(2)
     expect(screen.getByText('Nenhuma regra ainda.')).toBeInTheDocument()
+    expect(screen.getByText('ícone')).toBeInTheDocument()
   })
 })
 
