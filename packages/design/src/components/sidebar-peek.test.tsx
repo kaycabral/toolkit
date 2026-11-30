@@ -4,8 +4,21 @@ import userEvent from '@testing-library/user-event'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { SidebarContent, SidebarProvider, useSidebar } from './sidebar'
-import { AppToolbar, PeekSidebar, SidebarPeekProvider, useSidebarPeek } from './sidebar-peek'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from './dropdown-menu'
+import { SidebarContent, SidebarFooter, SidebarProvider, useSidebar } from './sidebar'
+import {
+  AppToolbar,
+  hasOpenPopup,
+  isInsidePeek,
+  PeekSidebar,
+  SidebarPeekProvider,
+  useSidebarPeek,
+} from './sidebar-peek'
 import { TooltipProvider } from './tooltip'
 
 function Probe() {
@@ -27,8 +40,17 @@ function Shell({ defaultOpen = false }: { defaultOpen?: boolean }) {
           <AppToolbar />
           <PeekSidebar>
             <SidebarContent>nav</SidebarContent>
+            <SidebarFooter>
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger>Conta</DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem>Sair</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarFooter>
           </PeekSidebar>
           <Probe />
+          <p>conteúdo</p>
         </SidebarPeekProvider>
       </SidebarProvider>
     </TooltipProvider>
@@ -61,6 +83,26 @@ describe('sidebar peek', () => {
 
     fireEvent.mouseLeave(screen.getByText('nav'))
     await wait(400)
+    expect(status()).toHaveTextContent(/^collapsed$/)
+  })
+
+  it('keeps a peek with an open menu until a click lands outside', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    render(<Shell />)
+    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Mostrar barra lateral' }))
+    await user.click(screen.getByRole('button', { name: 'Conta' }))
+    expect(screen.getByRole('menuitem', { name: 'Sair' })).toBeInTheDocument()
+
+    fireEvent.mouseLeave(screen.getByText('nav'))
+    await wait(400)
+    expect(status()).toHaveTextContent('collapsed peeking')
+
+    // A click in the open menu keeps it; one outside both closes the peek.
+    fireEvent.pointerDown(screen.getByRole('menuitem', { name: 'Sair' }))
+    expect(status()).toHaveTextContent('collapsed peeking')
+    fireEvent.pointerDown(screen.getByText('nav'))
+    expect(status()).toHaveTextContent('collapsed peeking')
+    fireEvent.pointerDown(document)
     expect(status()).toHaveTextContent(/^collapsed$/)
   })
 
@@ -184,5 +226,19 @@ describe('sidebar peek', () => {
     vi.useRealTimers()
     const { container } = render(<Shell defaultOpen />)
     await expectNoA11yViolations(container)
+  })
+
+  it('tells open popups and clicks inside the peek, with or without a container', () => {
+    vi.useRealTimers()
+    const box = document.createElement('div')
+    const inside = document.createElement('button')
+    box.append(inside)
+    expect(hasOpenPopup(null)).toBe(false)
+    expect(hasOpenPopup(box)).toBe(false)
+    inside.dataset.state = 'open'
+    expect(hasOpenPopup(box)).toBe(true)
+    expect(isInsidePeek(inside, box)).toBe(true)
+    expect(isInsidePeek(inside, null)).toBe(false)
+    expect(isInsidePeek(null, box)).toBe(false)
   })
 })

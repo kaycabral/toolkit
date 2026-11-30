@@ -20,7 +20,28 @@ import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip'
 /** Pointer grace before a peek closes (crossing gaps, small overshoots). */
 const PEEK_CLOSE_DELAY = 250
 
-type Peek = { peeking: boolean; show: () => void; hideSoon: () => void; hideNow: () => void }
+type Peek = {
+  peeking: boolean
+  show: () => void
+  hideSoon: () => void
+  hideNow: () => void
+  /** The peeking sidebar's container (to tell a popup opened from it). */
+  containerRef: React.RefObject<HTMLDivElement | null>
+}
+
+/** A menu (or popover) opened from the sidebar is on screen: its trigger is open. */
+export function hasOpenPopup(container: HTMLElement | null): boolean {
+  return container?.querySelector('[data-state="open"]') != null
+}
+
+/** A click inside the sidebar or inside a popup it opened (portaled content). */
+export function isInsidePeek(target: EventTarget | null, container: HTMLElement | null): boolean {
+  if (!(target instanceof Element)) return false
+  return (
+    (container?.contains(target) ?? false) ||
+    target.closest('[data-radix-popper-content-wrapper]') !== null
+  )
+}
 
 const PeekContext = React.createContext<Peek | null>(null)
 
@@ -40,9 +61,31 @@ export function SidebarPeekProvider({ children }: { children: React.ReactNode })
   const { open, isMobile } = useSidebar()
   const [peeking, setPeeking] = React.useState(false)
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const containerRef = React.useRef<HTMLDivElement | null>(null)
+  const outsideClick = React.useRef<((event: PointerEvent) => void) | null>(null)
+  const stopHolding = () => {
+    if (outsideClick.current !== null) {
+      document.removeEventListener('pointerdown', outsideClick.current, true)
+    }
+    outsideClick.current = null
+  }
   const clear = () => {
     if (timer.current !== null) clearTimeout(timer.current)
     timer.current = null
+    stopHolding()
+  }
+  // The pointer left while a menu opened from the sidebar is open (e.g. the
+  // account menu): keep the sidebar until a click lands outside both, as in
+  // the Claude app — closing it would leave the menu floating alone.
+  const holdUntilOutsideClick = () => {
+    stopHolding()
+    const listener = (event: PointerEvent) => {
+      if (isInsidePeek(event.target, containerRef.current)) return
+      stopHolding()
+      setPeeking(false)
+    }
+    outsideClick.current = listener
+    document.addEventListener('pointerdown', listener, true)
   }
   const value = React.useMemo<Peek>(
     () => ({
@@ -53,12 +96,17 @@ export function SidebarPeekProvider({ children }: { children: React.ReactNode })
       },
       hideSoon: () => {
         clear()
-        timer.current = setTimeout(() => setPeeking(false), PEEK_CLOSE_DELAY)
+        timer.current = setTimeout(() => {
+          timer.current = null
+          if (hasOpenPopup(containerRef.current)) holdUntilOutsideClick()
+          else setPeeking(false)
+        }, PEEK_CLOSE_DELAY)
       },
       hideNow: () => {
         clear()
         setPeeking(false)
       },
+      containerRef,
     }),
     [peeking, open, isMobile],
   )
@@ -76,9 +124,10 @@ export function PeekSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
   const { open } = useSidebar()
-  const { peeking, show, hideSoon } = usePeek()
+  const { peeking, show, hideSoon, containerRef } = usePeek()
   return (
     <Sidebar
+      ref={containerRef}
       collapsible="offcanvas"
       data-peeking={peeking || undefined}
       onMouseEnter={peeking ? show : undefined}
