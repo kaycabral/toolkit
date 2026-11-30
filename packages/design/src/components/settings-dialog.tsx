@@ -313,7 +313,7 @@ export function SettingsGroup({
       {title || action ? (
         <div className="flex min-h-8 items-center justify-between gap-4">
           {title ? <h3 className="text-sm font-medium">{title}</h3> : <span />}
-          {action}
+          {action ? <div className="flex items-center gap-2">{action}</div> : null}
         </div>
       ) : null}
       {listLabel === undefined ? (
