@@ -8,16 +8,21 @@ import { cn } from '../lib/cn'
 function Avatar({
   className,
   size = 'default',
+  shape = 'circle',
   ...props
 }: React.ComponentProps<typeof AvatarPrimitive.Root> & {
   size?: 'default' | 'sm' | 'lg'
+  /** `square` (rounded corners) for things that are not people: a business, a space. */
+  shape?: 'circle' | 'square'
 }) {
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
       data-size={size}
+      data-shape={shape}
       className={cn(
         'group/avatar after:border-border relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 dark:after:mix-blend-lighten',
+        'data-[shape=square]:rounded-md data-[shape=square]:after:rounded-md',
         className,
       )}
       {...props}
@@ -29,21 +34,52 @@ function AvatarImage({ className, ...props }: React.ComponentProps<typeof Avatar
   return (
     <AvatarPrimitive.Image
       data-slot="avatar-image"
-      className={cn('aspect-square size-full rounded-full object-cover', className)}
+      className={cn(
+        'aspect-square size-full rounded-full object-cover group-data-[shape=square]/avatar:rounded-md',
+        className,
+      )}
       {...props}
     />
   )
 }
 
+/**
+ * Fallback colors picked by `colorSeed`: solid enough to tell items apart at a
+ * glance (e.g. which business is active), readable with white initials in
+ * both themes.
+ */
+const AVATAR_COLORS = [
+  'bg-sky-600 text-white',
+  'bg-emerald-600 text-white',
+  'bg-amber-600 text-white',
+  'bg-rose-600 text-white',
+  'bg-violet-600 text-white',
+  'bg-teal-600 text-white',
+  'bg-orange-600 text-white',
+  'bg-indigo-600 text-white',
+] as const
+
+/** Stable palette index for a seed (same seed, same color, everywhere). */
+export function avatarColorIndex(seed: string): number {
+  let hash = 0
+  for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
+  return hash % AVATAR_COLORS.length
+}
+
 function AvatarFallback({
   className,
+  colorSeed,
   ...props
-}: React.ComponentProps<typeof AvatarPrimitive.Fallback>) {
+}: React.ComponentProps<typeof AvatarPrimitive.Fallback> & {
+  /** A stable id (e.g. a business id): paints the fallback with its own color. */
+  colorSeed?: string
+}) {
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        'bg-muted text-muted-foreground flex size-full items-center justify-center rounded-full text-sm group-data-[size=sm]/avatar:text-xs',
+        'bg-muted text-muted-foreground flex size-full items-center justify-center rounded-full text-sm group-data-[shape=square]/avatar:rounded-md group-data-[size=sm]/avatar:text-xs',
+        colorSeed === undefined ? undefined : AVATAR_COLORS[avatarColorIndex(colorSeed)],
         className,
       )}
       {...props}

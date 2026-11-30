@@ -75,4 +75,19 @@ describe('DropdownMenu', () => {
     render(<Menu />)
     await expectNoA11yViolations(document.body)
   })
+
+  it('marks the creation item with the highlight variant', () => {
+    render(
+      <DropdownMenu open>
+        <DropdownMenuTrigger>Abrir</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem variant="highlight">Novo negócio…</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    )
+    expect(screen.getByRole('menuitem', { name: 'Novo negócio…' })).toHaveAttribute(
+      'data-variant',
+      'highlight',
+    )
+  })
 })
