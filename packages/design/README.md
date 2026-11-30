@@ -288,7 +288,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 ```
 
-The shell handles the `<nav aria-label>` landmark, the active item, closing the
+The content scrolls in one container that keeps a stable scrollbar gutter (no
+shift when a page starts to scroll); a screen that fills the viewport marks an
+element `data-fills-viewport` to drop the gutter. The shell handles the
+`<nav aria-label>` landmark, the active item, closing the
 mobile drawer and tooltips when collapsed. The sidebar primitives (`Sidebar`,
 `SidebarProvider`, `SidebarMenu*`, `useSidebar`, …) are exported for custom shells,
 and so is the Claude-app behavior: inside `SidebarProvider`, wrap the shell in

@@ -9,6 +9,7 @@ App chrome and settings like the Claude app.
 - Standard sections: `AccountSettings` (profile) and `ThemeSetting` (system / light / dark).
 - The sidebar is wider by default: 20rem (was 14rem), close to the Claude app's.
 - The account menu popup (`UserMenu`) is 17rem wide (was 14rem), like the Claude app's; `USER_MENU_WIDTH` gives the same width to account menus composed by apps.
+- The `AppShell` content keeps a stable scrollbar gutter; screens that fill the viewport opt out with `data-fills-viewport`.
 - Tooltips open after 500ms by default (was 0), so clicking a button does not flash its tooltip; `AppShell` no longer forces 0.
 - Sidebar texts are pt-BR ("Alternar barra lateral", "Barra lateral").
 - `ThemeProvider` defaults to `attribute="class"`, `defaultTheme="system"`, `enableSystem`.

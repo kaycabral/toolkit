@@ -175,7 +175,11 @@ export function AppShell({
               and yanking the shell. */}
             <div
               data-slot="app-scroll"
-              className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+              // `scrollbar-gutter: stable` keeps the content from shifting
+              // when a page starts to scroll; a screen that fills the viewport
+              // (marks itself `data-fills-viewport`, e.g. a calendar grid)
+              // gets the gutter back.
+              className="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain has-[[data-fills-viewport]]:[scrollbar-gutter:auto]"
             >
               {children}
             </div>
