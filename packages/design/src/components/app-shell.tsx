@@ -67,7 +67,7 @@ export type AppShellProps = {
   /**
    * Primary action on top of the sidebar (e.g. "Criar", "Publicar imóvel"),
    * drawn like the Claude app's "new chat": the first row of the sidebar list,
-   * highlighted, in the same rhythm as the nav items. Rendered through
+   * styled as the primary button, in the same rhythm as the nav items. Rendered through
    * `renderNavLink`, like the nav items.
    */
   primaryAction?: NavItem
@@ -266,7 +266,7 @@ function ShellNav({
     <>
       {primaryAction ? (
         // The first row of the list, like the Claude app's "new chat": same
-        // height and spacing as the nav rows, highlighted. Its group keeps no
+        // height and spacing as the nav rows, in the primary button colors. Its group keeps no
         // bottom padding and the first nav group no top padding, so the gap
         // to the first route is a row gap, not two group paddings.
         <SidebarGroup className="pb-0.5">
@@ -275,7 +275,7 @@ function ShellNav({
               <SidebarMenuButton
                 asChild
                 tooltip={primaryAction.label}
-                className="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground font-medium shadow-xs"
               >
                 {renderNavLink(primaryAction, { onNavigate, children: content(primaryAction) })}
               </SidebarMenuButton>
