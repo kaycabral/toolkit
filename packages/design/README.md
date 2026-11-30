@@ -27,13 +27,15 @@ this package.
 
 Mount `ThemeProvider` (a client wrapper over `next-themes`, same props) and
 `<Toaster />` in the root layout if you use dark mode or toasts. `next-themes`
-is a peer dependency so the app and the toaster share one theme state.
+is a peer dependency so the app and the toaster share one theme state. It
+defaults to `attribute="class"`, `defaultTheme="system"` and `enableSystem`:
+the app follows the system until the user picks a theme (`ThemeSetting`).
 
 ```tsx
 // src/app/layout.tsx
 import { ThemeProvider, Toaster } from '@cbrl/design'
 
-;<ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+;<ThemeProvider disableTransitionOnChange>
   {children}
   <Toaster />
 </ThemeProvider>
@@ -240,6 +242,14 @@ their built-in close button (default `"Close"`).
 grouped navigation and footer, sticky header, content inset). Routing stays in
 the app: you render each nav link, so the package never imports `next`.
 
+By default (`collapsible="offcanvas"`) it behaves like the Claude app on `md+`:
+a fixed toolbar on the top left holds the sidebar toggle (`Ctrl/⌘+B`) and the
+history back/forward buttons; collapsed, the sidebar is fully hidden, and
+hovering the toggle or the window's left edge (the rail) slides it in over the
+content until the pointer leaves; clicking pins it, and clicking the rail of a
+pinned sidebar collapses it. `collapsible="icon"` keeps the rail of icons and
+the toggle in the header. Toolbar texts: `toolbarLabels`.
+
 ```tsx
 'use client'
 
@@ -275,7 +285,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 The shell handles the `<nav aria-label>` landmark, the active item, closing the
 mobile drawer and tooltips when collapsed. The sidebar primitives (`Sidebar`,
-`SidebarProvider`, `SidebarMenu*`, `useSidebar`, …) are exported for custom shells.
+`SidebarProvider`, `SidebarMenu*`, `useSidebar`, …) are exported for custom shells,
+and so is the Claude-app behavior: inside `SidebarProvider`, wrap the shell in
+`SidebarPeekProvider` and use `PeekSidebar` (instead of `Sidebar`) and
+`AppToolbar`; leave `APP_TOOLBAR_HEIGHT` free at the top of the sidebar and of
+the content. `useSidebarPeek()` tells whether the sidebar is peeking.
 
 ### Tabs and scrolling strips
 
@@ -309,43 +323,78 @@ return <div ref={ref}>{width > 480 ? <Wide /> : <Narrow />}</div>
 
 ### Settings dialog
 
-`SettingsDialog` is the settings-modal shell: a section nav (a column from
-`sm`, a sideways-scrolling strip on phones that keeps the active section in
-view), a header with the active section's label and description, and a
-scrolling content area. The app decides which sections a user sees and loads
-each section's data; the dialog only renders `children` for the active one.
-`useHashSection(prefix, keys?)` routes it through `#<prefix>/<section>`
-(`hashchange` in, `history.replaceState` on switch and close):
+`SettingsDialog` is the settings modal in the Claude app's layout: a
+"Configurações" title bar, a filled search box (with a clear button) over the
+section nav (a column from `sm`, a sideways-scrolling strip on phones that keeps
+the active section in view), and the active section's content. The search
+matches section labels and `keywords`, ignoring case, accents and plurals;
+Enter opens the first match and Escape clears the search before closing.
+Sections sharing a `group` sit together, with a divider between groups.
+
+Build sections from `SettingsGroup` (a titled block, optional `action`) and
+`SettingsItem` (label and description on the left, the control on the right).
+The sections every app has ship ready: `AccountSettings` (profile: photo, name,
+e-mail; signing out stays in the user menu) and `ThemeSetting` (system / light /
+dark, system by default). App-specific sections stay in the app, which decides
+which sections a user sees and loads their data; the dialog renders `children`
+for the active one. `useHashSection(prefix, keys?)` routes it through
+`#<prefix>/<section>` (`hashchange` in, `history.replaceState` on switch and
+close):
 
 ```tsx
 'use client'
 
-import { SettingsDialog, useHashSection, type SettingsDialogSection } from '@cbrl/design'
-import { CreditCard, User } from 'lucide-react'
+import {
+  AccountSettings,
+  SettingsDialog,
+  SettingsGroup,
+  SettingsItem,
+  ThemeSetting,
+  useHashSection,
+  type SettingsAccount,
+  type SettingsDialogSection,
+} from '@cbrl/design'
+import { CircleUser, CreditCard, Palette } from 'lucide-react'
 
-type Key = 'profile' | 'billing'
+type Key = 'conta' | 'aparencia' | 'cobranca'
 const SECTIONS: readonly SettingsDialogSection<Key>[] = [
-  { key: 'profile', label: 'Perfil', icon: User, description: 'Seu nome e foto.' },
-  { key: 'billing', label: 'Cobrança', icon: CreditCard },
+  { key: 'conta', label: 'Conta', icon: CircleUser, group: 'conta', keywords: ['perfil'] },
+  { key: 'aparencia', label: 'Aparência', icon: Palette, group: 'app', keywords: ['tema'] },
+  { key: 'cobranca', label: 'Cobrança', icon: CreditCard, group: 'produto' },
 ]
 
-export function SettingsModal() {
-  const { section, open, close } = useHashSection<Key>('settings', ['profile', 'billing'])
+export function SettingsModal({ account }: { account: SettingsAccount }) {
+  const { section, open, close } = useHashSection<Key>('configuracoes', [
+    'conta',
+    'aparencia',
+    'cobranca',
+  ])
   return (
     <SettingsDialog
       open={section !== null}
       onOpenChange={(next) => !next && close()}
       sections={SECTIONS}
-      value={section ?? 'profile'}
+      value={section ?? 'conta'}
       onValueChange={open}
-      navLabel="Seções de configuração"
     >
-      {section === 'billing' ? <BillingPanel /> : <ProfilePanel />}
+      {section === 'conta' && <AccountSettings account={account} />}
+      {section === 'aparencia' && (
+        <SettingsGroup title="Geral">
+          <SettingsItem label="Tema">
+            <ThemeSetting />
+          </SettingsItem>
+        </SettingsGroup>
+      )}
+      {section === 'cobranca' && <BillingPanel />}
     </SettingsDialog>
   )
 }
-// Anywhere: <a href="#settings/billing">Cobrança</a>
+// Anywhere: <a href="#configuracoes/cobranca">Cobrança</a>
 ```
+
+Texts default to pt-BR; override them with `labels` (`title`, `nav`, `search`,
+`searchPlaceholder`, `clearSearch`, `noResults`) on the dialog, and `labels` on
+`AccountSettings` and `ThemeSetting`.
 
 Next.js App Router: a fragment-only navigation (plain `<a href="#…">`, a typed
 URL) bypasses the router, whose history sync then rewrites the URL without the
@@ -354,7 +403,8 @@ hash and would close the dialog at once. The hook re-states the URL through
 `open`/`close`) so the router adopts it; outside Next this is a no-op.
 
 Uncontrolled use: `defaultOpen`/`defaultValue`. Slots: `settings-dialog`,
-`settings-dialog-nav`, `settings-dialog-content`.
+`settings-dialog-nav`, `settings-dialog-content`, `settings-group`,
+`settings-item`.
 
 ### Forms (react-hook-form)
 

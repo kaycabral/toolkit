@@ -1,11 +1,17 @@
 import { expectNoA11yViolations } from '@cbrl/testing/a11y'
-import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { useHashSection } from '../hooks/use-hash-section'
-import { SettingsDialog, type SettingsDialogSection } from './settings-dialog'
+import {
+  matchSections,
+  SettingsDialog,
+  type SettingsDialogSection,
+  SettingsGroup,
+  SettingsItem,
+} from './settings-dialog'
 
 type Key = 'profile' | 'billing'
 
@@ -26,18 +32,20 @@ describe('SettingsDialog', () => {
         body
       </SettingsDialog>,
     )
-    expect(screen.getByRole('heading', { name: 'Profile' })).toBeInTheDocument()
-    expect(screen.getByText('Your name and photo.')).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Configurações' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Profile' })).toHaveTextContent(
+      'Your name and photo.',
+    )
     expect(screen.getByRole('button', { name: 'Profile' })).toHaveAttribute('aria-current', 'page')
 
     await userEvent.click(screen.getByRole('button', { name: 'Billing' }))
     expect(onValueChange).toHaveBeenCalledWith('billing')
-    expect(screen.getByRole('heading', { name: 'Billing' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Billing' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Billing' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('fades only the nav edges that hide sections (phone strip)', () => {
-    render(<SettingsDialog defaultOpen sections={SECTIONS} navLabel="Seções" />)
+    render(<SettingsDialog defaultOpen sections={SECTIONS} labels={{ nav: 'Seções' }} />)
     const nav = screen.getByRole('navigation', { name: 'Seções' })
     expect(nav).not.toHaveAttribute('data-fade-end')
     expect(nav.style.maskImage).toBe('')
@@ -54,15 +62,90 @@ describe('SettingsDialog', () => {
     expect(nav).not.toHaveAttribute('data-fade-end')
   })
 
-  it('follows the controlled value and custom title', () => {
+  it('follows the controlled value and custom labels', () => {
     render(
-      <SettingsDialog open sections={SECTIONS} value="billing" title="Settings" navLabel="Sections">
+      <SettingsDialog
+        open
+        sections={SECTIONS}
+        value="billing"
+        labels={{ title: 'Settings', nav: 'Sections' }}
+      >
         body
       </SettingsDialog>,
     )
-    expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Sections' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Billing' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('filters the nav, opens the first match on Enter and clears the search', async () => {
+    const onValueChange = vi.fn()
+    render(
+      <SettingsDialog
+        defaultOpen
+        sections={[...SECTIONS, { key: 'profile', label: 'Pagamentos', keywords: ['cartão'] }]}
+        onValueChange={onValueChange}
+      />,
+    )
+    const search = screen.getByRole('searchbox', { name: 'Buscar configurações' })
+    const nav = screen.getByRole('navigation', { name: 'Seções de configuração' })
+    await userEvent.type(search, 'cartao')
+    expect(
+      within(nav)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Pagamentos'])
+    await userEvent.type(search, '{Enter}')
+    expect(onValueChange).toHaveBeenLastCalledWith('profile')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Limpar busca' }))
+    expect(search).toHaveValue('')
+    expect(search).toHaveFocus()
+
+    await userEvent.type(search, 'zzz')
+    expect(within(nav).getByRole('status')).toHaveTextContent('Nada encontrado')
+    // Escape clears the search first and keeps the dialog open.
+    await userEvent.keyboard('{Escape}')
+    expect(search).toHaveValue('')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('closes on Escape when the search is empty', async () => {
+    const onOpenChange = vi.fn()
+    render(<SettingsDialog open onOpenChange={onOpenChange} sections={SECTIONS} />)
+    await userEvent.keyboard('{Escape}')
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('draws groups with only an action, or no heading, and rows without a control', () => {
+    render(
+      <>
+        <SettingsGroup action={<button type="button">Ação</button>}>
+          <SettingsItem label="Somente leitura" />
+        </SettingsGroup>
+        <SettingsGroup>
+          <SettingsItem label="Outra" />
+        </SettingsGroup>
+      </>,
+    )
+    expect(screen.getByRole('button', { name: 'Ação' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument()
+    expect(screen.getByText('Somente leitura')).toBeInTheDocument()
+    expect(screen.getByText('Outra')).toBeInTheDocument()
+  })
+
+  it('separates section groups with a divider', () => {
+    render(
+      <SettingsDialog
+        defaultOpen
+        sections={[
+          { key: 'profile', label: 'Profile', group: 'a' },
+          { key: 'billing', label: 'Billing', group: 'b' },
+        ]}
+      />,
+    )
+    const nav = screen.getByRole('navigation', { name: 'Seções de configuração' })
+    expect(within(nav).getAllByRole('separator')).toHaveLength(1)
   })
 
   it('reports close through onOpenChange', async () => {
@@ -75,10 +158,34 @@ describe('SettingsDialog', () => {
   it('has no a11y violations', async () => {
     render(
       <SettingsDialog defaultOpen sections={SECTIONS}>
-        <p>content</p>
+        <SettingsGroup title="Geral">
+          <SettingsItem label="Tema" description="Claro ou escuro">
+            <button type="button">x</button>
+          </SettingsItem>
+        </SettingsGroup>
       </SettingsDialog>,
     )
     await expectNoA11yViolations(document.body)
+  })
+})
+
+describe('matchSections', () => {
+  const S = [
+    { key: 'geral', label: 'Geral', keywords: ['aparência', 'tema'] },
+    { key: 'conexoes', label: 'Conexões', keywords: ['open finance'] },
+    { key: 'regras', label: 'Regras', keywords: ['categoria'] },
+  ] as const
+  const keys = (q: string) => matchSections(S, q).map((s) => s.key)
+
+  it('ignores case, accents and plurals, by word prefix; needs every word', () => {
+    expect(keys('  ')).toEqual(['geral', 'conexoes', 'regras'])
+    expect(keys('APARENCIA')).toEqual(['geral'])
+    expect(keys('conexão')).toEqual(['conexoes'])
+    expect(keys('conexo')).toEqual(['conexoes'])
+    expect(keys('regra')).toEqual(['regras'])
+    expect(keys('categorias')).toEqual(['regras'])
+    expect(keys('open finance')).toEqual(['conexoes'])
+    expect(keys('open tema')).toEqual([])
   })
 })
 
@@ -168,7 +275,7 @@ describe('useHashSection', () => {
       )
     }
     render(<App />)
-    expect(screen.getByRole('heading', { name: 'Billing' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Billing' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Profile' }))
     expect(window.location.hash).toBe('#settings/profile')
     await userEvent.click(screen.getByRole('button', { name: 'Close' }))

@@ -12,6 +12,8 @@ describe('public API surface', () => {
   it('exports exactly the documented set of runtime members', () => {
     expect(Object.keys(publicApi).sort()).toMatchInlineSnapshot(`
       [
+        "APP_TOOLBAR_HEIGHT",
+        "AccountSettings",
         "AlertDialog",
         "AlertDialogAction",
         "AlertDialogCancel",
@@ -24,6 +26,7 @@ describe('public API surface', () => {
         "AlertDialogTitle",
         "AlertDialogTrigger",
         "AppShell",
+        "AppToolbar",
         "AuthSplitScreen",
         "Avatar",
         "AvatarBadge",
@@ -114,6 +117,7 @@ describe('public API surface', () => {
         "PageHeader",
         "PageHeaderSkeleton",
         "Pagination",
+        "PeekSidebar",
         "Popover",
         "PopoverContent",
         "PopoverTrigger",
@@ -135,6 +139,8 @@ describe('public API surface', () => {
         "SettingRow",
         "SettingRowGroup",
         "SettingsDialog",
+        "SettingsGroup",
+        "SettingsItem",
         "SettingsSection",
         "Sheet",
         "SheetClose",
@@ -163,6 +169,7 @@ describe('public API surface', () => {
         "SidebarMenuSub",
         "SidebarMenuSubButton",
         "SidebarMenuSubItem",
+        "SidebarPeekProvider",
         "SidebarProvider",
         "SidebarRail",
         "SidebarSeparator",
@@ -186,6 +193,7 @@ describe('public API surface', () => {
         "TabsTrigger",
         "Textarea",
         "ThemeProvider",
+        "ThemeSetting",
         "ThemeToggle",
         "Toaster",
         "Tooltip",
@@ -206,6 +214,7 @@ describe('public API surface', () => {
         "listItemVariants",
         "listVariants",
         "mainVariants",
+        "matchSettingsSections",
         "statusDotVariants",
         "tabsListVariants",
         "typographyVariants",
@@ -214,6 +223,7 @@ describe('public API surface', () => {
         "useIsMobile",
         "useScrollStrip",
         "useSidebar",
+        "useSidebarPeek",
         "userMenuInitials",
       ]
     `)

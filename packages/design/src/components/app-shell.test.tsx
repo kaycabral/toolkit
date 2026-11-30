@@ -64,6 +64,46 @@ describe('AppShell', () => {
     expect(onOpenChange).toHaveBeenCalledWith(true)
   })
 
+  it('defaults to the Claude-app chrome: toolbar, offcanvas sidebar, header clear of it', async () => {
+    render(
+      <AppShell
+        brand={<span>Minha conta</span>}
+        sections={sections}
+        pathname="/me/appointments"
+        renderNavLink={renderNavLink}
+        defaultOpen={false}
+        toolbarLabels={{ back: 'Anterior' }}
+      >
+        <main>conteúdo</main>
+      </AppShell>,
+    )
+    expect(screen.getByRole('button', { name: 'Anterior' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Avançar' })).toBeInTheDocument()
+    // Collapsed: the header leaves room for the fixed toolbar on md+.
+    expect(screen.getByRole('banner')).toHaveClass('md:pl-28')
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar barra lateral' }))
+    expect(screen.getByRole('button', { name: 'Ocultar barra lateral' })).toBeInTheDocument()
+    expect(screen.getByRole('banner')).not.toHaveClass('md:pl-28')
+  })
+
+  it('keeps the icon rail and the header toggle with collapsible="icon"', () => {
+    render(
+      <AppShell
+        brand={<span>Minha conta</span>}
+        sections={sections}
+        pathname="/me/appointments"
+        renderNavLink={renderNavLink}
+        collapsible="icon"
+      >
+        <main>conteúdo</main>
+      </AppShell>,
+    )
+    expect(screen.queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument()
+    expect(
+      within(screen.getByRole('banner')).getByRole('button', { name: 'Toggle Sidebar' }),
+    ).not.toHaveClass('md:hidden')
+  })
+
   it('renders the brand, nav links, footer and header slots', () => {
     renderShell()
     expect(screen.getByText('Minha conta')).toBeInTheDocument()
