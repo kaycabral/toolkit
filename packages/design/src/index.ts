@@ -214,6 +214,11 @@ export {
   type SettingsDialogProps,
   type SettingsDialogSection,
 } from './components/settings-dialog'
+export {
+  type SettingsAbout,
+  type SettingsAboutLink,
+  type SettingsDialogAccount,
+} from './components/settings-dialog-mobile'
 export { SettingsSection } from './components/settings-section'
 export {
   Sheet,

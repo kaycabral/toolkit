@@ -18,7 +18,8 @@ const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 // scale (spacing-80 = 20rem, 320px). Phones keep 18rem so the sheet leaves a
 // strip of the page visible.
 const SIDEBAR_WIDTH = '20rem'
-const SIDEBAR_WIDTH_MOBILE = '18rem'
+// Phones: most of the screen, like a native drawer (Claude app).
+const SIDEBAR_WIDTH_MOBILE = 'min(85vw, 22rem)'
 const SIDEBAR_WIDTH_ICON = '3rem'
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b'
 
@@ -188,7 +189,7 @@ export function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="bg-sidebar text-sidebar-foreground w-(--sidebar-width) p-0 [&>button]:hidden"
+          className="bg-sidebar text-sidebar-foreground pt-safe pb-safe w-(--sidebar-width) p-0 [&>button]:hidden"
           style={cssVars({ '--sidebar-width': SIDEBAR_WIDTH_MOBILE })}
           side={side}
         >

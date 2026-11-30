@@ -300,6 +300,34 @@ and so is the Claude-app behavior: inside `SidebarProvider`, wrap the shell in
 `AppToolbar`; leave `APP_TOOLBAR_HEIGHT` free at the top of the sidebar and of
 the content. `useSidebarPeek()` tells whether the sidebar is peeking.
 
+#### On phones
+
+Below `md` (the same `useIsMobile` signal the sidebar folds on) the shell takes
+the Claude iOS app's layout; tablets and desktops are unchanged:
+
+- **Header:** a round menu button on the left, the screen title centered (the
+  active nav item's label, or `title`) and `headerEnd` on the right. No border.
+- **Drawer:** most of the screen wide, brand on top, routes as native rows
+  (48px, 17px label, 24px icon), `headerStart` under the brand; at the bottom
+  the `account` avatar on the left and the `primaryAction` pill beside it.
+- **Create:** `primaryAction` also floats as a pill on the bottom right of the
+  content (the content scroller leaves room for it).
+- **Safe areas:** the header clears the status bar/notch and the content, the
+  drawer and the settings sheet clear the home indicator / gesture bar. They
+  only apply when the app opts into edge-to-edge, which every app should:
+
+  ```ts
+  // app/layout.tsx
+  export const viewport: Viewport = { viewportFit: 'cover' /* … */ }
+  ```
+
+  The `pt-safe`, `pb-safe` and `px-safe` utilities do the same on an app's own
+  fixed or full-screen surfaces.
+
+- **Type scale:** the root font is 17px (iOS Body) on phones, so `text-base` is
+  17px, `text-sm` ≈ 15 (Subheadline), `text-xs` ≈ 13 (Footnote), and icons,
+  rows and touch targets grow with it. Desktop keeps 16px.
+
 ### Tabs and scrolling strips
 
 `TabsList` (both variants) never hides the active tab: when the tabs don't
@@ -428,6 +456,33 @@ URL) bypasses the router, whose history sync then rewrites the URL without the
 hash and would close the dialog at once. The hook re-states the URL through
 `history.replaceState` on `hashchange` (keeping `history.state`, also in
 `open`/`close`) so the router adopts it; outside Next this is a no-op.
+
+On phones the dialog is a full-screen sheet, as in the Claude iOS app: its home
+lists the sections in inset cards, one per `group` (the group is the card's
+heading), each row with icon, label and chevron; a row pushes its section with
+a round back button, and every opening starts at the list. Two optional props
+feed that home:
+
+```tsx
+<SettingsDialog
+  sections={SECTIONS}
+  // Identity card on top; `section` makes it open the profile.
+  account={{ name, secondary: `${email} · Free`, avatarUrl, section: 'conta' }}
+  // The round (i) in the header: version, policies, then support.
+  about={{
+    version: `Fluxi v${version} (${commit})`,
+    links: [
+      { label: 'Termos de uso', href: '/termos' },
+      { label: 'Política de privacidade', href: '/privacidade' },
+      { label: 'Licenças', href: '/licencas', kind: 'document' },
+    ],
+    support: [{ label: 'Ajuda e suporte', href: 'https://…' }],
+  }}
+/>
+```
+
+`SettingsGroup` turns into a card and `SettingsItem` into a 56px row with a
+17px label there too, so a section's content needs no phone-specific code.
 
 Uncontrolled use: `defaultOpen`/`defaultValue`. Slots: `settings-dialog`,
 `settings-dialog-nav`, `settings-dialog-content`, `settings-group`,

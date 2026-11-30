@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 
+import { useIsMobile } from '../hooks/use-mobile'
 import { cn } from '../lib/cn'
 import { isActive, type NavItem, type NavSection } from '../lib/nav'
 import {
@@ -53,12 +54,10 @@ export type AppShellProps = {
   /** Sidebar footer — typically the account/user menu (wide trigger: avatar +
    * identity + chevron). Lives at the bottom of the sidebar on `md+`. */
   footer?: React.ReactNode
-  /** Compact account menu for the mobile header. Below `md` the sidebar (and its
-   * `footer`) is off-canvas, so the account/Settings/Sign-out menu is otherwise
-   * unreachable without opening the nav sheet (#1374). This slot surfaces the
-   * SAME menu in the header — but as its COMPACT trigger (a bare avatar button),
-   * not the wide sidebar footer, which would overflow a phone header. Rendered
-   * `md:hidden`; on `md+` the sidebar `footer` owns the account menu. */
+  /** Compact account menu (a bare avatar button) for phones. Below `md` the
+   * sidebar is a drawer and the wide `footer` would not fit, so the drawer's
+   * footer shows this one instead, on the left of the create pill — as in the
+   * Claude app. On `md+` the sidebar `footer` owns the account menu. */
   account?: React.ReactNode
   /** Left of the top header, after the trigger (e.g. a context switcher). */
   headerStart?: React.ReactNode
@@ -84,6 +83,13 @@ export type AppShellProps = {
   toolbarLabels?: Partial<AppToolbarLabels>
   /** Accessible label for the nav landmark. Defaults to `Navegação principal`. */
   navLabel?: string
+  /**
+   * Title centered in the phone header (Claude-app style). Defaults to the
+   * label of the active nav item.
+   */
+  title?: React.ReactNode
+  /** Accessible label of the phone header's menu button. */
+  menuLabel?: string
   /** Whether the sidebar starts expanded (uncontrolled). Defaults to `true`. */
   defaultOpen?: boolean
   /**
@@ -109,18 +115,41 @@ export function AppShell({
   collapsible = 'offcanvas',
   toolbarLabels,
   navLabel = 'Navegação principal',
+  title,
+  menuLabel = 'Abrir menu',
   defaultOpen = true,
   open,
   onOpenChange,
   children,
 }: AppShellProps) {
+  const isMobile = useIsMobile()
   const peek = collapsible === 'offcanvas'
+  const activeLabel = sections
+    .flatMap((section) => section.items)
+    .find((item) => isActive(item, pathname))?.label
   // Offcanvas without header content: no top bar on md+, like the Claude app;
   // the toolbar then takes the 48px row (else it lines up with the 56px bar).
   const desktopBar = !peek || Boolean(headerStart) || Boolean(headerEnd)
   let toolbarRow: string | undefined
   if (peek) toolbarRow = desktopBar ? 'md:pt-14' : 'md:pt-12'
-  const sidebar = (
+  const sidebar = isMobile ? (
+    <MobileSidebar
+      brand={brand}
+      headerStart={headerStart}
+      account={account}
+      primaryAction={primaryAction}
+      renderNavLink={renderNavLink}
+    >
+      <ShellNav
+        sections={sections}
+        pathname={pathname}
+        renderNavLink={renderNavLink}
+        navLabel={navLabel}
+        labelTooltips={false}
+        mobile
+      />
+    </MobileSidebar>
+  ) : (
     <>
       {/* Offcanvas: the fixed toolbar sits on top of the sidebar (md+); with
           no brand the header is only that row, so the list starts right
@@ -158,31 +187,31 @@ export function AppShell({
           )}
 
           <SidebarInset>
-            <ShellHeader
-              account={account}
-              headerStart={headerStart}
-              headerEnd={headerEnd}
-              toolbar={peek}
-              desktop={desktopBar}
-            />
+            {/* Gated on `isMobile` — the SAME signal the sidebar folds on —
+                never a CSS `md:` query, which disagrees with it by a pixel at
+                the boundary (#1374). On phones the account menu (`account`)
+                lives in the drawer's footer, as in the Claude app. */}
+            {isMobile ? (
+              <MobileHeader title={title ?? activeLabel} menuLabel={menuLabel} end={headerEnd} />
+            ) : (
+              <ShellHeader
+                headerStart={headerStart}
+                headerEnd={headerEnd}
+                toolbar={peek}
+                desktop={desktopBar}
+              />
+            )}
             {desktopBar ? null : (
               // The toolbar's row on md+, so the content starts below it.
               <div aria-hidden className="hidden h-12 shrink-0 md:block" />
             )}
-            {/* The SOLE content scroller (the document does not scroll — see the
-              inner-scroll contract in SidebarProvider). `overscroll-contain`
-              stops a nested scroller (e.g. the agenda grid) from chaining out
-              and yanking the shell. */}
-            <div
-              data-slot="app-scroll"
-              // `scrollbar-gutter: stable` keeps the content from shifting
-              // when a page starts to scroll; a screen that fills the viewport
-              // (marks itself `data-fills-viewport`, e.g. a calendar grid)
-              // gets the gutter back.
-              className="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain has-[[data-fills-viewport]]:[scrollbar-gutter:auto]"
+            <ShellScroll
+              mobile={isMobile}
+              primaryAction={primaryAction}
+              renderNavLink={renderNavLink}
             >
               {children}
-            </div>
+            </ShellScroll>
           </SidebarInset>
         </SidebarPeekProvider>
       </SidebarProvider>
@@ -190,23 +219,13 @@ export function AppShell({
   )
 }
 
-// The static top header. Extracted so it can read `useSidebar().isMobile` — the
-// SAME gate the sidebar uses to fold into an off-canvas Sheet. The mobile account
-// menu MUST flip on that identical signal, never on a separate CSS `md:` query:
-// on a real phone `window.innerWidth` (what `useIsMobile` reads) and the CSS
-// `@media (min-width:768px)` disagree by a pixel at the boundary, so a CSS-gated
-// account menu could hide (`md:` = desktop) at the exact width where the sidebar
-// already folded away (`isMobile` = mobile) — leaving BOTH account menus gone and
-// a blank footer. One source of truth closes that gap: the header account menu
-// shows iff `isMobile`, in perfect lockstep with the sidebar.
+// The static top header of tablets and desktops (phones use `MobileHeader`).
 function ShellHeader({
-  account,
   headerStart,
   headerEnd,
   toolbar,
   desktop,
 }: {
-  account?: React.ReactNode
   headerStart?: React.ReactNode
   headerEnd?: React.ReactNode
   /** The fixed toolbar owns the toggle on md+ (offcanvas). */
@@ -214,7 +233,7 @@ function ShellHeader({
   /** Shown on md+ too (else phones only). */
   desktop: boolean
 }) {
-  const { isMobile, open } = useSidebar()
+  const { open } = useSidebar()
   return (
     // Static header: first child of the viewport-locked flex-col inset, so it
     // stays put without `sticky` (the document does not scroll — see the
@@ -231,16 +250,7 @@ function ShellHeader({
       {headerStart}
       {/* Everything from here is right-aligned (the spacer pushes it over)
           regardless of whether footer/headerEnd are present. */}
-      <div className="ml-auto flex items-center gap-2">
-        {/* When the sidebar is folded off-canvas (mobile), its footer account
-            menu is unreachable, so surface the account menu here — as its COMPACT
-            trigger (`account`), never the wide sidebar `footer` which would
-            overflow a phone header. Gated on the SAME `isMobile` as the sidebar
-            (not a CSS `md:` query) so the two never disagree at the breakpoint and
-            leave no account menu at all (#1374, blank-footer follow-up). */}
-        {account && isMobile ? <div className="flex items-center">{account}</div> : null}
-        {headerEnd}
-      </div>
+      <div className="ml-auto flex items-center gap-2">{headerEnd}</div>
     </header>
   )
 }
@@ -252,6 +262,7 @@ function ShellNav({
   navLabel,
   primaryAction,
   labelTooltips,
+  mobile = false,
 }: {
   sections: NavSection[]
   pathname: string
@@ -261,6 +272,8 @@ function ShellNav({
   /** Name the rows in a tooltip: only when the sidebar can fold to icons
    * (`collapsible="icon"`); elsewhere the label is always visible. */
   labelTooltips: boolean
+  /** Phone sheet: native-size rows (17px label, 24px icon, 48px tall). */
+  mobile?: boolean
 }) {
   const { setOpenMobile } = useSidebar()
   const onNavigate = () => setOpenMobile(false)
@@ -300,13 +313,14 @@ function ShellNav({
           >
             {section.label ? <SidebarGroupLabel>{section.label}</SidebarGroupLabel> : null}
             <SidebarGroupContent>
-              <SidebarMenu className="gap-0.5">
+              <SidebarMenu className={mobile ? 'gap-1' : 'gap-0.5'}>
                 {section.items.map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
                       asChild
                       isActive={isActive(item, pathname)}
                       tooltip={labelTooltips ? item.label : undefined}
+                      className={mobile ? MOBILE_NAV_ROW : undefined}
                     >
                       {renderNavLink(item, { onNavigate, children: content(item) })}
                     </SidebarMenuButton>
@@ -317,6 +331,168 @@ function ShellNav({
           </SidebarGroup>
         ))}
       </nav>
+    </>
+  )
+}
+
+// Phone nav row, sized like a native list row (Claude app): 48px tall, 17px
+// label, 24px icon.
+const MOBILE_NAV_ROW = 'h-12 gap-4 rounded-xl px-3 text-base [&_svg]:size-6'
+
+/** Round, softly filled icon button of the phone chrome (Claude-app style). */
+export const MOBILE_ROUND_BUTTON =
+  'bg-muted/80 text-foreground border-border/60 hover:bg-muted active:bg-muted focus-visible:ring-ring/50 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-sm backdrop-blur outline-none focus-visible:ring-3 [&_svg]:size-5'
+
+/** Two lines, the second shorter — the Claude app's menu glyph. */
+function MenuGlyph() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+    >
+      <path d="M4 8h16M4 16h10" />
+    </svg>
+  )
+}
+
+/**
+ * Phone header: the round menu button on the left, the screen title centered
+ * and the app's header actions on the right. Clears the status bar.
+ */
+function MobileHeader({
+  title,
+  menuLabel,
+  end,
+}: {
+  title?: React.ReactNode
+  menuLabel: string
+  end?: React.ReactNode
+}) {
+  const { setOpenMobile } = useSidebar()
+  return (
+    <header data-slot="mobile-header" className="bg-background pt-safe px-safe z-30 shrink-0">
+      <div className="relative flex h-16 items-center gap-2 px-4">
+        <button
+          type="button"
+          aria-label={menuLabel}
+          className={MOBILE_ROUND_BUTTON}
+          onClick={() => setOpenMobile(true)}
+        >
+          <MenuGlyph />
+        </button>
+        {title ? (
+          <h1 className="pointer-events-none absolute inset-x-20 truncate text-center text-base font-semibold">
+            {title}
+          </h1>
+        ) : null}
+        <div className="ml-auto flex items-center gap-2">{end}</div>
+      </div>
+    </header>
+  )
+}
+
+/** The create action as a pill (Claude's "Nova conversa" / "Novo projeto"). */
+function PrimaryPill({ item }: { item: NavItem }) {
+  return (
+    <span className="bg-primary text-primary-foreground pointer-events-auto inline-flex h-12 items-center gap-2.5 rounded-full px-5 text-base font-medium shadow-lg [&_svg]:size-5">
+      <item.icon aria-hidden />
+      {item.label}
+    </span>
+  )
+}
+
+/**
+ * The sidebar as a phone sheet, laid out like the Claude app: brand on top,
+ * native-size routes and, at the bottom, the account avatar on the left with
+ * the create pill beside it.
+ */
+function MobileSidebar({
+  brand,
+  headerStart,
+  account,
+  primaryAction,
+  renderNavLink,
+  children,
+}: {
+  brand?: React.ReactNode
+  headerStart?: React.ReactNode
+  account?: React.ReactNode
+  primaryAction?: NavItem
+  renderNavLink: AppShellNavLink
+  children: React.ReactNode
+}) {
+  const { setOpenMobile } = useSidebar()
+  const onNavigate = () => setOpenMobile(false)
+  return (
+    <>
+      <SidebarHeader className="gap-3 px-4 pt-4">
+        {brand ? (
+          <div className="flex min-h-11 items-center gap-2 text-2xl font-semibold">{brand}</div>
+        ) : null}
+        {headerStart ? <div className="flex items-center">{headerStart}</div> : null}
+      </SidebarHeader>
+      <SidebarContent className="px-2">{children}</SidebarContent>
+      <SidebarFooter className="min-h-4 flex-row items-center justify-between gap-3 px-4 pb-4">
+        <div className="flex items-center">{account}</div>
+        {primaryAction
+          ? renderNavLink(primaryAction, {
+              onNavigate,
+              children: <PrimaryPill item={primaryAction} />,
+            })
+          : null}
+      </SidebarFooter>
+    </>
+  )
+}
+
+/**
+ * The SOLE content scroller (the document does not scroll — see the
+ * inner-scroll contract in SidebarProvider). `overscroll-contain` stops a
+ * nested scroller (e.g. the agenda grid) from chaining out and yanking the
+ * shell. `scrollbar-gutter: stable` keeps the content from shifting when a
+ * page starts to scroll; a screen that fills the viewport (marks itself
+ * `data-fills-viewport`, e.g. a calendar grid) gets the gutter back. On
+ * phones it clears the home indicator, and the create action floats as a pill
+ * on the bottom right (Claude app's "Novo projeto").
+ */
+function ShellScroll({
+  mobile,
+  primaryAction,
+  renderNavLink,
+  children,
+}: {
+  mobile: boolean
+  primaryAction?: NavItem
+  renderNavLink: AppShellNavLink
+  children: React.ReactNode
+}) {
+  const fab = mobile ? primaryAction : undefined
+  let bottom: string | undefined
+  if (fab) bottom = 'pb-[calc(env(safe-area-inset-bottom,0px)+5.5rem)]'
+  else if (mobile) bottom = 'pb-safe'
+  return (
+    <>
+      <div
+        data-slot="app-scroll"
+        className={cn(
+          'min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain has-[[data-fills-viewport]]:[scrollbar-gutter:auto]',
+          bottom,
+        )}
+      >
+        {children}
+      </div>
+      {fab ? (
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-end px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
+          {renderNavLink(fab, {
+            onNavigate: () => undefined,
+            children: <PrimaryPill item={fab} />,
+          })}
+        </div>
+      ) : null}
     </>
   )
 }

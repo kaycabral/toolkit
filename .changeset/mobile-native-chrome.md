@@ -1,0 +1,12 @@
+---
+'@cbrl/design': minor
+---
+
+Phone layout like the Claude iOS app; tablets and desktops are unchanged.
+
+- `AppShell`: round menu button, centered screen title (active route or `title`), drawer with native-size routes and the account avatar + create pill at the bottom, create pill floating over the content.
+- `SettingsDialog`: full-screen sheet with the sections listed in grouped cards, push navigation with a back button, an identity card (`account`) and an (i) menu with version and links (`about`). `SettingsGroup`/`SettingsItem` render as cards and larger rows.
+- Safe areas: header, content, drawer and settings clear the status bar and the home indicator / gesture bar when the app sets `viewportFit: 'cover'`; new `pt-safe`, `pb-safe`, `px-safe` utilities.
+- 17px root font on phones (iOS Body), so text, icons and touch targets reach native size.
+
+Behavior change: on phones the compact `account` menu moves from the header to the drawer's footer.

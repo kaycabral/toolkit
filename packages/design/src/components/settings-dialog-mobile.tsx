@@ -1,0 +1,280 @@
+'use client'
+
+import { ChevronLeft, ChevronRight, ExternalLink, FileText, Info, X } from 'lucide-react'
+import { Dialog as DialogPrimitive } from 'radix-ui'
+import * as React from 'react'
+
+import { initials } from '../lib/initials'
+import { Avatar, AvatarFallback, AvatarImage } from './avatar'
+import { DialogDescription, DialogTitle } from './dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from './dropdown-menu'
+
+/*
+ * The settings modal on phones, as the Claude app lays it out: a full-screen
+ * sheet (rounded top, under the status bar) whose home is an inset-grouped
+ * list — the account card, then one card per `group`, rows with icon, label
+ * and chevron. A row pushes its section, with a round back button. The round
+ * (i) on the right opens the app's version and links.
+ */
+
+/** Round, softly filled icon button of the phone chrome (as in `AppShell`). */
+const ROUND =
+  'bg-muted/80 text-foreground border-border/60 hover:bg-muted active:bg-muted focus-visible:ring-ring/50 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-sm outline-none focus-visible:ring-3 [&_svg]:size-5'
+
+export type SettingsAboutLink = {
+  label: string
+  href: string
+  /** `document` for in-app documents (licenses); defaults to an external link. */
+  kind?: 'external' | 'document'
+}
+
+export type SettingsAbout = {
+  /** First line of the menu, e.g. `Fluxi v1.4.2 (a1b2c3d)`. */
+  version?: React.ReactNode
+  /** Policies, terms, licenses. */
+  links?: readonly SettingsAboutLink[]
+  /** After a divider (help and support). */
+  support?: readonly SettingsAboutLink[]
+}
+
+export type SettingsDialogAccount<K extends string = string> = {
+  name: string | null
+  /** E-mail / handle (and plan), the card's second line. */
+  secondary?: string | null
+  avatarUrl?: string | null
+  /** Section the card opens (e.g. the profile). */
+  section?: K
+}
+
+type Section<K extends string> = {
+  key: K
+  label: string
+  icon?: React.ComponentType<{ className?: string }>
+  description?: React.ReactNode
+  group?: string
+}
+
+export type MobileSettingsLabels = {
+  title: string
+  back: string
+  close: string
+  about: string
+}
+
+function groupSections<K extends string>(sections: readonly Section<K>[]) {
+  const groups: { label?: string; items: Section<K>[] }[] = []
+  for (const section of sections) {
+    const last = groups.at(-1)
+    if (last && last.label === section.group) last.items.push(section)
+    else groups.push({ label: section.group, items: [section] })
+  }
+  return groups
+}
+
+function AboutLink({ link }: { link: SettingsAboutLink }) {
+  const Icon = link.kind === 'document' ? FileText : ExternalLink
+  const external = link.kind !== 'document'
+  return (
+    <DropdownMenuItem asChild className="gap-3 py-2.5 text-base [&_svg]:size-5">
+      <a
+        href={link.href}
+        target={external ? '_blank' : undefined}
+        rel={external ? 'noreferrer' : undefined}
+      >
+        <Icon aria-hidden />
+        {link.label}
+      </a>
+    </DropdownMenuItem>
+  )
+}
+
+function AboutMenu({ about, label }: { about: SettingsAbout; label: string }) {
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger aria-label={label} className={ROUND}>
+        <Info aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-72 rounded-2xl p-2">
+        {about.version ? (
+          <>
+            <DropdownMenuLabel className="text-foreground px-3 py-2 text-base font-normal">
+              {about.version}
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+          </>
+        ) : null}
+        {about.links?.map((link) => (
+          <AboutLink key={link.href} link={link} />
+        ))}
+        {about.links?.length && about.support?.length ? <DropdownMenuSeparator /> : null}
+        {about.support?.map((link) => (
+          <AboutLink key={link.href} link={link} />
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+export function MobileSettings<K extends string>({
+  sections,
+  current,
+  view,
+  onOpen,
+  onBack,
+  account,
+  about,
+  labels,
+  children,
+}: {
+  sections: readonly Section<K>[]
+  current: K | undefined
+  view: 'list' | 'section'
+  onOpen: (key: K) => void
+  onBack: () => void
+  account?: SettingsDialogAccount<K>
+  about?: SettingsAbout
+  labels: MobileSettingsLabels
+  children?: React.ReactNode
+}) {
+  const active = sections.find((s) => s.key === current)
+  const inSection = view === 'section' && active !== undefined
+  return (
+    <div data-slot="settings-mobile" className="flex min-h-0 flex-1 flex-col">
+      <div className="relative flex h-16 shrink-0 items-center px-4">
+        {inSection ? (
+          <button type="button" aria-label={labels.back} className={ROUND} onClick={onBack}>
+            <ChevronLeft aria-hidden />
+          </button>
+        ) : (
+          <DialogPrimitive.Close aria-label={labels.close} className={ROUND}>
+            <X aria-hidden />
+          </DialogPrimitive.Close>
+        )}
+        <DialogTitle className="pointer-events-none absolute inset-x-20 truncate text-center text-base font-semibold">
+          {inSection ? active.label : labels.title}
+        </DialogTitle>
+        <DialogDescription className="sr-only">
+          {inSection ? active.label : labels.title}
+        </DialogDescription>
+        {!inSection && about ? (
+          <div className="ml-auto">
+            <AboutMenu about={about} label={labels.about} />
+          </div>
+        ) : null}
+      </div>
+
+      <div className="pb-safe min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {inSection ? (
+          <div
+            role="region"
+            aria-label={active.label}
+            data-slot="settings-dialog-content"
+            className="grid gap-6 px-4 pt-2 pb-8"
+          >
+            {active.description ? (
+              <p className="text-muted-foreground px-1 text-sm">{active.description}</p>
+            ) : null}
+            {children}
+          </div>
+        ) : (
+          <SettingsHome
+            label={labels.title}
+            sections={sections}
+            account={account}
+            onOpen={onOpen}
+          />
+        )}
+      </div>
+    </div>
+  )
+}
+
+function AccountCard<K extends string>({
+  account,
+  onOpen,
+}: {
+  account: SettingsDialogAccount<K>
+  onOpen: (key: K) => void
+}) {
+  const content = (
+    <>
+      <Avatar className="size-12">
+        {account.avatarUrl ? <AvatarImage src={account.avatarUrl} alt="" /> : null}
+        <AvatarFallback>{initials(account.name, account.secondary ?? null)}</AvatarFallback>
+      </Avatar>
+      <span className="grid min-w-0 flex-1 text-left">
+        <span className="truncate text-base">{account.name}</span>
+        {account.secondary ? (
+          <span className="text-muted-foreground truncate text-sm">{account.secondary}</span>
+        ) : null}
+      </span>
+    </>
+  )
+  const section = account.section
+  if (section === undefined) {
+    return <div className="bg-card flex items-center gap-3 rounded-2xl p-4">{content}</div>
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(section)}
+      className="bg-card active:bg-muted flex cursor-pointer items-center gap-3 rounded-2xl p-4"
+    >
+      {content}
+    </button>
+  )
+}
+
+/** The home of the phone settings: account card, then a card per group. */
+function SettingsHome<K extends string>({
+  label,
+  sections,
+  account,
+  onOpen,
+}: {
+  label: string
+  sections: readonly Section<K>[]
+  account?: SettingsDialogAccount<K>
+  onOpen: (key: K) => void
+}) {
+  return (
+    <nav aria-label={label} className="grid gap-6 px-4 pt-2 pb-8">
+      {account ? <AccountCard account={account} onOpen={onOpen} /> : null}
+      {groupSections(sections).map((group, index) => (
+        <section key={group.label ?? index} className="grid gap-2">
+          {group.label ? (
+            <h3 className="text-muted-foreground px-4 text-sm">{group.label}</h3>
+          ) : null}
+          <ul className="bg-card overflow-hidden rounded-2xl">
+            {group.items.map(({ key, label: itemLabel, icon: Icon }) => (
+              <li key={key} className="group/row">
+                <button
+                  type="button"
+                  onClick={() => onOpen(key)}
+                  className="active:bg-muted flex min-h-14 w-full cursor-pointer items-center gap-4 pl-4 text-left"
+                >
+                  {Icon ? (
+                    <span aria-hidden className="text-foreground/80 flex shrink-0">
+                      <Icon className="size-6" />
+                    </span>
+                  ) : null}
+                  <span className="border-border flex min-h-14 flex-1 items-center gap-2 border-b pr-4 group-last/row:border-b-0">
+                    <span className="flex-1 text-base">{itemLabel}</span>
+                    <ChevronRight aria-hidden className="text-muted-foreground size-5" />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </nav>
+  )
+}
