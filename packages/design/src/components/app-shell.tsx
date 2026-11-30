@@ -7,6 +7,7 @@ import { cn } from '../lib/cn'
 import { initials } from '../lib/initials'
 import { MOBILE_BAR, MOBILE_BAR_ROW, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
 import { isActive, type NavItem, type NavSection } from '../lib/nav'
+import { AppBarSlot, AppBarSlotProvider } from './app-bar'
 import { Avatar, AvatarFallback, AvatarImage } from './avatar'
 import {
   Sidebar,
@@ -238,37 +239,39 @@ export function AppShell({
     <TooltipProvider>
       <SidebarProvider defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
         <SidebarPeekProvider>
-          {/* Desktop only, on the same JS signal as the headers: at the md edge
+          <AppBarSlotProvider>
+            {/* Desktop only, on the same JS signal as the headers: at the md edge
               (CSS desktop, JS phone) its `md:flex` would otherwise cover the
               phone menu button. */}
-          {peek && mobileState !== true ? (
-            <AppToolbar labels={toolbarLabels} className={desktopBar ? 'h-14' : 'h-12'} />
-          ) : null}
-          {peek ? (
-            <PeekSidebar>{sidebar}</PeekSidebar>
-          ) : (
-            <Sidebar collapsible={collapsible}>
-              {sidebar}
-              <SidebarRail />
-            </Sidebar>
-          )}
+            {peek && mobileState !== true ? (
+              <AppToolbar labels={toolbarLabels} className={desktopBar ? 'h-14' : 'h-12'} />
+            ) : null}
+            {peek ? (
+              <PeekSidebar>{sidebar}</PeekSidebar>
+            ) : (
+              <Sidebar collapsible={collapsible}>
+                {sidebar}
+                <SidebarRail />
+              </Sidebar>
+            )}
 
-          <SidebarInset>
-            {/* Gated on `isMobile` — the SAME signal the sidebar folds on —
+            <SidebarInset>
+              {/* Gated on `isMobile` — the SAME signal the sidebar folds on —
                 never a CSS `md:` query, which disagrees with it by a pixel at
                 the boundary (#1374). On phones the account menu (`account`)
                 lives in the drawer's footer, as in the Claude app. */}
-            <ShellHeaders
-              mobile={mobileState}
-              phone={{ title: title ?? activeLabel, menuLabel, end: headerEnd }}
-              desktop={{ headerStart, headerEnd, toolbar: peek, desktop: desktopBar }}
-            />
-            {desktopBar ? null : (
-              // The toolbar's row on md+, so the content starts below it.
-              <div aria-hidden className="hidden h-12 shrink-0 md:block" />
-            )}
-            <ShellScroll mobile={mobileState}>{children}</ShellScroll>
-          </SidebarInset>
+              <ShellHeaders
+                mobile={mobileState}
+                phone={{ title: title ?? activeLabel, menuLabel, end: headerEnd }}
+                desktop={{ headerStart, headerEnd, toolbar: peek, desktop: desktopBar }}
+              />
+              {desktopBar ? null : (
+                // The toolbar's row on md+, so the content starts below it.
+                <div aria-hidden className="hidden h-12 shrink-0 md:block" />
+              )}
+              <ShellScroll mobile={mobileState}>{children}</ShellScroll>
+            </SidebarInset>
+          </AppBarSlotProvider>
         </SidebarPeekProvider>
       </SidebarProvider>
     </TooltipProvider>
@@ -465,7 +468,11 @@ function MobileHeader({
             {title}
           </div>
         ) : null}
-        <div className="ml-auto flex items-center gap-2">{end}</div>
+        <div className="ml-auto flex items-center gap-2">
+          {end}
+          {/* Page actions (`AppBarActions`) land here. */}
+          <AppBarSlot />
+        </div>
       </div>
     </header>
   )
