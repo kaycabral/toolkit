@@ -17,6 +17,12 @@ export {
   type AppShellProps,
 } from './components/app-shell'
 export {
+  CreateDialog,
+  SHEET_DIALOG_CLASS,
+  SheetBar,
+  type CreateDialogProps,
+} from './components/create-dialog'
+export {
   type SettingsAppearanceLabels,
   type SettingsSignOut,
   type SettingsWorkspace,

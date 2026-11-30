@@ -7,6 +7,7 @@ import { isDirtyField } from '../hooks/use-autosave-form'
 import { useIsMobile } from '../hooks/use-mobile'
 import { useScrollStrip } from '../hooks/use-scroll-strip'
 import { cn } from '../lib/cn'
+import { MOBILE_SHEET_CONTENT } from '../lib/mobile-chrome'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './dialog'
 import { InputGroup, InputGroupAddon, InputGroupInput } from './input-group'
 import { ScrollArea } from './scroll-area'
@@ -219,7 +220,7 @@ export function SettingsDialog<K extends string>({
           showCloseButton={false}
           className={cn(
             // A full-screen sheet under the status bar, rounded on top.
-            'bg-background data-open:slide-in-from-bottom-10 data-closed:slide-out-to-bottom-10 top-[calc(env(safe-area-inset-top,0px)+0.5rem)] bottom-0 left-0 flex h-auto w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-3xl rounded-b-none p-0 data-open:zoom-in-100 data-closed:zoom-out-100 sm:max-w-none',
+            MOBILE_SHEET_CONTENT,
             className,
           )}
           onOpenAutoFocus={(event) => event.preventDefault()}
@@ -412,7 +413,7 @@ function SettingsNav<K extends string>({
 }
 
 // Phones: each group is an inset card, like iOS grouped lists (Claude app).
-const GROUP_BODY = 'grid max-md:bg-card max-md:rounded-2xl max-md:px-4'
+const GROUP_BODY = 'grid max-md:bg-sheet-raised max-md:rounded-2xl max-md:px-4'
 
 /** A titled block of settings rows ("Perfil", "Geral"…). */
 export function SettingsGroup({

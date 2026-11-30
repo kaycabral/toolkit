@@ -42,9 +42,12 @@ function DropdownMenuContent({
   align = 'start',
   sideOffset = 4,
   children,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
-  // Lives with the content: closing the menu unmounts it, so it reopens collapsed.
+  // Collapsed again whenever the menu closes: the content may stay mounted
+  // (presence, a re-rendering parent), and a drill left open would reopen
+  // the menu with every other row hidden.
   const [drill, setDrill] = React.useState<string | null>(null)
   const drillValue = React.useMemo(() => ({ open: drill, setOpen: setDrill }), [drill])
   return (
@@ -54,6 +57,10 @@ function DropdownMenuContent({
         sideOffset={sideOffset}
         align={align}
         data-drill={drill === null ? undefined : ''}
+        onCloseAutoFocus={(event) => {
+          setDrill(null)
+          onCloseAutoFocus?.(event)
+        }}
         className={cn(
           // An expanded drill takes the whole menu (Claude app's "Categoria").
           'data-drill:[&>*:not([data-drill-open])]:hidden',

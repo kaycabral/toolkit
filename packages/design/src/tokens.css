@@ -28,6 +28,10 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
+  /* Phone sheets (settings, create dialogs): a tone apart from the page, with
+   * raised cards on them — the Claude app's modal surfaces. */
+  --sheet: oklch(0.965 0 0);
+  --sheet-raised: oklch(1 0 0);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
@@ -88,6 +92,8 @@
   /* Floating surfaces read lighter than the cards they float over. */
   --popover: oklch(0.24 0 0);
   --popover-foreground: oklch(0.985 0 0);
+  --sheet: oklch(0.205 0 0);
+  --sheet-raised: oklch(0.255 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
@@ -198,6 +204,8 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-sheet: var(--sheet);
+  --color-sheet-raised: var(--sheet-raised);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --color-wa: var(--wa);

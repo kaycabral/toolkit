@@ -6,7 +6,12 @@ import * as React from 'react'
 
 import { cn } from '../lib/cn'
 import { initials } from '../lib/initials'
-import { MOBILE_BAR, MOBILE_BAR_ROW, MOBILE_ROUND_BUTTON as ROUND } from '../lib/mobile-chrome'
+import {
+  MOBILE_BAR_ROW,
+  MOBILE_SHEET_BAR,
+  MOBILE_ROUND_BUTTON as ROUND,
+} from '../lib/mobile-chrome'
+import { AppBarSlot, AppBarSlotProvider } from './app-bar'
 import { Avatar, AvatarFallback, AvatarImage } from './avatar'
 import { DialogDescription, DialogTitle } from './dialog'
 import {
@@ -175,65 +180,69 @@ export function MobileSettings<K extends string>({
     .find((s) => s.key === current)
   const inSection = view === 'section' && active !== undefined
   return (
-    <div data-slot="settings-mobile" className="relative flex min-h-0 flex-1 flex-col">
-      {/* The same translucent bar as the app's: it floats over the list,
+    // A section's `AppBarActions` (e.g. a "+" to create) land on this bar.
+    <AppBarSlotProvider>
+      <div data-slot="settings-mobile" className="relative flex min-h-0 flex-1 flex-col">
+        {/* The same translucent bar as the app's: it floats over the list,
           which scrolls under it. */}
-      <div
-        data-slot="settings-mobile-bar"
-        className={cn(
-          MOBILE_BAR,
-          'absolute inset-x-0 top-0 flex items-center px-4',
-          MOBILE_BAR_ROW,
-        )}
-      >
-        {inSection ? (
-          <button type="button" aria-label={labels.back} className={ROUND} onClick={onBack}>
-            <ChevronLeft aria-hidden />
-          </button>
-        ) : (
-          <DialogPrimitive.Close aria-label={labels.close} className={ROUND}>
-            <X aria-hidden />
-          </DialogPrimitive.Close>
-        )}
-        <DialogTitle className="pointer-events-none absolute inset-x-20 truncate text-center text-base font-semibold">
-          {inSection ? active.label : labels.title}
-        </DialogTitle>
-        <DialogDescription className="sr-only">
-          {inSection ? active.label : labels.title}
-        </DialogDescription>
-        {!inSection && about ? (
-          <div className="ml-auto">
-            <AboutMenu about={about} label={labels.about} />
-          </div>
-        ) : null}
-      </div>
+        <div
+          data-slot="settings-mobile-bar"
+          className={cn(
+            MOBILE_SHEET_BAR,
+            'absolute inset-x-0 top-0 flex items-center px-4',
+            MOBILE_BAR_ROW,
+          )}
+        >
+          {inSection ? (
+            <button type="button" aria-label={labels.back} className={ROUND} onClick={onBack}>
+              <ChevronLeft aria-hidden />
+            </button>
+          ) : (
+            <DialogPrimitive.Close aria-label={labels.close} className={ROUND}>
+              <X aria-hidden />
+            </DialogPrimitive.Close>
+          )}
+          <DialogTitle className="pointer-events-none absolute inset-x-20 truncate text-center text-base font-semibold">
+            {inSection ? active.label : labels.title}
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            {inSection ? active.label : labels.title}
+          </DialogDescription>
+          {!inSection && about ? (
+            <div className="ml-auto">
+              <AboutMenu about={about} label={labels.about} />
+            </div>
+          ) : null}
+          {inSection ? <AppBarSlot className="ml-auto" /> : null}
+        </div>
 
-      <div className="pb-safe min-h-0 flex-1 overflow-y-auto overscroll-contain pt-16 [scroll-padding-top:4rem]">
-        {inSection ? (
-          <div
-            role="region"
-            aria-label={active.label}
-            data-slot="settings-dialog-content"
-            className="grid gap-6 px-4 pt-2 pb-8"
-          >
-            {active.description ? (
-              <p className="text-muted-foreground px-1 text-sm">{active.description}</p>
-            ) : null}
-            <MobileSectionTitle.Provider value={active.label}>
-              {children}
-            </MobileSectionTitle.Provider>
-          </div>
-        ) : (
-          <SettingsHome
-            label={labels.title}
-            sections={sections}
-            account={account}
-            extras={extras}
-            onOpen={onOpen}
-          />
-        )}
+        <div className="pb-safe min-h-0 flex-1 overflow-y-auto overscroll-contain pt-16 [scroll-padding-top:4rem]">
+          {inSection ? (
+            <div
+              role="region"
+              aria-label={active.label}
+              data-slot="settings-dialog-content"
+              className="grid gap-6 px-4 pt-2 pb-8"
+            >
+              {active.description ? (
+                <p className="text-muted-foreground px-1 text-sm">{active.description}</p>
+              ) : null}
+              <MobileSectionTitle.Provider value={active.label}>
+                {children}
+              </MobileSectionTitle.Provider>
+            </div>
+          ) : (
+            <SettingsHome
+              label={labels.title}
+              sections={sections}
+              account={account}
+              extras={extras}
+              onOpen={onOpen}
+            />
+          )}
+        </div>
       </div>
-    </div>
+    </AppBarSlotProvider>
   )
 }
 
@@ -260,13 +269,13 @@ function AccountCard<K extends string>({
   )
   const section = account.section
   if (section === undefined) {
-    return <div className="bg-card flex items-center gap-3 rounded-2xl p-4">{content}</div>
+    return <div className="bg-sheet-raised flex items-center gap-3 rounded-2xl p-4">{content}</div>
   }
   return (
     <button
       type="button"
       onClick={() => onOpen(section)}
-      className="bg-card active:bg-muted flex cursor-pointer items-center gap-3 rounded-2xl p-4"
+      className="bg-sheet-raised active:bg-muted flex cursor-pointer items-center gap-3 rounded-2xl p-4"
     >
       {content}
     </button>
@@ -301,7 +310,7 @@ function SettingsHome<K extends string>({
               {(group.label && extras.groupLabels?.[group.label]) ?? group.label}
             </h3>
           ) : null}
-          <ul className="bg-card overflow-hidden rounded-2xl">
+          <ul className="bg-sheet-raised overflow-hidden rounded-2xl">
             {group.items.map(({ key, label, mobileLabel, icon: Icon }) => (
               <li key={key} className="group/row">
                 <button
