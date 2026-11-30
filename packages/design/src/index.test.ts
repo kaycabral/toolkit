@@ -206,6 +206,7 @@ describe('public API surface', () => {
         "USER_MENU_WIDTH",
         "UserMenu",
         "WhatsappIcon",
+        "WorkspacePicker",
         "badgeVariants",
         "buttonGroupVariants",
         "buttonVariants",

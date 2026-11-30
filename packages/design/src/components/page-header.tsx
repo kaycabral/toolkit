@@ -21,10 +21,17 @@ function PageHeader({ title, description, actions, className, ...props }: PageHe
   return (
     <div
       data-slot="page-header"
-      className={cn('flex flex-wrap items-center justify-between gap-2', className)}
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-2',
+        // Phones: the app bar already shows the title (Claude app), so the
+        // title and description stay for screen readers only; with no actions
+        // the whole row leaves the layout.
+        !actions && 'max-md:sr-only',
+        className,
+      )}
       {...props}
     >
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 max-md:sr-only">
         <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{title}</h1>
         {description ? (
           <p
@@ -59,7 +66,7 @@ function PageHeaderSkeleton({
   ...props
 }: PageHeaderSkeletonProps) {
   return (
-    <div data-slot="page-header-skeleton" className={className} {...props}>
+    <div data-slot="page-header-skeleton" className={cn('max-md:hidden', className)} {...props}>
       <Skeleton className={cn('h-6 md:h-7', titleWidth)} />
       {descriptionWidth ? <Skeleton className={cn('mt-1 h-4 md:h-5', descriptionWidth)} /> : null}
     </div>

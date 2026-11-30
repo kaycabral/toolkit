@@ -4,11 +4,18 @@ import { Search, X } from 'lucide-react'
 import * as React from 'react'
 
 import { isDirtyField } from '../hooks/use-autosave-form'
+import { useIsMobile } from '../hooks/use-mobile'
 import { useScrollStrip } from '../hooks/use-scroll-strip'
 import { cn } from '../lib/cn'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './dialog'
 import { InputGroup, InputGroupAddon, InputGroupInput } from './input-group'
 import { ScrollArea } from './scroll-area'
+import {
+  MobileSettings,
+  type SettingsAbout,
+  type SettingsDialogAccount,
+} from './settings-dialog-mobile'
+import type { SettingsSignOut, SettingsWorkspaces } from './settings-mobile-blocks'
 
 /*
  * The settings modal in the Claude app's layout: a title bar, a filled search
@@ -44,6 +51,17 @@ export type SettingsDialogLabels = {
   clearSearch: string
   /** Shown in the nav when no section matches. */
   noResults: string
+  /** Phones: the back button of a section. */
+  back: string
+  /** Phones: the close button. */
+  close: string
+  /** Phones: the (i) button with version and links. */
+  about: string
+  /** Phones: the theme tiles' heading and names. */
+  appearance: string
+  light: string
+  dark: string
+  system: string
 }
 
 const DEFAULT_LABELS: SettingsDialogLabels = {
@@ -53,6 +71,13 @@ const DEFAULT_LABELS: SettingsDialogLabels = {
   searchPlaceholder: 'Procurar',
   clearSearch: 'Limpar busca',
   noResults: 'Nada encontrado',
+  back: 'Voltar',
+  close: 'Fechar',
+  about: 'Sobre',
+  appearance: 'Aparência',
+  light: 'Claro',
+  dark: 'Escuro',
+  system: 'Sistema',
 }
 
 export type SettingsDialogProps<K extends string = string> = {
@@ -66,6 +91,24 @@ export type SettingsDialogProps<K extends string = string> = {
   defaultValue?: K
   onValueChange?: (key: K) => void
   labels?: Partial<SettingsDialogLabels>
+  /**
+   * Phones: the identity card on top of the list (Claude-app style); with
+   * `section`, tapping it opens that section (e.g. the profile).
+   */
+  account?: SettingsDialogAccount<K>
+  /** Phones: the (i) menu in the header — app version, policies, support. */
+  about?: SettingsAbout
+  /** Phones: the workspace switcher on top (replaces the `account` card). */
+  workspaces?: SettingsWorkspaces
+  /**
+   * Phones: the theme tiles (Claro / Escuro / Sistema) right in the home, at
+   * the end. Pass the key of the app's appearance section to drop it there.
+   */
+  appearance?: boolean | K
+  /** Phones: "Sair" as the last row of the home. */
+  signOut?: SettingsSignOut
+  /** Phones: headings of the section groups, by `group` (else the group itself). */
+  groupLabels?: Readonly<Record<string, string>>
   /** Content of the active section; apps switch on the value. */
   children?: React.ReactNode
   className?: string
@@ -133,9 +176,18 @@ export function SettingsDialog<K extends string>({
   defaultValue,
   onValueChange,
   labels: labelsProp,
+  account,
+  about,
+  workspaces,
+  appearance,
+  signOut,
+  groupLabels,
   children,
   className,
 }: SettingsDialogProps<K>) {
+  const isMobile = useIsMobile()
+  // Phones push a section over the list; every opening starts at the list.
+  const [mobileView, setMobileView] = React.useState<'list' | 'section'>('list')
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
   const [inner, setInner] = React.useState<K | undefined>(defaultValue)
   const [query, setQuery] = React.useState('')
@@ -147,6 +199,66 @@ export function SettingsDialog<K extends string>({
   const select = (key: K) => {
     if (value === undefined) setInner(key)
     onValueChange?.(key)
+  }
+
+  if (isMobile) {
+    return (
+      <Dialog
+        open={open}
+        defaultOpen={defaultOpen}
+        onOpenChange={(next) => {
+          setMobileView('list')
+          onOpenChange?.(next)
+        }}
+      >
+        <DialogContent
+          data-slot="settings-dialog"
+          showCloseButton={false}
+          className={cn(
+            // A full-screen sheet under the status bar, rounded on top.
+            'bg-background data-open:slide-in-from-bottom-10 data-closed:slide-out-to-bottom-10 top-[calc(env(safe-area-inset-top,0px)+0.5rem)] bottom-0 left-0 flex h-auto w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-3xl rounded-b-none p-0 data-open:zoom-in-100 data-closed:zoom-out-100 sm:max-w-none',
+            className,
+          )}
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          onEscapeKeyDown={(event) => {
+            if (isDirtyField(document.activeElement)) event.preventDefault()
+          }}
+        >
+          <MobileSettings
+            sections={
+              typeof appearance === 'string'
+                ? sections.filter((s) => s.key !== appearance)
+                : sections
+            }
+            extras={{
+              workspaces,
+              signOut,
+              groupLabels,
+              appearance: appearance
+                ? {
+                    title: labels.appearance,
+                    light: labels.light,
+                    dark: labels.dark,
+                    system: labels.system,
+                  }
+                : undefined,
+            }}
+            current={current}
+            view={mobileView}
+            onOpen={(key) => {
+              select(key)
+              setMobileView('section')
+            }}
+            onBack={() => setMobileView('list')}
+            account={account}
+            about={about}
+            labels={labels}
+          >
+            {children}
+          </MobileSettings>
+        </DialogContent>
+      </Dialog>
+    )
   }
 
   return (
@@ -296,6 +408,9 @@ function SettingsNav<K extends string>({
   )
 }
 
+// Phones: each group is an inset card, like iOS grouped lists (Claude app).
+const GROUP_BODY = 'grid max-md:bg-card max-md:rounded-2xl max-md:px-4'
+
 /** A titled block of settings rows ("Perfil", "Geral"…). */
 export function SettingsGroup({
   title,
@@ -319,14 +434,20 @@ export function SettingsGroup({
     <section data-slot="settings-group" className={cn('grid gap-1', className)}>
       {title || action ? (
         <div className="flex min-h-8 items-center justify-between gap-4">
-          {title ? <h3 className="text-sm font-medium">{title}</h3> : <span />}
+          {title ? (
+            <h3 className="text-sm font-medium max-md:text-muted-foreground max-md:px-4 max-md:font-normal">
+              {title}
+            </h3>
+          ) : (
+            <span />
+          )}
           {action ? <div className="flex items-center gap-2">{action}</div> : null}
         </div>
       ) : null}
       {listLabel === undefined ? (
-        <div className="grid">{children}</div>
+        <div className={GROUP_BODY}>{children}</div>
       ) : (
-        <ul aria-label={listLabel} className="grid">
+        <ul aria-label={listLabel} className={GROUP_BODY}>
           {children}
         </ul>
       )}
@@ -376,7 +497,7 @@ export function SettingsItem({
       data-slot="settings-item"
       data-layout={layout}
       className={cn(
-        'flex min-h-12 gap-6 border-b py-2.5 last:border-b-0',
+        'flex min-h-12 gap-6 border-b py-2.5 last:border-b-0 max-md:min-h-14 max-md:gap-4',
         stacked ? 'flex-col gap-2' : 'items-center justify-between',
         className,
       )}
@@ -385,11 +506,11 @@ export function SettingsItem({
         {leading ? <span className="flex shrink-0">{leading}</span> : null}
         <div className="grid min-w-0 gap-0.5">
           {htmlFor ? (
-            <label htmlFor={htmlFor} className="text-sm">
+            <label htmlFor={htmlFor} className="text-sm max-md:text-base">
               {label}
             </label>
           ) : (
-            <div className="text-sm">{label}</div>
+            <div className="text-sm max-md:text-base">{label}</div>
           )}
           {description ? (
             <p className="text-muted-foreground text-sm leading-snug">{description}</p>
@@ -402,7 +523,7 @@ export function SettingsItem({
           className={cn(
             stacked
               ? 'grid'
-              : 'flex shrink-0 items-center gap-2 [&_[data-slot=input]]:w-56 [&_[data-slot=select-trigger]]:w-56',
+              : 'flex shrink-0 items-center gap-2 [&_[data-slot=input]]:w-56 [&_[data-slot=select-trigger]]:w-56 max-md:[&_[data-slot=input]]:w-40 max-md:[&_[data-slot=select-trigger]]:w-40',
           )}
         >
           {children}

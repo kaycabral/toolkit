@@ -1,5 +1,5 @@
 import { expectNoA11yViolations } from '@cbrl/testing/a11y'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CalendarDays, CreditCard } from 'lucide-react'
 import { describe, expect, it, vi } from 'vitest'
@@ -235,27 +235,86 @@ describe('AppShell', () => {
     })
   }
 
-  it('mostra o menu de conta compacto no header quando mobile (#1374)', () => {
+  it('no celular: header com menu redondo e título da rota; conta e criar no rodapé da gaveta', async () => {
     // < 768 → useIsMobile() === true.
     setViewportWidth(400)
+    const user = userEvent.setup()
     render(
       <AppShell
         brand={<span>Marca</span>}
         sections={sections}
-        pathname="/x"
+        pathname="/me/subscriptions"
         renderNavLink={renderNavLink}
         footer={<span>Conta ampla (sidebar)</span>}
         account={<button type="button">Conta compacta</button>}
         headerEnd={<span>sinos</span>}
+        primaryAction={{
+          href: '/novo',
+          label: 'Novo agendamento',
+          icon: CalendarDays,
+          match: 'exact',
+        }}
       >
         <main>x</main>
       </AppShell>,
     )
 
-    // The compact account trigger is present inside the header (role `banner`), so
-    // the account menu stays reachable while the sidebar footer is off-canvas.
     const header = within(screen.getByRole('banner'))
-    expect(header.getByRole('button', { name: 'Conta compacta' })).toBeInTheDocument()
+    expect(header.getByText('Minhas assinaturas')).toBeInTheDocument()
+    expect(header.getByText('sinos')).toBeInTheDocument()
+    expect(header.queryByRole('button', { name: 'Conta compacta' })).not.toBeInTheDocument()
+    // The create action lives only in the drawer (no floating pill).
+    expect(screen.queryByRole('link', { name: 'Novo agendamento' })).not.toBeInTheDocument()
+
+    await user.click(header.getByRole('button', { name: 'Abrir menu' }))
+    const drawer = within(screen.getByRole('dialog'))
+    expect(drawer.getByRole('button', { name: 'Conta compacta' })).toBeInTheDocument()
+    expect(drawer.getByRole('link', { name: 'Novo agendamento' })).toBeInTheDocument()
+    expect(drawer.queryByText('Conta ampla (sidebar)')).not.toBeInTheDocument()
+    expect(drawer.getByRole('link', { name: 'Minhas assinaturas' })).toBeInTheDocument()
+    await user.click(drawer.getByRole('link', { name: 'Novo agendamento' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    setViewportWidth(1024)
+  })
+
+  it('no celular: sem ação de criar, a gaveta usa o footer como menu da conta', () => {
+    setViewportWidth(400)
+    render(
+      <AppShell
+        sections={sections}
+        pathname="/x"
+        renderNavLink={renderNavLink}
+        footer={<button type="button">Conta ampla</button>}
+      >
+        <main>x</main>
+      </AppShell>,
+    )
+    expect(within(screen.getByRole('banner')).queryByText(/\S/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    const drawer = within(screen.getByRole('dialog'))
+    expect(drawer.getAllByRole('link')).toHaveLength(2)
+    expect(drawer.getByRole('button', { name: 'Conta ampla' })).toBeInTheDocument()
+    setViewportWidth(1024)
+  })
+
+  it('no celular: o título pode vir do app', () => {
+    setViewportWidth(400)
+    render(
+      <AppShell
+        sections={sections}
+        pathname="/x"
+        renderNavLink={renderNavLink}
+        title="Início"
+        headerStart={<span>contexto</span>}
+        primaryAction={{ href: '/novo', label: 'Novo', icon: CalendarDays, match: 'exact' }}
+      >
+        <main>x</main>
+      </AppShell>,
+    )
+    expect(within(screen.getByRole('banner')).getByText('Início')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    expect(within(screen.getByRole('dialog')).getByText('contexto')).toBeInTheDocument()
+    setViewportWidth(1024)
   })
 
   it('não duplica o menu de conta no header quando desktop — a sidebar o detém (#1374)', () => {

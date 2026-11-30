@@ -8,7 +8,24 @@ export {
   type NavSection,
 } from './lib/nav'
 
-export { AppShell, type AppShellNavLink, type AppShellProps } from './components/app-shell'
+export {
+  AppShell,
+  type AppShellAction,
+  type AppShellMobileAccount,
+  type AppShellNavLink,
+  type AppShellProps,
+} from './components/app-shell'
+export {
+  type SettingsAppearanceLabels,
+  type SettingsSignOut,
+  type SettingsWorkspace,
+  type SettingsWorkspaces,
+} from './components/settings-mobile-blocks'
+export {
+  WorkspacePicker,
+  type WorkspacePickerItem,
+  type WorkspacePickerProps,
+} from './components/workspace-picker'
 
 export {
   DropdownMenuAccountHeader,
@@ -214,6 +231,11 @@ export {
   type SettingsDialogProps,
   type SettingsDialogSection,
 } from './components/settings-dialog'
+export {
+  type SettingsAbout,
+  type SettingsAboutLink,
+  type SettingsDialogAccount,
+} from './components/settings-dialog-mobile'
 export { SettingsSection } from './components/settings-section'
 export {
   Sheet,

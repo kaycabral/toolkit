@@ -107,8 +107,14 @@ export function UserMenu({
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         {trigger ?? (
-          <Button variant="ghost" size="icon-lg" className="rounded-full" aria-label={triggerLabel}>
-            <Avatar size="default">
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            // Phones: a 44px touch target, like the Claude app's avatar.
+            className="rounded-full max-md:size-11"
+            aria-label={triggerLabel}
+          >
+            <Avatar size="default" className="max-md:size-11">
               {avatarUrl ? <AvatarImage src={avatarUrl} alt={name ?? secondary ?? ''} /> : null}
               <AvatarFallback>{initials(name, secondary)}</AvatarFallback>
             </Avatar>

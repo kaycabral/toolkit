@@ -184,6 +184,163 @@ describe('SettingsDialog', () => {
   })
 })
 
+describe('SettingsDialog on phones', () => {
+  const setWidth = (value: number) =>
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value })
+  afterEach(() => setWidth(1024))
+
+  const GROUPED: readonly SettingsDialogSection<Key>[] = [
+    { key: 'profile', label: 'Profile', icon: Icon, group: 'Conta' },
+    { key: 'billing', label: 'Billing', group: 'App' },
+  ]
+
+  it('lists the sections by group, pushes one and goes back', async () => {
+    setWidth(400)
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(
+      <SettingsDialog
+        defaultOpen
+        sections={GROUPED}
+        onValueChange={onValueChange}
+        account={{ name: 'Ana Souza', secondary: 'ana@x.com', section: 'profile' }}
+      >
+        body
+      </SettingsDialog>,
+    )
+    const dialog = within(screen.getByRole('dialog', { name: 'Configurações' }))
+    expect(dialog.getByRole('heading', { name: 'Conta' })).toBeInTheDocument()
+    expect(dialog.getByRole('heading', { name: 'App' })).toBeInTheDocument()
+    expect(dialog.getByRole('button', { name: 'Fechar' })).toBeInTheDocument()
+    expect(dialog.queryByRole('searchbox')).not.toBeInTheDocument()
+
+    await user.click(dialog.getByRole('button', { name: 'Billing' }))
+    expect(onValueChange).toHaveBeenCalledWith('billing')
+    expect(screen.getByRole('region', { name: 'Billing' })).toHaveTextContent('body')
+
+    await user.click(screen.getByRole('button', { name: 'Voltar' }))
+    await user.click(screen.getByRole('button', { name: /Ana Souza/ }))
+    expect(onValueChange).toHaveBeenLastCalledWith('profile')
+    expect(screen.getByRole('dialog', { name: 'Profile' })).toBeInTheDocument()
+  })
+
+  it('closes from the X and starts at the list again', async () => {
+    setWidth(400)
+    const user = userEvent.setup()
+    const onOpenChange = vi.fn()
+    function Harness() {
+      const [open, setOpen] = React.useState(true)
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            abrir
+          </button>
+          <SettingsDialog
+            open={open}
+            onOpenChange={(next) => {
+              onOpenChange(next)
+              setOpen(next)
+            }}
+            sections={GROUPED}
+            account={{ name: 'Ana' }}
+          />
+        </>
+      )
+    }
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'Billing' }))
+    await user.keyboard('{Escape}')
+    expect(onOpenChange).toHaveBeenLastCalledWith(false)
+    await user.click(screen.getByRole('button', { name: 'abrir' }))
+    expect(screen.getByRole('dialog', { name: 'Configurações' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Fechar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('keeps a dirty field open on Escape', async () => {
+    setWidth(400)
+    const user = userEvent.setup()
+    const onOpenChange = vi.fn()
+    render(
+      <SettingsDialog defaultOpen sections={GROUPED} onOpenChange={onOpenChange}>
+        <input aria-label="nome" defaultValue="a" />
+      </SettingsDialog>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Profile' }))
+    await user.type(screen.getByRole('textbox', { name: 'nome' }), 'b')
+    await user.keyboard('{Escape}')
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('shows the version and links behind the (i) button', async () => {
+    setWidth(400)
+    const user = userEvent.setup()
+    render(
+      <SettingsDialog
+        defaultOpen
+        sections={GROUPED}
+        account={{ name: 'Ana', avatarUrl: null }}
+        about={{
+          version: 'App v1.2.3',
+          links: [
+            { label: 'Termos', href: 'https://x.com/termos' },
+            { label: 'Licenças', href: '/licencas', kind: 'document' },
+          ],
+          support: [{ label: 'Ajuda', href: 'https://x.com/ajuda' }],
+        }}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Sobre' }))
+    expect(screen.getByText('App v1.2.3')).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Termos' })).toHaveAttribute('target', '_blank')
+    expect(screen.getByRole('menuitem', { name: 'Licenças' })).not.toHaveAttribute('target')
+    expect(screen.getByRole('menuitem', { name: 'Ajuda' })).toBeInTheDocument()
+  })
+
+  it('shows a static account card, ungrouped rows and the section description', async () => {
+    setWidth(400)
+    const user = userEvent.setup()
+    render(
+      <SettingsDialog
+        defaultOpen
+        sections={SECTIONS}
+        account={{ name: null, secondary: 'ana@x.com', avatarUrl: 'https://x.com/a.png' }}
+        about={{ links: [{ label: 'Termos', href: 'https://x.com/t' }] }}
+      />,
+    )
+    expect(screen.getByText('ana@x.com')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /ana@x.com/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Sobre' }))
+    expect(screen.getByRole('menuitem', { name: 'Termos' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Profile' }))
+    expect(screen.getByRole('region', { name: 'Profile' })).toHaveTextContent(
+      'Your name and photo.',
+    )
+  })
+
+  it('shows support links alone behind the (i)', async () => {
+    setWidth(400)
+    const user = userEvent.setup()
+    render(
+      <SettingsDialog
+        defaultOpen
+        sections={SECTIONS}
+        about={{ version: 'v1', support: [{ label: 'Ajuda', href: 'https://x.com/a' }] }}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Sobre' }))
+    expect(screen.getByRole('menuitem', { name: 'Ajuda' })).toBeInTheDocument()
+  })
+
+  it('has no a11y violations', async () => {
+    setWidth(400)
+    render(<SettingsDialog defaultOpen sections={GROUPED} />)
+    await expectNoA11yViolations(document.body)
+  })
+})
+
 describe('settings rows', () => {
   it('labels the control, stacks large ones and lists a variable set of rows', () => {
     render(

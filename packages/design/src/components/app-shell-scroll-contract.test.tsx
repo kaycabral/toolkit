@@ -58,7 +58,8 @@ describe('AppShell inner-scroll contract', () => {
 
   it('exposes a single content scroll container that contains its own overscroll', () => {
     expect(appShell).toContain('data-slot="app-scroll"')
-    const scroller = appShell.match(/data-slot="app-scroll"[\s\S]*?className="([^"]*)"/)?.[1] ?? ''
+    const scroller =
+      appShell.match(/data-slot="app-scroll"[\s\S]*?className=\{cn\(\s*'([^']*)'/)?.[1] ?? ''
     expect(scroller).toContain('overflow-y-auto')
     expect(scroller).toContain('overscroll-contain')
     // No layout shift when a page starts to scroll; full-viewport screens opt out.
