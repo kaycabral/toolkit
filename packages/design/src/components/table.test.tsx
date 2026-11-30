@@ -51,4 +51,20 @@ describe('Table', () => {
     const { container } = render(<FullTable />)
     await expectNoA11yViolations(container)
   })
+
+  it('marks the settings variant on the table', () => {
+    render(
+      <Table variant="settings" aria-label="Membros">
+        <TableBody>
+          <TableRow>
+            <TableCell>Ana</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    )
+    expect(screen.getByRole('table', { name: 'Membros' })).toHaveAttribute(
+      'data-variant',
+      'settings',
+    )
+  })
 })
