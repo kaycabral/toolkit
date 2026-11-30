@@ -11,6 +11,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuPortal,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
@@ -93,6 +94,17 @@ describe('DropdownMenu', () => {
     )
   })
 
+  it('renders a portal of its own', () => {
+    render(
+      <DropdownMenu open>
+        <DropdownMenuPortal>
+          <span>no portal</span>
+        </DropdownMenuPortal>
+      </DropdownMenu>,
+    )
+    expect(screen.getByText('no portal')).toBeInTheDocument()
+  })
+
   it('expands a drill in place of the whole menu and collapses it back', async () => {
     const user = userEvent.setup()
     render(
@@ -106,6 +118,9 @@ describe('DropdownMenu', () => {
               <DropdownMenuRadioItem value="padrao">Padrão</DropdownMenuRadioItem>
               <DropdownMenuRadioItem value="az">Alfabética</DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
+          </DropdownMenuDrill>
+          <DropdownMenuDrill label="Sem valor">
+            <DropdownMenuItem>Opção</DropdownMenuItem>
           </DropdownMenuDrill>
         </DropdownMenuContent>
       </DropdownMenu>,

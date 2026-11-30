@@ -35,7 +35,7 @@ const PHONE_INDICATOR = 'max-md:right-auto max-md:left-3'
 const DrillContext = React.createContext<{
   open: string | null
   setOpen: (id: string | null) => void
-} | null>(null)
+}>({ open: null, setOpen: () => undefined })
 
 function DropdownMenuContent({
   className,
@@ -114,7 +114,7 @@ function DropdownMenuDrill({
 }) {
   const id = React.useId()
   const drill = React.useContext(DrillContext)
-  const expanded = drill?.open === id
+  const expanded = drill.open === id
   if (!expanded) {
     return (
       <DropdownMenuPrimitive.Item
@@ -122,7 +122,7 @@ function DropdownMenuDrill({
         className={cn(DRILL_ROW, className)}
         onSelect={(event) => {
           event.preventDefault()
-          drill?.setOpen(id)
+          drill.setOpen(id)
         }}
       >
         <DrillLabel label={label} value={value} />
@@ -137,7 +137,7 @@ function DropdownMenuDrill({
         aria-expanded
         onSelect={(event) => {
           event.preventDefault()
-          drill?.setOpen(null)
+          drill.setOpen(null)
         }}
       >
         <DrillLabel label={label} value={value} strong />

@@ -58,6 +58,25 @@ describe('app bar on phones', () => {
     expect(onClick).toHaveBeenCalledOnce()
   })
 
+  it('renders the app links with asChild', () => {
+    render(
+      <>
+        <AppBarButton asChild>
+          <a href="/f">Filtros</a>
+        </AppBarButton>
+        <FloatingAction asChild>
+          <a href="/n">Novo</a>
+        </FloatingAction>
+      </>,
+    )
+    expect(screen.getByRole('link', { name: 'Filtros' })).toHaveAttribute(
+      'data-slot',
+      'app-bar-button',
+    )
+    expect(screen.getByRole('link', { name: 'Novo' })).toHaveClass('fixed')
+    expect(screen.getByRole('link', { name: 'Novo' })).not.toHaveAttribute('type')
+  })
+
   it('has no accessibility violations', async () => {
     const { container } = renderShell()
     await expectNoA11yViolations(container)
