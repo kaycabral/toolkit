@@ -5,6 +5,7 @@ import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { AccountSettings } from './account-settings'
+import { SettingsItem } from './settings-dialog'
 import { ThemeProvider } from './theme-provider'
 import { ThemeSetting } from './theme-setting'
 
@@ -90,6 +91,18 @@ describe('AccountSettings', () => {
       />,
     )
     expect(screen.getByText('Foto de perfil')).toBeInTheDocument()
+  })
+
+  it('takes the app profile rows into the Perfil group instead of the read-only name', () => {
+    render(
+      <AccountSettings
+        account={{ name: 'Ana Souza', email: 'ana@example.com', avatarUrl: null }}
+        profileRows={<SettingsItem label="Celular" />}
+      />,
+    )
+    expect(screen.getByText('Celular')).toBeInTheDocument()
+    expect(screen.queryByText('Nome')).not.toBeInTheDocument()
+    expect(screen.getByText('ana@example.com')).toBeInTheDocument()
   })
 
   it('skips the rows it has no data for', () => {

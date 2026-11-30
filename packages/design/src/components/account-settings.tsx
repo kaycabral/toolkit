@@ -33,10 +33,18 @@ const DEFAULT_LABELS: AccountSettingsLabels = {
 export function AccountSettings({
   account,
   labels: labelsProp,
+  profileRows,
   children,
 }: {
   account: SettingsAccount
   labels?: Partial<AccountSettingsLabels>
+  /**
+   * The app's editable profile rows (`SettingsItem`s: full name, phone…),
+   * inside the same Perfil group after the photo — everything about the person
+   * in one place, as in the Claude app. With them, the read-only Nome row is
+   * left out (the app edits the name).
+   */
+  profileRows?: React.ReactNode
   /** App-specific groups, after the profile. */
   children?: React.ReactNode
 }) {
@@ -52,7 +60,7 @@ export function AccountSettings({
             <AvatarFallback>{initials(account.name, account.email)}</AvatarFallback>
           </Avatar>
         </SettingsItem>
-        {account.name ? (
+        {account.name && profileRows === undefined ? (
           <SettingsItem label={labels.name}>
             <span className="text-muted-foreground truncate text-sm">{account.name}</span>
           </SettingsItem>
@@ -62,6 +70,7 @@ export function AccountSettings({
             <span className="text-muted-foreground truncate text-sm">{account.email}</span>
           </SettingsItem>
         ) : null}
+        {profileRows}
       </SettingsGroup>
       {children}
     </>
