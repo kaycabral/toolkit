@@ -41,7 +41,8 @@
     overflow-y: scroll;
   }
   /*
-   * Com o app shell (sidebar-wrapper: h-dvh overflow-hidden) o documento nunca
+   * Com o app shell (sidebar-wrapper: h-dvh — fixed inset-0 quando instalado —
+   * overflow-hidden) o documento nunca
    * rola — quem rola é o `app-scroll`. Forçar a barra no html ali desenha uma
    * segunda barra, morta, ao lado da real.
    */
@@ -63,6 +64,39 @@
     html {
       font-size: 106.25%;
     }
+  }
+}
+
+/*
+ * Installed app (home-screen PWA, iOS and Android): the shell is pinned to the
+ * screen edges with `position: fixed; inset: 0` instead of a viewport unit.
+ * Viewport units are unreliable there in both directions — iOS standalone with
+ * `viewport-fit=cover` reports 100dvh/100svh SHORT by the safe area (WebKit bug
+ * 254868, still open on iOS 26/27), leaving a dead strip over the home
+ * indicator, while Android WebView PWAs were measured with 100dvh TALLER than
+ * the visible area. The fixed box follows the real screen on both; the home
+ * indicator / gesture bar stays clear through `pb-safe`
+ * (`env(safe-area-inset-bottom)`, iOS and Chrome 135+ edge-to-edge).
+ */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  [data-slot='sidebar-wrapper'] {
+    position: fixed;
+    inset: 0;
+    height: auto;
+  }
+}
+
+/*
+ * `h-app`: a full-screen surface of the app's own (e.g. a loading shell that
+ * mirrors the app shell) — the dynamic viewport in a browser tab, the screen
+ * edges when installed, for the reasons above.
+ */
+@utility h-app {
+  height: 100dvh;
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    position: fixed;
+    inset: 0;
+    height: auto;
   }
 }
 

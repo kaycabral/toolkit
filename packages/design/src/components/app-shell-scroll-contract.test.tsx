@@ -46,6 +46,17 @@ describe('AppShell inner-scroll contract', () => {
     expect(rail).not.toContain('h-lvh')
   })
 
+  it('pins the installed app (iOS and Android PWA) to the screen edges, not a viewport unit', () => {
+    // iOS standalone + viewport-fit=cover reports dvh/svh short by the safe area
+    // (WebKit 254868), Android WebView PWAs report dvh tall: when installed the
+    // shell is `fixed inset-0`, and `h-app` does the same for app surfaces.
+    const globals = read('../globals.css')
+    const installed =
+      /@media \(display-mode: standalone\), \(display-mode: fullscreen\) \{\s*\[data-slot='sidebar-wrapper'\] \{\s*position: fixed;\s*inset: 0;\s*height: auto;/
+    expect(globals).toMatch(installed)
+    expect(globals).toMatch(/@utility h-app \{\s*height: 100dvh;/)
+  })
+
   it('drops the always-on document scrollbar when the shell is mounted', () => {
     // globals.css forces `html { overflow-y: scroll }` for document-scroll pages;
     // under the shell the document never scrolls, so that bar would be a dead
