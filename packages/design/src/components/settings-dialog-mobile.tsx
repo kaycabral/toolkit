@@ -26,6 +26,14 @@ import {
   WorkspacesCard,
 } from './settings-mobile-blocks'
 
+// The open section's title on phones (null elsewhere), so `SettingsGroup`
+// can skip a heading that repeats the app bar.
+const MobileSectionTitle = React.createContext<string | null>(null)
+
+export function useMobileSectionTitle(): string | null {
+  return React.useContext(MobileSectionTitle)
+}
+
 /** What the phone home shows besides the sections. */
 export type MobileSettingsExtras = {
   workspaces?: SettingsWorkspaces
@@ -71,6 +79,7 @@ export type SettingsDialogAccount<K extends string = string> = {
 type Section<K extends string> = {
   key: K
   label: string
+  mobileLabel?: string
   icon?: React.ComponentType<{ className?: string }>
   description?: React.ReactNode
   group?: string
@@ -160,7 +169,10 @@ export function MobileSettings<K extends string>({
   labels: MobileSettingsLabels
   children?: React.ReactNode
 }) {
-  const active = sections.find((s) => s.key === current)
+  // Phones name a section by its `mobileLabel` everywhere (bar, region, list).
+  const active = sections
+    .map((s) => ({ ...s, label: s.mobileLabel ?? s.label }))
+    .find((s) => s.key === current)
   const inSection = view === 'section' && active !== undefined
   return (
     <div data-slot="settings-mobile" className="relative flex min-h-0 flex-1 flex-col">
@@ -207,7 +219,9 @@ export function MobileSettings<K extends string>({
             {active.description ? (
               <p className="text-muted-foreground px-1 text-sm">{active.description}</p>
             ) : null}
-            {children}
+            <MobileSectionTitle.Provider value={active.label}>
+              {children}
+            </MobileSectionTitle.Provider>
           </div>
         ) : (
           <SettingsHome
@@ -288,7 +302,7 @@ function SettingsHome<K extends string>({
             </h3>
           ) : null}
           <ul className="bg-card overflow-hidden rounded-2xl">
-            {group.items.map(({ key, label: itemLabel, icon: Icon }) => (
+            {group.items.map(({ key, label, mobileLabel, icon: Icon }) => (
               <li key={key} className="group/row">
                 <button
                   type="button"
@@ -301,7 +315,7 @@ function SettingsHome<K extends string>({
                     </span>
                   ) : null}
                   <span className="border-border flex min-h-14 flex-1 items-center gap-2 border-b pr-4 group-last/row:border-b-0">
-                    <span className="flex-1 text-base">{itemLabel}</span>
+                    <span className="flex-1 text-base">{mobileLabel ?? label}</span>
                     <ChevronRight aria-hidden className="text-muted-foreground size-5" />
                   </span>
                 </button>

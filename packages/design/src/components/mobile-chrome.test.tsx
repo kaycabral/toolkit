@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AppShell } from './app-shell'
 import { PageHeader } from './page-header'
-import { SettingsDialog } from './settings-dialog'
+import { SettingsDialog, SettingsGroup, SettingsItem } from './settings-dialog'
 import { WorkspacePicker } from './workspace-picker'
 
 const setWidth = (value: number) =>
@@ -136,6 +136,29 @@ describe('SettingsDialog phone home extras', () => {
     expect(screen.getByRole('button', { name: 'Aparência' })).toBeInTheDocument()
     expect(screen.getByRole('radiogroup', { name: 'Aparência' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Encerrar' })).toBeInTheDocument()
+  })
+
+  it('names a section by its mobileLabel and drops a group title the bar repeats', async () => {
+    const user = userEvent.setup()
+    render(
+      <ThemeProvider attribute="class">
+        <SettingsDialog
+          defaultOpen
+          sections={[{ key: 'conta', label: 'Conta', mobileLabel: 'Perfil', group: 'conta' }]}
+        >
+          <SettingsGroup title="Perfil">
+            <SettingsItem label="Nome">Kay</SettingsItem>
+          </SettingsGroup>
+          <SettingsGroup title="Sessões">
+            <SettingsItem label="Este aparelho">Agora</SettingsItem>
+          </SettingsGroup>
+        </SettingsDialog>
+      </ThemeProvider>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Perfil' }))
+    const region = within(screen.getByRole('region', { name: 'Perfil' }))
+    expect(region.queryByRole('heading', { name: 'Perfil' })).not.toBeInTheDocument()
+    expect(region.getByRole('heading', { name: 'Sessões' })).toBeInTheDocument()
   })
 
   it('has no a11y violations', async () => {
