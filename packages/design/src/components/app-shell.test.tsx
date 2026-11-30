@@ -278,10 +278,15 @@ describe('AppShell', () => {
     setViewportWidth(1024)
   })
 
-  it('no celular: sem ação de criar, a gaveta só tem as rotas', () => {
+  it('no celular: sem ação de criar, a gaveta usa o footer como menu da conta', () => {
     setViewportWidth(400)
     render(
-      <AppShell sections={sections} pathname="/x" renderNavLink={renderNavLink}>
+      <AppShell
+        sections={sections}
+        pathname="/x"
+        renderNavLink={renderNavLink}
+        footer={<button type="button">Conta ampla</button>}
+      >
         <main>x</main>
       </AppShell>,
     )
@@ -289,6 +294,7 @@ describe('AppShell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
     const drawer = within(screen.getByRole('dialog'))
     expect(drawer.getAllByRole('link')).toHaveLength(2)
+    expect(drawer.getByRole('button', { name: 'Conta ampla' })).toBeInTheDocument()
     setViewportWidth(1024)
   })
 

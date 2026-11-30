@@ -57,7 +57,9 @@ export type AppShellProps = {
   /** Compact account menu (a bare avatar button) for phones. Below `md` the
    * sidebar is a drawer and the wide `footer` would not fit, so the drawer's
    * footer shows this one instead, on the left of the create pill — as in the
-   * Claude app. On `md+` the sidebar `footer` owns the account menu. */
+   * Claude app. Without it the drawer falls back to `footer`, so the account
+   * menu (and Settings) is always reachable. On `md+` the sidebar `footer` owns
+   * the account menu. */
   account?: React.ReactNode
   /** Left of the top header, after the trigger (e.g. a context switcher). */
   headerStart?: React.ReactNode
@@ -136,7 +138,7 @@ export function AppShell({
     <MobileSidebar
       brand={brand}
       headerStart={headerStart}
-      account={account}
+      account={account ?? footer}
       primaryAction={primaryAction}
       renderNavLink={renderNavLink}
     >
@@ -437,7 +439,7 @@ function MobileSidebar({
       </SidebarHeader>
       <SidebarContent className="px-2">{children}</SidebarContent>
       <SidebarFooter className="min-h-4 flex-row items-center justify-between gap-3 px-4 pb-4">
-        <div className="flex items-center">{account}</div>
+        <div className="flex min-w-0 flex-1 items-center">{account}</div>
         {primaryAction
           ? renderNavLink(primaryAction, {
               onNavigate,
