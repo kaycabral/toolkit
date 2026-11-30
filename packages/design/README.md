@@ -401,6 +401,15 @@ export function SettingsModal({ account }: { account: SettingsAccount }) {
 // Anywhere: <a href="#configuracoes/cobranca">Cobrança</a>
 ```
 
+Rows: `SettingsItem` puts the label (a real `<label>` with `htmlFor`) and an
+optional description on the left and the control on the right, with inputs
+and select triggers at the standard compact width; `layout="stacked"` puts a
+large control (a textarea) under the label. For a variable set of rows (units,
+rules) give the group a `listLabel` and render `SettingsItem as="li"`; an empty
+group shows `SettingsEmpty`. Small actions go in the group's `action`, never as
+big buttons at the end. Account menus composed by apps start with
+`DropdownMenuAccountHeader` (the `UserMenu` header) and use `USER_MENU_WIDTH`.
+
 Texts default to pt-BR; override them with `labels` (`title`, `nav`, `search`,
 `searchPlaceholder`, `clearSearch`, `noResults`) on the dialog, and `labels` on
 `AccountSettings` and `ThemeSetting`.

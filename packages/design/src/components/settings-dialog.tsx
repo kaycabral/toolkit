@@ -293,12 +293,18 @@ function SettingsNav<K extends string>({
 export function SettingsGroup({
   title,
   action,
+  listLabel,
   children,
   className,
 }: {
   title?: React.ReactNode
-  /** Right of the title (e.g. a button acting on the whole group). */
+  /** Right of the title (e.g. a small button acting on the whole group). */
   action?: React.ReactNode
+  /**
+   * Makes the rows a list (`ul`, named by this label) — for a variable set of
+   * items (accounts, units, rules). Render each row as `SettingsItem as="li"`.
+   */
+  listLabel?: string
   children?: React.ReactNode
   className?: string
 }) {
@@ -310,38 +316,85 @@ export function SettingsGroup({
           {action}
         </div>
       ) : null}
-      <div className="grid">{children}</div>
+      {listLabel === undefined ? (
+        <div className="grid">{children}</div>
+      ) : (
+        <ul aria-label={listLabel} className="grid">
+          {children}
+        </ul>
+      )}
     </section>
   )
 }
 
-/** One setting: label (and description) on the left, its control on the right. */
+/** Muted text standing for a group with nothing to list ("Nenhuma regra ainda."). */
+export function SettingsEmpty({ children }: { children: React.ReactNode }) {
+  return (
+    <p data-slot="settings-empty" className="text-muted-foreground py-2.5 text-sm">
+      {children}
+    </p>
+  )
+}
+
+/**
+ * One setting: label (and description) on the left, its control on the right
+ * — or, with `layout="stacked"`, a large control (a textarea) under them.
+ * Inputs and select triggers in the control get the standard compact width.
+ */
 export function SettingsItem({
   label,
   description,
+  htmlFor,
+  layout = 'inline',
+  as: Row = 'div',
   children,
   className,
 }: {
   label: React.ReactNode
   description?: React.ReactNode
+  /** Id of the control: the label becomes its `<label>`. */
+  htmlFor?: string
+  layout?: 'inline' | 'stacked'
+  /** `li` inside a `SettingsGroup listLabel`. */
+  as?: 'div' | 'li'
   children?: React.ReactNode
   className?: string
 }) {
+  const stacked = layout === 'stacked'
   return (
-    <div
+    <Row
       data-slot="settings-item"
+      data-layout={layout}
       className={cn(
-        'flex min-h-12 items-center justify-between gap-6 border-b py-2.5 last:border-b-0',
+        'flex min-h-12 gap-6 border-b py-2.5 last:border-b-0',
+        stacked ? 'flex-col gap-2' : 'items-center justify-between',
         className,
       )}
     >
       <div className="grid min-w-0 gap-0.5">
-        <div className="text-sm">{label}</div>
+        {htmlFor ? (
+          <label htmlFor={htmlFor} className="text-sm">
+            {label}
+          </label>
+        ) : (
+          <div className="text-sm">{label}</div>
+        )}
         {description ? (
           <p className="text-muted-foreground text-sm leading-snug">{description}</p>
         ) : null}
       </div>
-      {children === undefined ? null : <div className="flex shrink-0 items-center">{children}</div>}
-    </div>
+      {children === undefined ? null : (
+        <div
+          data-slot="settings-item-control"
+          className={cn(
+            stacked
+              ? 'grid'
+              : 'flex shrink-0 items-center gap-2 [&_[data-slot=input]]:w-56 [&_[data-slot=select-trigger]]:w-56',
+          )}
+        >
+          {children}
+        </div>
+      )}
+    </Row>
   )
 }

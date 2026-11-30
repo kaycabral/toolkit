@@ -56,6 +56,40 @@ export type UserMenuProps = {
  */
 export const USER_MENU_WIDTH = 'w-68'
 
+/**
+ * Who is signed in, on top of an account menu (name over e-mail, optionally
+ * with the avatar). `UserMenu` draws it; apps composing their own account
+ * menu put it first in their `DropdownMenuContent`.
+ */
+export function DropdownMenuAccountHeader({
+  name,
+  secondary = null,
+  avatarUrl,
+}: {
+  name: string | null
+  secondary?: string | null
+  /** Pass it (even `null`) to show the avatar beside the identity. */
+  avatarUrl?: string | null
+}) {
+  return (
+    <DropdownMenuLabel
+      data-slot="dropdown-menu-account-header"
+      className="flex items-center gap-2 font-normal"
+    >
+      {avatarUrl === undefined ? null : (
+        <Avatar size="default">
+          {avatarUrl ? <AvatarImage src={avatarUrl} alt={name ?? secondary ?? ''} /> : null}
+          <AvatarFallback>{initials(name, secondary)}</AvatarFallback>
+        </Avatar>
+      )}
+      <span className="flex min-w-0 flex-col gap-1">
+        {name ? <span className="text-foreground truncate text-sm font-medium">{name}</span> : null}
+        {secondary ? <span className="truncate text-xs">{secondary}</span> : null}
+      </span>
+    </DropdownMenuLabel>
+  )
+}
+
 export function UserMenu({
   name,
   secondary = null,
@@ -84,12 +118,7 @@ export function UserMenu({
       <DropdownMenuContent align={align} className={USER_MENU_WIDTH}>
         {name || secondary ? (
           <>
-            <DropdownMenuLabel className="flex flex-col gap-1 font-normal">
-              {name ? <span className="text-sm font-medium">{name}</span> : null}
-              {secondary ? (
-                <span className="text-muted-foreground truncate text-xs">{secondary}</span>
-              ) : null}
-            </DropdownMenuLabel>
+            <DropdownMenuAccountHeader name={name} secondary={secondary} />
             <DropdownMenuSeparator />
           </>
         ) : null}

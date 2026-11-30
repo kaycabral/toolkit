@@ -9,6 +9,7 @@ import {
   matchSections,
   SettingsDialog,
   type SettingsDialogSection,
+  SettingsEmpty,
   SettingsGroup,
   SettingsItem,
 } from './settings-dialog'
@@ -166,6 +167,36 @@ describe('SettingsDialog', () => {
       </SettingsDialog>,
     )
     await expectNoA11yViolations(document.body)
+  })
+})
+
+describe('settings rows', () => {
+  it('labels the control, stacks large ones and lists a variable set of rows', () => {
+    render(
+      <>
+        <SettingsGroup title="Perfil">
+          <SettingsItem label="Nome" htmlFor="name">
+            <input id="name" />
+          </SettingsItem>
+          <SettingsItem label="Mensagem" htmlFor="msg" layout="stacked">
+            <textarea id="msg" />
+          </SettingsItem>
+        </SettingsGroup>
+        <SettingsGroup title="Unidades" listLabel="Unidades">
+          <SettingsItem as="li" label="Centro" />
+          <SettingsItem as="li" label="Zona Sul" />
+        </SettingsGroup>
+        <SettingsGroup title="Regras">
+          <SettingsEmpty>Nenhuma regra ainda.</SettingsEmpty>
+        </SettingsGroup>
+      </>,
+    )
+    expect(screen.getByLabelText('Nome')).toBeInTheDocument()
+    expect(screen.getByLabelText('Mensagem')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('list', { name: 'Unidades' })).getAllByRole('listitem'),
+    ).toHaveLength(2)
+    expect(screen.getByText('Nenhuma regra ainda.')).toBeInTheDocument()
   })
 })
 

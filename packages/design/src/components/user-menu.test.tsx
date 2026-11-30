@@ -3,8 +3,13 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { DropdownMenuItem } from './dropdown-menu'
-import { UserMenu, userMenuInitials } from './user-menu'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from './dropdown-menu'
+import { DropdownMenuAccountHeader, UserMenu, userMenuInitials } from './user-menu'
 
 describe('userMenuInitials', () => {
   it('is an alias of initials', () => {
@@ -111,5 +116,31 @@ describe('UserMenu', () => {
       </UserMenu>,
     )
     await expectNoA11yViolations(container)
+  })
+
+  it('draws the account header for composed menus, with the avatar when asked', () => {
+    render(
+      <DropdownMenu open>
+        <DropdownMenuTrigger>Conta</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuAccountHeader
+            name="Ana Souza"
+            secondary="ana@example.com"
+            avatarUrl={null}
+          />
+          <DropdownMenuAccountHeader name={null} secondary="so@email.com" />
+          <DropdownMenuAccountHeader
+            name={null}
+            secondary="foto@email.com"
+            avatarUrl="https://example.com/a.png"
+          />
+          <DropdownMenuAccountHeader name="Bia" avatarUrl="https://example.com/b.png" />
+          <DropdownMenuAccountHeader name={null} avatarUrl="https://example.com/c.png" />
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    )
+    expect(screen.getByText('Ana Souza')).toBeInTheDocument()
+    expect(screen.getByText('AS')).toBeInTheDocument()
+    expect(screen.getByText('so@email.com')).toBeInTheDocument()
   })
 })

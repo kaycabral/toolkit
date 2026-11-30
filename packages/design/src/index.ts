@@ -11,6 +11,7 @@ export {
 export { AppShell, type AppShellNavLink, type AppShellProps } from './components/app-shell'
 
 export {
+  DropdownMenuAccountHeader,
   USER_MENU_WIDTH,
   UserMenu,
   userMenuInitials,
@@ -205,6 +206,7 @@ export { Separator } from './components/separator'
 export { SettingRow, SettingRowGroup } from './components/setting-row'
 export {
   SettingsDialog,
+  SettingsEmpty,
   SettingsGroup,
   SettingsItem,
   matchSections as matchSettingsSections,
