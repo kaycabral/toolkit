@@ -89,7 +89,6 @@ describe('AppShell', () => {
   it('shows the top bar only on phones when it has nothing to hold, and the sidebar action', () => {
     render(
       <AppShell
-        brand={<span>Minha conta</span>}
         sections={sections}
         pathname="/me/appointments"
         renderNavLink={renderNavLink}
@@ -100,6 +99,8 @@ describe('AppShell', () => {
     )
     expect(screen.getByRole('banner')).toHaveClass('md:hidden')
     expect(screen.getByRole('button', { name: 'Publicar' })).toBeInTheDocument()
+    // No brand: the sidebar starts with the action, as in the Claude app.
+    expect(screen.queryByText('Minha conta')).not.toBeInTheDocument()
   })
 
   it('keeps the top bar on desktop when it holds header content', () => {

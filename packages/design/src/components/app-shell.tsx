@@ -38,8 +38,12 @@ export type AppShellNavLink = (
 ) => React.ReactNode
 
 export type AppShellProps = {
-  /** Brand block at the top of the sidebar (product/tenant name, logo). */
-  brand: React.ReactNode
+  /**
+   * Brand block at the top of the sidebar (product/tenant name, logo).
+   * Optional: the Claude-app chrome has none — the toolbar and
+   * `sidebarAction` open the sidebar.
+   */
+  brand?: React.ReactNode
   /** Nav sections, already filtered/resolved by the consumer (RBAC, signals…). */
   sections: NavSection[]
   /** Current pathname — drives the active nav highlight. */
@@ -119,7 +123,7 @@ export function AppShell({
     <>
       {/* Offcanvas: the fixed toolbar sits on top of the sidebar (md+). */}
       <SidebarHeader className={toolbarRow}>
-        <div className="flex items-center gap-2 px-2 py-1.5">{brand}</div>
+        {brand ? <div className="flex items-center gap-2 px-2 py-1.5">{brand}</div> : null}
         {sidebarAction}
       </SidebarHeader>
       <SidebarContent>
