@@ -15,6 +15,7 @@ import {
   type SettingsAbout,
   type SettingsDialogAccount,
 } from './settings-dialog-mobile'
+import type { SettingsSignOut, SettingsWorkspaces } from './settings-mobile-blocks'
 
 /*
  * The settings modal in the Claude app's layout: a title bar, a filled search
@@ -56,6 +57,11 @@ export type SettingsDialogLabels = {
   close: string
   /** Phones: the (i) button with version and links. */
   about: string
+  /** Phones: the theme tiles' heading and names. */
+  appearance: string
+  light: string
+  dark: string
+  system: string
 }
 
 const DEFAULT_LABELS: SettingsDialogLabels = {
@@ -68,6 +74,10 @@ const DEFAULT_LABELS: SettingsDialogLabels = {
   back: 'Voltar',
   close: 'Fechar',
   about: 'Sobre',
+  appearance: 'Aparência',
+  light: 'Claro',
+  dark: 'Escuro',
+  system: 'Sistema',
 }
 
 export type SettingsDialogProps<K extends string = string> = {
@@ -88,6 +98,15 @@ export type SettingsDialogProps<K extends string = string> = {
   account?: SettingsDialogAccount<K>
   /** Phones: the (i) menu in the header — app version, policies, support. */
   about?: SettingsAbout
+  /** Phones: the workspace switcher on top (replaces the `account` card). */
+  workspaces?: SettingsWorkspaces
+  /**
+   * Phones: the theme tiles (Claro / Escuro / Sistema) right in the home, at
+   * the end. Pass the key of the app's appearance section to drop it there.
+   */
+  appearance?: boolean | K
+  /** Phones: "Sair" as the last row of the home. */
+  signOut?: SettingsSignOut
   /** Content of the active section; apps switch on the value. */
   children?: React.ReactNode
   className?: string
@@ -157,6 +176,9 @@ export function SettingsDialog<K extends string>({
   labels: labelsProp,
   account,
   about,
+  workspaces,
+  appearance,
+  signOut,
   children,
   className,
 }: SettingsDialogProps<K>) {
@@ -200,7 +222,23 @@ export function SettingsDialog<K extends string>({
           }}
         >
           <MobileSettings
-            sections={sections}
+            sections={
+              typeof appearance === 'string'
+                ? sections.filter((s) => s.key !== appearance)
+                : sections
+            }
+            extras={{
+              workspaces,
+              signOut,
+              appearance: appearance
+                ? {
+                    title: labels.appearance,
+                    light: labels.light,
+                    dark: labels.dark,
+                    system: labels.system,
+                  }
+                : undefined,
+            }}
             current={current}
             view={mobileView}
             onOpen={(key) => {

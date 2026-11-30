@@ -4,7 +4,9 @@ import * as React from 'react'
 
 import { useIsMobile } from '../hooks/use-mobile'
 import { cn } from '../lib/cn'
+import { initials } from '../lib/initials'
 import { isActive, type NavItem, type NavSection } from '../lib/nav'
+import { Avatar, AvatarFallback, AvatarImage } from './avatar'
 import {
   Sidebar,
   SidebarContent,
@@ -38,6 +40,15 @@ export type AppShellNavLink = (
   props: { onNavigate: () => void; children: React.ReactNode },
 ) => React.ReactNode
 
+export type AppShellMobileAccount = {
+  name: string | null
+  secondary?: string | null
+  avatarUrl?: string | null
+  /** Accessible name, e.g. "Configurações". */
+  label: string
+  onOpen: () => void
+}
+
 export type AppShellProps = {
   /**
    * Brand block at the top of the sidebar (product/tenant name, logo).
@@ -61,6 +72,12 @@ export type AppShellProps = {
    * menu (and Settings) is always reachable. On `md+` the sidebar `footer` owns
    * the account menu. */
   account?: React.ReactNode
+  /**
+   * Phones: the Claude app's round avatar with the initials at the bottom of
+   * the drawer; tapping it runs `onOpen` (open the settings) — no menu. Wins
+   * over `account`/`footer` there.
+   */
+  mobileAccount?: AppShellMobileAccount
   /** Left of the top header, after the trigger (e.g. a context switcher). */
   headerStart?: React.ReactNode
   /** Right of the top header (e.g. notifications). */
@@ -111,6 +128,7 @@ export function AppShell({
   renderNavLink,
   footer,
   account,
+  mobileAccount,
   headerStart,
   headerEnd,
   primaryAction,
@@ -138,7 +156,7 @@ export function AppShell({
     <MobileSidebar
       brand={brand}
       headerStart={headerStart}
-      account={account ?? footer}
+      account={drawerAccount(mobileAccount, account, footer)}
       primaryAction={primaryAction}
       renderNavLink={renderNavLink}
     >
@@ -509,5 +527,38 @@ function ShellScroll({
         </div>
       ) : null}
     </>
+  )
+}
+
+/** The drawer's account slot: initials button, else the compact menu, else the footer. */
+function drawerAccount(
+  mobileAccount: AppShellMobileAccount | undefined,
+  account: React.ReactNode,
+  footer: React.ReactNode,
+): React.ReactNode {
+  if (mobileAccount) return <MobileAccountButton account={mobileAccount} />
+  return account ?? footer
+}
+
+/** The Claude app's round "KC": the initials (or photo); tapping opens settings. */
+function MobileAccountButton({ account }: { account: AppShellMobileAccount }) {
+  const { setOpenMobile } = useSidebar()
+  return (
+    <button
+      type="button"
+      aria-label={account.label}
+      className={MOBILE_ROUND_BUTTON}
+      onClick={() => {
+        setOpenMobile(false)
+        account.onOpen()
+      }}
+    >
+      <Avatar className="size-full bg-transparent">
+        {account.avatarUrl ? <AvatarImage src={account.avatarUrl} alt="" /> : null}
+        <AvatarFallback className="bg-transparent text-base font-medium">
+          {initials(account.name, account.secondary ?? null)}
+        </AvatarFallback>
+      </Avatar>
+    </button>
   )
 }

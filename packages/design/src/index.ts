@@ -8,7 +8,23 @@ export {
   type NavSection,
 } from './lib/nav'
 
-export { AppShell, type AppShellNavLink, type AppShellProps } from './components/app-shell'
+export {
+  AppShell,
+  type AppShellMobileAccount,
+  type AppShellNavLink,
+  type AppShellProps,
+} from './components/app-shell'
+export {
+  type SettingsAppearanceLabels,
+  type SettingsSignOut,
+  type SettingsWorkspace,
+  type SettingsWorkspaces,
+} from './components/settings-mobile-blocks'
+export {
+  WorkspacePicker,
+  type WorkspacePickerItem,
+  type WorkspacePickerProps,
+} from './components/workspace-picker'
 
 export {
   DropdownMenuAccountHeader,

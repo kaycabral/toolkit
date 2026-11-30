@@ -309,7 +309,10 @@ the Claude iOS app's layout; tablets and desktops are unchanged:
   active nav item's label, or `title`) and `headerEnd` on the right. No border.
 - **Drawer:** most of the screen wide, brand on top, routes as native rows
   (48px, 17px label, 24px icon), `headerStart` under the brand; at the bottom
-  the `account` avatar on the left and the `primaryAction` pill beside it.
+  the account on the left and the `primaryAction` pill beside it. The account
+  is, in order: `mobileAccount` (the Claude app's round initials; tapping runs
+  `onOpen`, typically opening the settings — no menu), else `account`, else
+  `footer` folded into a round button showing only its first child.
 - **Create:** `primaryAction` also floats as a pill on the bottom right of the
   content (the content scroller leaves room for it).
 - **Safe areas:** the header clears the status bar/notch and the content, the
@@ -481,8 +484,23 @@ feed that home:
 />
 ```
 
+Three more phone-only props complete the Claude home:
+
+- `workspaces` — `{ items, current, onSelect, onAdd?, addLabel? }`: the
+  switcher card on top (avatar on the current one, a check, "Adicionar…"); it
+  takes the place of the `account` card.
+- `appearance` — the Claro / Escuro / Sistema tiles at the end of the home
+  (next-themes). Pass the key of the app's own appearance section instead of
+  `true` to drop that section there.
+- `signOut` — `{ onSelect, label? }`: "Sair" as the last row. With the account
+  opening the settings directly, this is where signing out lives on phones.
+
 `SettingsGroup` turns into a card and `SettingsItem` into a 56px row with a
 17px label there too, so a section's content needs no phone-specific code.
+
+`WorkspacePicker` is the first-run choice ("Escolha uma organização"): brand on
+top, a large title and one card of workspaces (icon, kind over the name), an
+optional footer link; full screen, clear of the safe areas.
 
 Uncontrolled use: `defaultOpen`/`defaultValue`. Slots: `settings-dialog`,
 `settings-dialog-nav`, `settings-dialog-content`, `settings-group`,

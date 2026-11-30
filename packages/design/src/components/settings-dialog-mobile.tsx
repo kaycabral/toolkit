@@ -15,6 +15,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './dropdown-menu'
+import {
+  AppearanceCard,
+  type SettingsAppearanceLabels,
+  type SettingsSignOut,
+  type SettingsWorkspaces,
+  SignOutRow,
+  WorkspacesCard,
+} from './settings-mobile-blocks'
+
+/** What the phone home shows besides the sections. */
+export type MobileSettingsExtras = {
+  workspaces?: SettingsWorkspaces
+  appearance?: SettingsAppearanceLabels
+  signOut?: SettingsSignOut
+}
 
 /*
  * The settings modal on phones, as the Claude app lays it out: a full-screen
@@ -130,6 +145,7 @@ export function MobileSettings<K extends string>({
   onBack,
   account,
   about,
+  extras = {},
   labels,
   children,
 }: {
@@ -140,6 +156,7 @@ export function MobileSettings<K extends string>({
   onBack: () => void
   account?: SettingsDialogAccount<K>
   about?: SettingsAbout
+  extras?: MobileSettingsExtras
   labels: MobileSettingsLabels
   children?: React.ReactNode
 }) {
@@ -188,6 +205,7 @@ export function MobileSettings<K extends string>({
             label={labels.title}
             sections={sections}
             account={account}
+            extras={extras}
             onOpen={onOpen}
           />
         )}
@@ -237,16 +255,22 @@ function SettingsHome<K extends string>({
   label,
   sections,
   account,
+  extras,
   onOpen,
 }: {
   label: string
   sections: readonly Section<K>[]
   account?: SettingsDialogAccount<K>
+  extras: MobileSettingsExtras
   onOpen: (key: K) => void
 }) {
+  // The workspace switcher stands for the identity card, as in the Claude app.
+  let top: React.ReactNode = null
+  if (extras.workspaces) top = <WorkspacesCard workspaces={extras.workspaces} />
+  else if (account) top = <AccountCard account={account} onOpen={onOpen} />
   return (
     <nav aria-label={label} className="grid gap-6 px-4 pt-2 pb-8">
-      {account ? <AccountCard account={account} onOpen={onOpen} /> : null}
+      {top}
       {groupSections(sections).map((group, index) => (
         <section key={group.label ?? index} className="grid gap-2">
           {group.label ? (
@@ -277,6 +301,8 @@ function SettingsHome<K extends string>({
           </ul>
         </section>
       ))}
+      {extras.appearance ? <AppearanceCard labels={extras.appearance} /> : null}
+      {extras.signOut ? <SignOutRow signOut={extras.signOut} /> : null}
     </nav>
   )
 }
