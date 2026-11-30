@@ -163,7 +163,7 @@ export function AppToolbar({
             <PanelLeft aria-hidden />
           </Button>
         </TooltipTrigger>
-        <TooltipContent side="bottom">
+        <TooltipContent side="right">
           {toggleLabel} <kbd className="ml-1 opacity-70">{labels.shortcut}</kbd>
         </TooltipContent>
       </Tooltip>
