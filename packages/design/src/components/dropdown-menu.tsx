@@ -22,6 +22,15 @@ function DropdownMenuTrigger({
   return <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
 }
 
+// Phones: the Claude iOS app's menu — a large rounded, translucent card,
+// native-height rows (44px, 17px text) and the check on the left.
+const PHONE_CONTENT =
+  'max-md:bg-popover/85 max-md:rounded-[28px] max-md:p-2 max-md:shadow-2xl max-md:backdrop-blur-xl max-md:backdrop-saturate-150'
+const PHONE_ROW =
+  "max-md:min-h-11 max-md:gap-3 max-md:rounded-xl max-md:px-3 max-md:text-base max-md:[&_svg:not([class*='size-'])]:size-5"
+const PHONE_CHECK_ROW = cn(PHONE_ROW, 'max-md:pr-3 max-md:pl-10')
+const PHONE_INDICATOR = 'max-md:right-auto max-md:left-3'
+
 // Which `DropdownMenuDrill` of the open menu is expanded (null: none).
 const DrillContext = React.createContext<{
   open: string | null
@@ -49,6 +58,7 @@ function DropdownMenuContent({
           // An expanded drill takes the whole menu (Claude app's "Categoria").
           'data-drill:[&>*:not([data-drill-open])]:hidden',
           'bg-popover text-popover-foreground ring-foreground/10 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg p-1 shadow-md ring-1 duration-100 data-[state=closed]:overflow-hidden',
+          PHONE_CONTENT,
           className,
         )}
         {...props}
@@ -60,7 +70,8 @@ function DropdownMenuContent({
 }
 
 const DRILL_ROW =
-  "focus:bg-accent focus:text-accent-foreground flex cursor-default items-center gap-3 rounded-md px-1.5 py-1.5 text-sm outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+  "focus:bg-accent focus:text-accent-foreground flex cursor-default items-center gap-3 rounded-md px-1.5 py-1.5 text-sm outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 " +
+  PHONE_ROW
 
 /** Label over the current value, as the drill row shows it. */
 function DrillLabel({
@@ -75,7 +86,9 @@ function DrillLabel({
   return (
     <span className="grid min-w-0 flex-1">
       <span className={cn('truncate', strong && 'font-semibold')}>{label}</span>
-      {value ? <span className="text-muted-foreground truncate text-xs">{value}</span> : null}
+      {value ? (
+        <span className="text-muted-foreground truncate text-xs max-md:text-sm">{value}</span>
+      ) : null}
     </span>
   )
 }
@@ -160,6 +173,7 @@ function DropdownMenuItem({
       data-variant={variant}
       className={cn(
         "group/dropdown-menu-item focus:bg-accent data-[variant=default]:focus:text-accent-foreground data-[variant=default]:focus:**:text-accent-foreground data-[variant=highlight]:text-blue-600 dark:data-[variant=highlight]:text-blue-400 data-[variant=highlight]:*:[svg]:text-current data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        PHONE_ROW,
         className,
       )}
       {...props}
@@ -182,13 +196,17 @@ function DropdownMenuCheckboxItem({
       data-inset={inset}
       className={cn(
         "focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground relative flex cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        PHONE_CHECK_ROW,
         className,
       )}
       checked={checked}
       {...props}
     >
       <span
-        className="pointer-events-none absolute right-2 flex items-center justify-center"
+        className={cn(
+          'pointer-events-none absolute right-2 flex items-center justify-center',
+          PHONE_INDICATOR,
+        )}
         data-slot="dropdown-menu-checkbox-item-indicator"
       >
         <DropdownMenuPrimitive.ItemIndicator>
@@ -220,12 +238,16 @@ function DropdownMenuRadioItem({
       data-inset={inset}
       className={cn(
         "focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground relative flex cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        PHONE_CHECK_ROW,
         className,
       )}
       {...props}
     >
       <span
-        className="pointer-events-none absolute right-2 flex items-center justify-center"
+        className={cn(
+          'pointer-events-none absolute right-2 flex items-center justify-center',
+          PHONE_INDICATOR,
+        )}
         data-slot="dropdown-menu-radio-item-indicator"
       >
         <DropdownMenuPrimitive.ItemIndicator>
@@ -249,7 +271,7 @@ function DropdownMenuLabel({
       data-slot="dropdown-menu-label"
       data-inset={inset}
       className={cn(
-        'text-muted-foreground px-1.5 py-1 text-xs font-medium data-inset:pl-7',
+        'text-muted-foreground px-1.5 py-1 text-xs font-medium data-inset:pl-7 max-md:px-3 max-md:pt-2 max-md:text-sm',
         className,
       )}
       {...props}
@@ -264,7 +286,7 @@ function DropdownMenuSeparator({
   return (
     <DropdownMenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
-      className={cn('bg-border -mx-1 my-1 h-px', className)}
+      className={cn('bg-border -mx-1 my-1 h-px max-md:mx-2 max-md:my-2', className)}
       {...props}
     />
   )
@@ -301,6 +323,7 @@ function DropdownMenuSubTrigger({
       data-inset={inset}
       className={cn(
         "focus:bg-accent data-[variant=default]:focus:text-accent-foreground data-[variant=default]:focus:**:text-accent-foreground data-[variant=highlight]:text-blue-600 dark:data-[variant=highlight]:text-blue-400 data-[variant=highlight]:*:[svg]:text-current data-open:bg-accent data-open:text-accent-foreground flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        PHONE_ROW,
         className,
       )}
       {...props}
