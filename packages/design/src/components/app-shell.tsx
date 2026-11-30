@@ -341,6 +341,17 @@ function ShellNav({
 // label, 24px icon.
 const MOBILE_NAV_ROW = 'h-12 gap-4 rounded-xl px-3 text-base [&_svg]:size-6'
 
+// The drawer's account trigger, as the Claude app's round "KC": whatever wide
+// sidebar trigger the app passes (a `SidebarMenuButton` with avatar + name +
+// chevron) folds into a 44px circle showing only its first child (the avatar
+// or space icon), itself made round. Apps keep passing one trigger; the DS
+// decides how it looks on phones.
+const MOBILE_ACCOUNT = cn(
+  '[&_[data-sidebar=menu-button]]:bg-muted [&_[data-sidebar=menu-button]]:border-border/60 [&_[data-sidebar=menu-button]]:size-11 [&_[data-sidebar=menu-button]]:justify-center [&_[data-sidebar=menu-button]]:rounded-full [&_[data-sidebar=menu-button]]:border [&_[data-sidebar=menu-button]]:p-0 [&_[data-sidebar=menu-button]]:shadow-sm',
+  '[&_[data-sidebar=menu-button]>*:not(:first-child)]:hidden [&_[data-sidebar=menu-button]>:first-child]:size-11 [&_[data-sidebar=menu-button]>:first-child]:rounded-full [&_[data-sidebar=menu-button]>:first-child]:bg-transparent',
+  '[&_[data-slot=avatar-fallback]]:rounded-full [&_[data-slot=avatar-fallback]]:bg-transparent [&_[data-slot=avatar-fallback]]:text-base [&_[data-slot=avatar-image]]:rounded-full [&_[data-slot=sidebar-menu]]:w-auto',
+)
+
 /** Round, softly filled icon button of the phone chrome (Claude-app style). */
 export const MOBILE_ROUND_BUTTON =
   'bg-muted/80 text-foreground border-border/60 hover:bg-muted active:bg-muted focus-visible:ring-ring/50 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-sm backdrop-blur outline-none focus-visible:ring-3 [&_svg]:size-5'
@@ -439,7 +450,9 @@ function MobileSidebar({
       </SidebarHeader>
       <SidebarContent className="px-2">{children}</SidebarContent>
       <SidebarFooter className="min-h-4 flex-row items-center justify-between gap-3 px-4 pb-4">
-        <div className="flex min-w-0 flex-1 items-center">{account}</div>
+        <div data-slot="mobile-account" className={cn('flex items-center', MOBILE_ACCOUNT)}>
+          {account}
+        </div>
         {primaryAction
           ? renderNavLink(primaryAction, {
               onNavigate,

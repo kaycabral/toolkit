@@ -250,7 +250,9 @@ function SettingsHome<K extends string>({
       {groupSections(sections).map((group, index) => (
         <section key={group.label ?? index} className="grid gap-2">
           {group.label ? (
-            <h3 className="text-muted-foreground px-4 text-sm">{group.label}</h3>
+            <h3 className="text-muted-foreground px-4 text-sm first-letter:uppercase">
+              {group.label}
+            </h3>
           ) : null}
           <ul className="bg-card overflow-hidden rounded-2xl">
             {group.items.map(({ key, label: itemLabel, icon: Icon }) => (
