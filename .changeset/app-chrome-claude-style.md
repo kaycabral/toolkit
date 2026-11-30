@@ -8,5 +8,6 @@ App chrome and settings like the Claude app.
 - `SettingsDialog` gets a title bar, a search with a clear button (label and `keywords`, ignoring case, accents and plurals), grouped sections (`group`) and new building blocks `SettingsGroup` and `SettingsItem`. **Breaking:** `navLabel` and `title` move to `labels` (`labels.nav`, `labels.title`); the active section's label is no longer a heading.
 - Standard sections: `AccountSettings` (profile) and `ThemeSetting` (system / light / dark).
 - The sidebar is wider by default: 20rem (was 14rem), close to the Claude app's.
+- The account menu popup (`UserMenu`) is 17rem wide (was 14rem), like the Claude app's; `USER_MENU_WIDTH` gives the same width to account menus composed by apps.
 - Sidebar texts are pt-BR ("Alternar barra lateral", "Barra lateral").
 - `ThemeProvider` defaults to `attribute="class"`, `defaultTheme="system"`, `enableSystem`.

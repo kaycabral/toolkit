@@ -10,7 +10,12 @@ export {
 
 export { AppShell, type AppShellNavLink, type AppShellProps } from './components/app-shell'
 
-export { UserMenu, userMenuInitials, type UserMenuProps } from './components/user-menu'
+export {
+  USER_MENU_WIDTH,
+  UserMenu,
+  userMenuInitials,
+  type UserMenuProps,
+} from './components/user-menu'
 
 export { Calendar } from './components/calendar'
 export { DateField, type DateFieldProps } from './components/date-field'

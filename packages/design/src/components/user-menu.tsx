@@ -49,6 +49,13 @@ export type UserMenuProps = {
 // the same size Google and most apps use for the account avatar) inside a
 // slightly larger ghost target (`icon-lg`, 36px) for a subtle hover ring, both
 // on-scale tokens. Mirrors `AppShell`: shared chrome, injected behavior.
+/**
+ * Width of the account menu's popup (17rem, 272px — the Claude app's). Apps
+ * composing their own account menu (e.g. with a context switcher) use it on
+ * their `DropdownMenuContent` so every app's menu has the same size.
+ */
+export const USER_MENU_WIDTH = 'w-68'
+
 export function UserMenu({
   name,
   secondary = null,
@@ -74,7 +81,7 @@ export function UserMenu({
           </Button>
         )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align={align} className="w-56">
+      <DropdownMenuContent align={align} className={USER_MENU_WIDTH}>
         {name || secondary ? (
           <>
             <DropdownMenuLabel className="flex flex-col gap-1 font-normal">

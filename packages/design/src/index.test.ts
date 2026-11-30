@@ -201,6 +201,7 @@ describe('public API surface', () => {
         "TooltipProvider",
         "TooltipTrigger",
         "Typography",
+        "USER_MENU_WIDTH",
         "UserMenu",
         "WhatsappIcon",
         "badgeVariants",
