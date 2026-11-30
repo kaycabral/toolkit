@@ -12,6 +12,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from './input-group'
 import { ScrollArea } from './scroll-area'
 import {
   MobileSettings,
+  useMobileSectionTitle,
   type SettingsAbout,
   type SettingsDialogAccount,
 } from './settings-dialog-mobile'
@@ -28,6 +29,8 @@ import type { SettingsSignOut, SettingsWorkspaces } from './settings-mobile-bloc
 export type SettingsDialogSection<K extends string = string> = {
   key: K
   label: string
+  /** Phones: the name in the home list and the app bar (e.g. "Perfil" for "Conta"). */
+  mobileLabel?: string
   /** Decorative icon shown before the label (e.g. a lucide icon). */
   icon?: React.ComponentType<{ className?: string }>
   /** Shown on top of the content while this section is active. */
@@ -430,6 +433,10 @@ export function SettingsGroup({
   children?: React.ReactNode
   className?: string
 }) {
+  // Phones: the app bar already names the section, so a group titled the same
+  // (the section's only "Perfil") drops its heading, as in the Claude app.
+  const sectionTitle = useMobileSectionTitle()
+  if (sectionTitle !== null && title === sectionTitle) title = undefined
   return (
     <section data-slot="settings-group" className={cn('grid gap-1', className)}>
       {title || action ? (
