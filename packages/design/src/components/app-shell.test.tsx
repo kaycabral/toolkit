@@ -109,6 +109,14 @@ describe('AppShell', () => {
     expect(screen.queryByText('Minha conta')).not.toBeInTheDocument()
   })
 
+  it('gives the rows no tooltip when their label is always visible', async () => {
+    const user = userEvent.setup()
+    renderShell()
+    await user.hover(screen.getByRole('link', { name: 'Meus agendamentos' }))
+    await new Promise((resolve) => setTimeout(resolve, 700))
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+  })
+
   it('keeps the top bar on desktop when it holds header content', () => {
     renderShell()
     expect(screen.getByRole('banner')).not.toHaveClass('md:hidden')
@@ -122,11 +130,14 @@ describe('AppShell', () => {
         pathname="/me/appointments"
         renderNavLink={renderNavLink}
         collapsible="icon"
+        defaultOpen={false}
+        primaryAction={{ href: '/novo', label: 'Novo', icon: CreditCard, match: 'exact' }}
       >
         <main>conteúdo</main>
       </AppShell>,
     )
     expect(screen.queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Novo' })).toHaveAttribute('href', '/novo')
     expect(
       within(screen.getByRole('banner')).getByRole('button', { name: 'Alternar barra lateral' }),
     ).not.toHaveClass('md:hidden')

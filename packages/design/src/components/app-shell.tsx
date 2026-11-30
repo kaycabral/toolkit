@@ -135,6 +135,7 @@ export function AppShell({
           renderNavLink={renderNavLink}
           navLabel={navLabel}
           primaryAction={primaryAction}
+          labelTooltips={collapsible === 'icon'}
         />
       </SidebarContent>
       {footer ? <SidebarFooter>{footer}</SidebarFooter> : null}
@@ -246,12 +247,16 @@ function ShellNav({
   renderNavLink,
   navLabel,
   primaryAction,
+  labelTooltips,
 }: {
   sections: NavSection[]
   pathname: string
   renderNavLink: AppShellNavLink
   navLabel: string
   primaryAction?: NavItem
+  /** Name the rows in a tooltip: only when the sidebar can fold to icons
+   * (`collapsible="icon"`); elsewhere the label is always visible. */
+  labelTooltips: boolean
 }) {
   const { setOpenMobile } = useSidebar()
   const onNavigate = () => setOpenMobile(false)
@@ -274,7 +279,7 @@ function ShellNav({
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
-                tooltip={primaryAction.label}
+                tooltip={labelTooltips ? primaryAction.label : undefined}
                 className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground font-medium shadow-xs"
               >
                 {renderNavLink(primaryAction, { onNavigate, children: content(primaryAction) })}
@@ -297,7 +302,7 @@ function ShellNav({
                     <SidebarMenuButton
                       asChild
                       isActive={isActive(item, pathname)}
-                      tooltip={item.label}
+                      tooltip={labelTooltips ? item.label : undefined}
                     >
                       {renderNavLink(item, { onNavigate, children: content(item) })}
                     </SidebarMenuButton>
