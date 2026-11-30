@@ -112,6 +112,42 @@ const DEFAULT_TOOLBAR_LABELS: AppToolbarLabels = {
   shortcut: 'Ctrl+B',
 }
 
+/** The slice of the browser's Navigation API the toolbar reads. */
+type HistoryNavigation = {
+  canGoBack: boolean
+  canGoForward: boolean
+  addEventListener: (type: 'currententrychange', listener: () => void) => void
+  removeEventListener: (type: 'currententrychange', listener: () => void) => void
+}
+
+const browserNavigation = (): HistoryNavigation | undefined =>
+  (window as Window & { navigation?: HistoryNavigation }).navigation
+
+const subscribeHistory = (onChange: () => void) => {
+  const navigation = browserNavigation()
+  navigation?.addEventListener('currententrychange', onChange)
+  return () => navigation?.removeEventListener('currententrychange', onChange)
+}
+
+// `back|forward`, each `1`/`0`; `?` where the browser cannot tell (no
+// Navigation API, or the server render): the buttons then stay enabled.
+const historySnapshot = () => {
+  const navigation = browserNavigation()
+  if (navigation === undefined) return '?'
+  return `${navigation.canGoBack ? 1 : 0}|${navigation.canGoForward ? 1 : 0}`
+}
+
+/**
+ * Whether the browser history can go back / forward, from the Navigation API
+ * (`navigation.canGoBack` / `canGoForward`, updated on every entry change —
+ * router pushes included). Router-agnostic: it reads the browser, not the app.
+ */
+function useHistoryMoves(): { back: boolean; forward: boolean } {
+  const snapshot = React.useSyncExternalStore(subscribeHistory, historySnapshot, () => '?')
+  if (snapshot === '?') return { back: true, forward: true }
+  return { back: snapshot.startsWith('1'), forward: snapshot.endsWith('1') }
+}
+
 /** Space the fixed toolbar takes on top of the sidebar and the content (md+). */
 export const APP_TOOLBAR_HEIGHT = 'h-12'
 
@@ -122,12 +158,14 @@ export const APP_TOOLBAR_HEIGHT = 'h-12'
  */
 export function AppToolbar({
   labels: labelsProp,
-  onBack = () => window.history.back(),
-  onForward = () => window.history.forward(),
+  onBack,
+  onForward,
   className,
 }: {
   labels?: Partial<AppToolbarLabels>
+  /** Replaces the browser's history back (the button then stays enabled). */
   onBack?: () => void
+  /** Replaces the browser's history forward (the button then stays enabled). */
   onForward?: () => void
   /** E.g. `h-14` to line up with a 56px header (default `h-12`). */
   className?: string
@@ -136,6 +174,8 @@ export function AppToolbar({
   const { open, toggleSidebar } = useSidebar()
   const { show, hideSoon, hideNow } = usePeek()
   const toggleLabel = open ? labels.hide : labels.show
+  // Like the Claude app: with nowhere to go, back/forward are disabled.
+  const moves = useHistoryMoves()
 
   return (
     <div
@@ -167,10 +207,22 @@ export function AppToolbar({
           {toggleLabel} <kbd className="ml-1 opacity-70">{labels.shortcut}</kbd>
         </TooltipContent>
       </Tooltip>
-      <Button variant="ghost" size="icon-sm" aria-label={labels.back} onClick={onBack}>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={labels.back}
+        disabled={onBack === undefined && !moves.back}
+        onClick={onBack ?? (() => window.history.back())}
+      >
         <ChevronLeft aria-hidden />
       </Button>
-      <Button variant="ghost" size="icon-sm" aria-label={labels.forward} onClick={onForward}>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={labels.forward}
+        disabled={onForward === undefined && !moves.forward}
+        onClick={onForward ?? (() => window.history.forward())}
+      >
         <ChevronRight aria-hidden />
       </Button>
     </div>

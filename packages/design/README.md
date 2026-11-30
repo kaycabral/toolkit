@@ -244,7 +244,8 @@ the app: you render each nav link, so the package never imports `next`.
 
 By default (`collapsible="offcanvas"`) it behaves like the Claude app on `md+`:
 a fixed toolbar on the top left holds the sidebar toggle (`Ctrl/⌘+B`) and the
-history back/forward buttons; collapsed, the sidebar is fully hidden, and
+history back/forward buttons (disabled, as in the Claude app, when the
+browser's Navigation API says there is nowhere to go); collapsed, the sidebar is fully hidden, and
 hovering the toggle or the window's left edge (the rail) slides it in over the
 content until the pointer leaves; clicking pins it, and clicking the rail of a
 pinned sidebar collapses it. `collapsible="icon"` keeps the rail of icons and

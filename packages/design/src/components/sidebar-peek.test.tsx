@@ -1,6 +1,7 @@
 import { expectNoA11yViolations } from '@cbrl/testing/a11y'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SidebarContent, SidebarProvider, useSidebar } from './sidebar'
@@ -95,6 +96,77 @@ describe('sidebar peek', () => {
       'aria-expanded',
       'true',
     )
+  })
+
+  it('disables back/forward when the browser history has nowhere to go', () => {
+    vi.useRealTimers()
+    const listeners = new Set<() => void>()
+    const navigation = {
+      canGoBack: false,
+      canGoForward: false,
+      addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+      removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+    }
+    Object.defineProperty(window, 'navigation', { configurable: true, value: navigation })
+    try {
+      render(<Shell defaultOpen />)
+      expect(screen.getByRole('button', { name: 'Voltar' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: 'Avançar' })).toBeDisabled()
+
+      // A navigation (e.g. a router push) makes going back possible.
+      navigation.canGoBack = true
+      act(() => listeners.forEach((listener) => listener()))
+      expect(screen.getByRole('button', { name: 'Voltar' })).toBeEnabled()
+      expect(screen.getByRole('button', { name: 'Avançar' })).toBeDisabled()
+
+      // After going back, forward becomes possible too.
+      navigation.canGoForward = true
+      act(() => listeners.forEach((listener) => listener()))
+      expect(screen.getByRole('button', { name: 'Avançar' })).toBeEnabled()
+    } finally {
+      Reflect.deleteProperty(window, 'navigation')
+    }
+  })
+
+  it('keeps back/forward enabled in the server render (the browser decides once hydrated)', () => {
+    vi.useRealTimers()
+    const view = renderToString(
+      <TooltipProvider>
+        <SidebarProvider>
+          <SidebarPeekProvider>
+            <AppToolbar />
+          </SidebarPeekProvider>
+        </SidebarProvider>
+      </TooltipProvider>,
+    )
+    expect(view).toContain('aria-label="Voltar"')
+    expect(view).not.toMatch(/\sdisabled=""/)
+  })
+
+  it('keeps app-provided back/forward enabled', () => {
+    vi.useRealTimers()
+    const navigation = {
+      canGoBack: false,
+      canGoForward: false,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }
+    Object.defineProperty(window, 'navigation', { configurable: true, value: navigation })
+    try {
+      render(
+        <TooltipProvider>
+          <SidebarProvider>
+            <SidebarPeekProvider>
+              <AppToolbar onBack={() => undefined} onForward={() => undefined} />
+            </SidebarPeekProvider>
+          </SidebarProvider>
+        </TooltipProvider>,
+      )
+      expect(screen.getByRole('button', { name: 'Voltar' })).toBeEnabled()
+      expect(screen.getByRole('button', { name: 'Avançar' })).toBeEnabled()
+    } finally {
+      Reflect.deleteProperty(window, 'navigation')
+    }
   })
 
   it('requires the provider', () => {
