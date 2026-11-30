@@ -169,6 +169,7 @@ export { Main, mainVariants } from './components/main'
 export {
   PageHeader,
   PageHeaderSkeleton,
+  type PageHeaderAction,
   type PageHeaderProps,
   type PageHeaderSkeletonProps,
 } from './components/page-header'

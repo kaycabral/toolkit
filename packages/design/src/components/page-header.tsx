@@ -1,7 +1,34 @@
 import * as React from 'react'
 
 import { cn } from '../lib/cn'
+import { FloatingAction } from './app-bar'
+import { Button } from './button'
 import { Skeleton } from './skeleton'
+
+/**
+ * The page's create action, drawn by the header as the Claude app does: a
+ * button at the end of the title row on larger screens and the floating pill
+ * on phones. `onSelect` for a callback (open a dialog); `render` wraps the
+ * content in the app's link (`(children) => <Link href="…">{children}</Link>`).
+ */
+export type PageHeaderAction = {
+  label: string
+  icon?: React.ComponentType<{ className?: string }>
+  onSelect?: () => void
+  render?: (children: React.ReactNode) => React.ReactElement
+  /** Keyboard shortcut announced on the desktop button (e.g. "N"). */
+  shortcut?: string
+}
+
+function ActionContent({ action }: { action: PageHeaderAction }) {
+  const Icon = action.icon
+  return (
+    <>
+      {Icon ? <Icon aria-hidden /> : null}
+      {action.label}
+    </>
+  )
+}
 
 type PageHeaderProps = Omit<React.ComponentProps<'div'>, 'title'> & {
   /** Page title, rendered as the page's `<h1>`. */
@@ -10,6 +37,8 @@ type PageHeaderProps = Omit<React.ComponentProps<'div'>, 'title'> & {
   description?: React.ReactNode
   /** Optional trailing actions (buttons, menus), aligned to the end of the row. */
   actions?: React.ReactNode
+  /** The create action: header button on md+, `FloatingAction` on phones. */
+  primaryAction?: PageHeaderAction
 }
 
 /**
@@ -17,37 +46,66 @@ type PageHeaderProps = Omit<React.ComponentProps<'div'>, 'title'> & {
  * optional actions on the end side (wrapping below on narrow screens).
  * Outer spacing is the caller's job — pass it via `className`.
  */
-function PageHeader({ title, description, actions, className, ...props }: PageHeaderProps) {
+function PageHeader({
+  title,
+  description,
+  actions,
+  primaryAction,
+  className,
+  ...props
+}: PageHeaderProps) {
+  const content = primaryAction ? <ActionContent action={primaryAction} /> : null
   return (
-    <div
-      data-slot="page-header"
-      className={cn(
-        'flex flex-wrap items-center justify-between gap-2',
-        // Phones: the app bar already shows the title (Claude app), so the
-        // title and description stay for screen readers only; with no actions
-        // the whole row leaves the layout.
-        !actions && 'max-md:sr-only',
-        className,
-      )}
-      {...props}
-    >
-      <div className="min-w-0 flex-1 max-md:sr-only">
-        <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{title}</h1>
-        {description ? (
-          <p
-            data-slot="page-header-description"
-            className="text-muted-foreground mt-1 text-sm md:text-base"
-          >
-            {description}
-          </p>
+    <>
+      <div
+        data-slot="page-header"
+        className={cn(
+          'flex flex-wrap items-center justify-between gap-2',
+          // Phones: the app bar already shows the title (Claude app), so the
+          // title and description stay for screen readers only; with no actions
+          // the whole row leaves the layout.
+          !actions && 'max-md:sr-only',
+          className,
+        )}
+        {...props}
+      >
+        <div className="min-w-0 flex-1 max-md:sr-only">
+          <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{title}</h1>
+          {description ? (
+            <p
+              data-slot="page-header-description"
+              className="text-muted-foreground mt-1 text-sm md:text-base"
+            >
+              {description}
+            </p>
+          ) : null}
+        </div>
+        {actions || primaryAction ? (
+          <div data-slot="page-header-actions" className="flex flex-wrap items-center gap-2">
+            {actions}
+            {primaryAction ? (
+              <Button
+                size="lg"
+                className="max-md:hidden"
+                asChild={primaryAction.render !== undefined}
+                aria-keyshortcuts={primaryAction.shortcut}
+                onClick={primaryAction.onSelect}
+              >
+                {primaryAction.render ? primaryAction.render(content) : content}
+              </Button>
+            ) : null}
+          </div>
         ) : null}
       </div>
-      {actions ? (
-        <div data-slot="page-header-actions" className="flex flex-wrap items-center gap-2">
-          {actions}
-        </div>
+      {primaryAction ? (
+        <FloatingAction
+          asChild={primaryAction.render !== undefined}
+          onClick={primaryAction.onSelect}
+        >
+          {primaryAction.render ? primaryAction.render(content) : content}
+        </FloatingAction>
       ) : null}
-    </div>
+    </>
   )
 }
 
