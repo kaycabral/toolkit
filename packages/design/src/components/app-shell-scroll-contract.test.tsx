@@ -57,6 +57,10 @@ describe('AppShell inner-scroll contract', () => {
     expect(globals).toMatch(/@utility h-app \{\s*height: 100dvh;/)
   })
 
+  it('lets a viewport-filling screen run under the home indicator', () => {
+    expect(appShell).toContain('has-[[data-fills-viewport]]:pb-0')
+  })
+
   it('drops the always-on document scrollbar when the shell is mounted', () => {
     // globals.css forces `html { overflow-y: scroll }` for document-scroll pages;
     // under the shell the document never scrolls, so that bar would be a dead
