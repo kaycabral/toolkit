@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.15.0
+
+### Minor Changes
+
+- [#110](https://github.com/kaycabral/toolkit/pull/110) [`68fa826`](https://github.com/kaycabral/toolkit/commit/68fa826ec6c43894fa62ebef1b818a0812b8ff63) Thanks [@kaycabral](https://github.com/kaycabral)! - `openHashSection(prefix, section)` opens a hash-addressed modal from code, and `useHashSection` re-reads the hash on a link to the section the URL already holds — fixes settings not reopening after a server action refresh put the hash back (e.g. switching spaces). `Container`'s `md` gutter now matches `Main` (16px on phones, 24px from md), so every app shows the same edge as the Claude app. A screen marked `data-fills-viewport` (a calendar grid) now runs to the bottom edge on phones instead of stopping above the home indicator.
+
 ## 0.14.0
 
 ### Minor Changes
