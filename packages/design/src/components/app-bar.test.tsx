@@ -44,10 +44,9 @@ describe('app bar on phones', () => {
   afterEach(() => setWidth(1024))
 
   it('puts the page actions on the right of the app bar', () => {
-    const { container } = renderShell()
-    const bar = container.querySelector('[data-slot="mobile-header"]')
-    expect(bar).not.toBeNull()
-    expect(within(bar as HTMLElement).getByRole('button', { name: 'Filtros' })).toBeVisible()
+    renderShell()
+    const bar = screen.getByRole('banner')
+    expect(within(bar).getByRole('button', { name: 'Filtros' })).toBeVisible()
   })
 
   it('floats the create action as a pill', async () => {
