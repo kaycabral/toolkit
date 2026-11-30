@@ -9,7 +9,7 @@ import { cn } from '../lib/cn'
  * applies the horizontal gutter. Vertical spacing is the caller's job.
  *
  * Widths: `prose` 840px · `sm` 1120px · `md` 1200px · `lg` 1280px · `xl` 1600px.
- * Gutters: `none` · `sm` (px-4 → md:px-6) · `md` (px-4 → sm:px-10 → lg:px-14);
+ * Gutters: `none` · `sm` / `md` (px-4 → md:px-6, the same as `Main`: one edge for every app);
  * phones get the Claude app's 16px gutter.
  */
 const containerVariants = cva('mx-auto w-full', {
@@ -24,7 +24,7 @@ const containerVariants = cva('mx-auto w-full', {
     gutter: {
       none: '',
       sm: 'px-4 md:px-6',
-      md: 'px-4 sm:px-10 lg:px-14',
+      md: 'px-4 md:px-6',
     },
   },
   defaultVariants: { size: 'md', gutter: 'none' },

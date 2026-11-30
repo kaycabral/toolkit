@@ -226,6 +226,7 @@ describe('public API surface', () => {
         "listVariants",
         "mainVariants",
         "matchSettingsSections",
+        "openHashSection",
         "statusDotVariants",
         "tabsListVariants",
         "typographyVariants",

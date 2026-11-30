@@ -297,6 +297,6 @@ export {
   type AutosaveResult,
 } from './hooks/use-autosave-form'
 export { useElementSize, type ElementSize } from './hooks/use-element-size'
-export { useHashSection, type HashSection } from './hooks/use-hash-section'
+export { openHashSection, useHashSection, type HashSection } from './hooks/use-hash-section'
 export { useIsMobile } from './hooks/use-mobile'
 export { useScrollStrip, type ScrollStripEdges } from './hooks/use-scroll-strip'
