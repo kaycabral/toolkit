@@ -65,7 +65,7 @@ describe('sidebar peek', () => {
 
   it('peeks from the rail on the left edge', () => {
     render(<Shell />)
-    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Toggle Sidebar' }))
+    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Alternar barra lateral' }))
     expect(status()).toHaveTextContent('collapsed peeking')
   })
 
@@ -75,10 +75,10 @@ describe('sidebar peek', () => {
     await user.click(screen.getByRole('button', { name: 'Mostrar barra lateral' }))
     expect(status()).toHaveTextContent(/^expanded$/)
     // Pinned, hovering the rail does not peek.
-    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Toggle Sidebar' }))
+    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Alternar barra lateral' }))
     expect(status()).toHaveTextContent(/^expanded$/)
 
-    await user.click(screen.getByRole('button', { name: 'Toggle Sidebar' }))
+    await user.click(screen.getByRole('button', { name: 'Alternar barra lateral' }))
     expect(status()).toHaveTextContent(/^collapsed$/)
   })
 

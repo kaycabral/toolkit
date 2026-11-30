@@ -59,7 +59,7 @@ describe('AppShell', () => {
         <main>conteúdo</main>
       </AppShell>,
     )
-    await userEvent.click(screen.getAllByRole('button', { name: 'Toggle Sidebar' })[0]!)
+    await userEvent.click(screen.getAllByRole('button', { name: 'Alternar barra lateral' })[0]!)
     // Controlled and collapsed: the toggle asks the app to expand it.
     expect(onOpenChange).toHaveBeenCalledWith(true)
   })
@@ -86,6 +86,27 @@ describe('AppShell', () => {
     expect(screen.getByRole('banner')).not.toHaveClass('md:pl-28')
   })
 
+  it('shows the top bar only on phones when it has nothing to hold, and the sidebar action', () => {
+    render(
+      <AppShell
+        brand={<span>Minha conta</span>}
+        sections={sections}
+        pathname="/me/appointments"
+        renderNavLink={renderNavLink}
+        sidebarAction={<button type="button">Publicar</button>}
+      >
+        <main>conteúdo</main>
+      </AppShell>,
+    )
+    expect(screen.getByRole('banner')).toHaveClass('md:hidden')
+    expect(screen.getByRole('button', { name: 'Publicar' })).toBeInTheDocument()
+  })
+
+  it('keeps the top bar on desktop when it holds header content', () => {
+    renderShell()
+    expect(screen.getByRole('banner')).not.toHaveClass('md:hidden')
+  })
+
   it('keeps the icon rail and the header toggle with collapsible="icon"', () => {
     render(
       <AppShell
@@ -100,7 +121,7 @@ describe('AppShell', () => {
     )
     expect(screen.queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument()
     expect(
-      within(screen.getByRole('banner')).getByRole('button', { name: 'Toggle Sidebar' }),
+      within(screen.getByRole('banner')).getByRole('button', { name: 'Alternar barra lateral' }),
     ).not.toHaveClass('md:hidden')
   })
 

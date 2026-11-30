@@ -248,7 +248,11 @@ history back/forward buttons; collapsed, the sidebar is fully hidden, and
 hovering the toggle or the window's left edge (the rail) slides it in over the
 content until the pointer leaves; clicking pins it, and clicking the rail of a
 pinned sidebar collapses it. `collapsible="icon"` keeps the rail of icons and
-the toggle in the header. Toolbar texts: `toolbarLabels`.
+the toggle in the header. Toolbar texts: `toolbarLabels`. With nothing in
+`headerStart`/`headerEnd`, the top bar shows only on phones (where it holds the
+sidebar trigger and `account`), as in the Claude app: put context switchers in
+the account menu and primary actions in `sidebarAction`, on top of the sidebar
+under the brand (e.g. "Criar").
 
 ```tsx
 'use client'

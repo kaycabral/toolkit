@@ -61,10 +61,18 @@ export type AppShellProps = {
   /** Right of the top header (e.g. notifications). */
   headerEnd?: React.ReactNode
   /**
+   * Primary action on top of the sidebar, under the brand (e.g. "Criar",
+   * "Publicar imóvel"), as in the Claude app. Typically a `SidebarMenuButton`
+   * or a full-width `Button`.
+   */
+  sidebarAction?: React.ReactNode
+  /**
    * Sidebar collapse behavior. Defaults to `offcanvas`, the Claude-app chrome:
    * a fixed toolbar (toggle, back, forward), the sidebar fully hidden when
-   * collapsed and peeking over the content on hover. `icon` keeps a rail of
-   * icons and the toggle in the header.
+   * collapsed and peeking over the content on hover. With nothing in
+   * `headerStart`/`headerEnd` the top header shows only on phones (where it
+   * holds the sidebar trigger and `account`). `icon` keeps a rail of icons and
+   * the toggle in the header.
    */
   collapsible?: React.ComponentProps<typeof Sidebar>['collapsible']
   /** Texts of the toolbar (offcanvas). */
@@ -92,6 +100,7 @@ export function AppShell({
   account,
   headerStart,
   headerEnd,
+  sidebarAction,
   collapsible = 'offcanvas',
   toolbarLabels,
   navLabel = 'Navegação principal',
@@ -101,11 +110,17 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const peek = collapsible === 'offcanvas'
+  // Offcanvas without header content: no top bar on md+, like the Claude app;
+  // the toolbar then takes the 48px row (else it lines up with the 56px bar).
+  const desktopBar = !peek || Boolean(headerStart) || Boolean(headerEnd)
+  let toolbarRow: string | undefined
+  if (peek) toolbarRow = desktopBar ? 'md:pt-14' : 'md:pt-12'
   const sidebar = (
     <>
       {/* Offcanvas: the fixed toolbar sits on top of the sidebar (md+). */}
-      <SidebarHeader className={peek ? 'md:pt-14' : undefined}>
+      <SidebarHeader className={toolbarRow}>
         <div className="flex items-center gap-2 px-2 py-1.5">{brand}</div>
+        {sidebarAction}
       </SidebarHeader>
       <SidebarContent>
         <ShellNav
@@ -122,7 +137,9 @@ export function AppShell({
     <TooltipProvider delayDuration={0}>
       <SidebarProvider defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
         <SidebarPeekProvider>
-          {peek ? <AppToolbar labels={toolbarLabels} className="h-14" /> : null}
+          {peek ? (
+            <AppToolbar labels={toolbarLabels} className={desktopBar ? 'h-14' : 'h-12'} />
+          ) : null}
           {peek ? (
             <PeekSidebar>{sidebar}</PeekSidebar>
           ) : (
@@ -138,7 +155,12 @@ export function AppShell({
               headerStart={headerStart}
               headerEnd={headerEnd}
               toolbar={peek}
+              desktop={desktopBar}
             />
+            {desktopBar ? null : (
+              // The toolbar's row on md+, so the content starts below it.
+              <div aria-hidden className="hidden h-12 shrink-0 md:block" />
+            )}
             {/* The SOLE content scroller (the document does not scroll — see the
               inner-scroll contract in SidebarProvider). `overscroll-contain`
               stops a nested scroller (e.g. the agenda grid) from chaining out
@@ -170,12 +192,15 @@ function ShellHeader({
   headerStart,
   headerEnd,
   toolbar,
+  desktop,
 }: {
   account?: React.ReactNode
   headerStart?: React.ReactNode
   headerEnd?: React.ReactNode
   /** The fixed toolbar owns the toggle on md+ (offcanvas). */
   toolbar: boolean
+  /** Shown on md+ too (else phones only). */
+  desktop: boolean
 }) {
   const { isMobile, open } = useSidebar()
   return (
@@ -187,6 +212,7 @@ function ShellHeader({
         'border-border bg-card/60 z-30 flex h-14 shrink-0 items-center gap-3 border-b px-4 backdrop-blur md:px-6',
         // Collapsed, the fixed toolbar sits over the header's left end.
         toolbar && !open && 'md:pl-28',
+        !desktop && 'md:hidden',
       )}
     >
       <SidebarTrigger className={toolbar ? 'md:hidden' : undefined} />
