@@ -86,7 +86,7 @@ describe('List', () => {
     expect(screen.getByText('25/06/1990')).toBeInTheDocument()
   })
 
-  it('renders an overflow actions slot and keeps the row static even with href', () => {
+  it('renders an overflow actions slot beside a row link that does not wrap it', () => {
     render(
       <List
         items={[customers[0]!]}
@@ -99,8 +99,8 @@ describe('List', () => {
       />,
     )
     expect(screen.getByRole('button', { name: 'Ações' })).toBeInTheDocument()
-    // The row must not become a link when it carries an actions menu.
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    // The ⋯ never nests inside the link: the link is a sibling layer.
+    expect(screen.getByRole('link', { name: 'Maria Silva' })).toBeEmptyDOMElement()
   })
 
   it('renders rows with href as links, using a custom linkComponent', () => {
@@ -239,6 +239,56 @@ describe('List', () => {
     expect(screen.getByRole('list')).toHaveClass('max-md:-my-3')
     expect(screen.getAllByText('R$ 10,00')).toHaveLength(customers.length)
     expect(screen.queryByText(/desc\./)).not.toBeInTheDocument()
+  })
+
+  it('lays the row link under the actions menu when a row has both', async () => {
+    const { container } = render(
+      <List
+        items={customers}
+        getKey={(c) => c.id}
+        renderItem={(c) => ({
+          title: c.name,
+          href: `/c/${c.id}`,
+          actions: <button type="button">Mais de {c.name}</button>,
+        })}
+      />,
+    )
+    const first = customers[0]
+    if (!first) throw new Error('fixture')
+    expect(screen.getByRole('link', { name: first.name })).toHaveAttribute('href', `/c/${first.id}`)
+    expect(screen.getByRole('button', { name: `Mais de ${first.name}` })).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  })
+
+  it('names the row link from linkLabel when the title is not text', () => {
+    render(
+      <List
+        items={customers}
+        getKey={(c) => c.id}
+        renderItem={(c) => ({
+          title: <strong>{c.name}</strong>,
+          linkLabel: `Abrir ${c.name}`,
+          href: `/c/${c.id}`,
+          actions: <button type="button">Mais</button>,
+        })}
+      />,
+    )
+    expect(screen.getAllByRole('link', { name: /^Abrir / })).toHaveLength(customers.length)
+  })
+
+  it('leaves the row link unnamed by the title when the title is not text', () => {
+    render(
+      <List
+        items={customers}
+        getKey={(c) => c.id}
+        renderItem={(c) => ({
+          title: <strong>{c.name}</strong>,
+          href: `/c/${c.id}`,
+          actions: <button type="button">Mais</button>,
+        })}
+      />,
+    )
+    expect(screen.getAllByRole('link')[0]).not.toHaveAttribute('aria-label')
   })
 
   it('exposes ListItem as an escape-hatch row, rendering a div by default', () => {
