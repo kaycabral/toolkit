@@ -1,5 +1,11 @@
 # @cbrl/supabase
 
+## 0.3.0
+
+### Minor Changes
+
+- [#134](https://github.com/kaycabral/toolkit/pull/134) [`57a4ad9`](https://github.com/kaycabral/toolkit/commit/57a4ad92cdbdcbc1d7db3e1799af02cb6df33f4c) Thanks [@kaycabral](https://github.com/kaycabral)! - Typed Data API: `createSupabaseServerClient<Database>()` and `getSupabaseBrowserClient<Database>()` take the app's generated `Database` type, and `isUniqueViolation` / `isInsufficientPrivilege` (plus the `PG_*` SQLSTATE constants) tell constraint and RLS errors apart without parsing messages.
+
 ## 0.2.0
 
 ### Minor Changes

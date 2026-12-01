@@ -1,5 +1,11 @@
 # @cbrl/next
 
+## 0.5.1
+
+### Patch Changes
+
+- [#136](https://github.com/kaycabral/toolkit/pull/136) [`d07a42c`](https://github.com/kaycabral/toolkit/commit/d07a42c08dcbb2f6c6810ec8be1b40282d9f1ba1) Thanks [@kaycabral](https://github.com/kaycabral)! - `readBackend` rethrows Next.js control flow instead of logging it as an unavailable backend: `redirect()`/`notFound()` inside the read, and the rejection of `connection()`/`cookies()` when a prerender or partial prefetch stops at them.
+
 ## 0.5.0
 
 ### Minor Changes
