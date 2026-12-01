@@ -68,14 +68,13 @@ function PageHeader({
         data-slot="page-header"
         className={cn(
           'flex flex-wrap items-center justify-between gap-2',
-          // Phones: the app bar already shows the title (Claude app), so the
-          // title and description stay for screen readers only; with no actions
-          // the whole row leaves the layout.
-          !actions && 'max-md:sr-only',
-          // Actions that live elsewhere on phones (portaled to the app bar)
-          // leave an empty slot; the desktop create button is hidden there
-          // too, so the row leaves the layout and `Main` alone owns the top space.
-          actions && 'max-md:has-[[data-slot=page-header-extra]:empty]:sr-only',
+          // Phones: the app bar already shows the title (Claude app) and the
+          // create action is the floating pill, so the row draws no box of its
+          // own (`contents`): only what is actually visible there takes part in
+          // `Main`'s layout. Hidden pieces (the title, the desktop button, a
+          // filter trigger that moved to the app bar) add no gap, so `Main`
+          // alone owns the space under the app bar.
+          'max-md:contents',
           className,
         )}
         {...props}
@@ -92,12 +91,11 @@ function PageHeader({
           ) : null}
         </div>
         {actions || primaryAction ? (
-          <div data-slot="page-header-actions" className="flex flex-wrap items-center gap-2">
-            {actions ? (
-              <div data-slot="page-header-extra" className="contents">
-                {actions}
-              </div>
-            ) : null}
+          <div
+            data-slot="page-header-actions"
+            className="flex flex-wrap items-center gap-2 max-md:contents"
+          >
+            {actions}
             {primaryAction ? (
               <Button
                 size="lg"

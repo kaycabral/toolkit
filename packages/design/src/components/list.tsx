@@ -30,8 +30,11 @@ const listVariants = cva('group/list flex flex-col', {
     // frame — they breathe). `bordered={false}` is a plain spaced stack (e.g.
     // inside an existing Card).
     bordered: {
-      // Phones: plain rows on the page, as the Claude app's project list.
-      true: 'overflow-hidden rounded-md border max-md:overflow-visible max-md:rounded-none max-md:border-0',
+      // Phones: plain rows on the page, as the Claude app's project list. With
+      // no frame, the first/last rows' own padding (`py-3`) would add to the
+      // page rhythm, so the list pulls it back: the first row's content lines
+      // up with the top of a card next to it.
+      true: 'overflow-hidden rounded-md border max-md:-my-3 max-md:overflow-visible max-md:rounded-none max-md:border-0',
       false: 'gap-1',
     },
   },
