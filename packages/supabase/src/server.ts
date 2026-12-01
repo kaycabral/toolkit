@@ -13,12 +13,18 @@ import { supabasePublicConfig } from './config'
  * Cookie writes from a Server Component are dropped (Next.js forbids them
  * there); the proxy's {@link https://supabase.com/docs/guides/auth/server-side/nextjs | session refresh}
  * already wrote the fresh token on the way in.
+ *
+ * Pass the app's generated `Database` type (`supabase gen types typescript`)
+ * for typed Data API queries: `createSupabaseServerClient<Database>()`. Every
+ * query runs as the session user (`authenticated`) or `anon`, under RLS.
  */
-export async function createSupabaseServerClient(): Promise<SupabaseClient | null> {
+export async function createSupabaseServerClient<
+  Database = unknown,
+>(): Promise<SupabaseClient<Database> | null> {
   const config = supabasePublicConfig()
   if (!config) return null
   const cookieStore = await cookies()
-  return createServerClient(config.url, config.key, {
+  return createServerClient<Database>(config.url, config.key, {
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(cookiesToSet) {

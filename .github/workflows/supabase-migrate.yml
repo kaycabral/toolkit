@@ -1,0 +1,94 @@
+# Applies the pending `supabase/migrations` of the calling repo to a hosted
+# Supabase project with `supabase db push`. Nobody pushes migrations from a
+# machine: the access token lives only in the caller's GitHub environment.
+#
+# No database password: with a scoped access token and no password, the CLI
+# connects through a temporary login role it creates for this run via the
+# Management API (https://supabase.com/docs/guides/local-development/cli/migrating-to-v3).
+# Token (environment secret `SUPABASE_ACCESS_TOKEN`): the target project only,
+# database_write + database_pooling_config_read + projects_read +
+# branching_production_read, expiring within a year.
+#
+# `db push` applies only the pending migrations, each in its own transaction,
+# and records them in `supabase_migrations.schema_migrations`.
+#
+# Caller (the gate stays in the caller, which knows its provenance jobs; the
+# job must run with `if: always()` so an unproven commit fails loudly instead
+# of being skipped):
+#
+#   migrate-production:
+#     needs: [provenance, checks]
+#     if: always()
+#     uses: kaycabral/toolkit/.github/workflows/supabase-migrate.yml@<sha>
+#     with:
+#       project-ref: ${{ vars.SUPABASE_PROJECT_REF }}
+#       proven: ${{ needs.provenance.result == 'success' && (needs.provenance.outputs.verified == 'true' || needs.checks.result == 'success') }}
+#     secrets: inherit
+#     permissions: { contents: read }
+name: Supabase migrate
+
+on:
+  workflow_call:
+    inputs:
+      project-ref:
+        description: Hosted project ref (the subdomain of <ref>.supabase.co).
+        type: string
+        required: true
+      proven:
+        description: The caller's verdict that this commit passed its checks. False fails the job before touching the database.
+        type: boolean
+        required: true
+      environment:
+        description: GitHub environment holding SUPABASE_ACCESS_TOKEN.
+        type: string
+        required: false
+        default: production
+      workdir:
+        description: Directory holding `supabase/` (relative to the repo root).
+        type: string
+        required: false
+        default: .
+      cli-version:
+        description: Supabase CLI version.
+        type: string
+        required: false
+        default: 3.2.0
+
+permissions: {}
+
+jobs:
+  migrate:
+    name: migrate-${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+    steps:
+      - name: Commit is proven
+        if: ${{ !inputs.proven }}
+        run: |
+          echo "::error::This commit is not proven by a PR nor by a green pipeline; the database is not migrated."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ inputs.cli-version }}
+      - name: Apply pending migrations
+        working-directory: ${{ inputs.workdir }}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ${{ inputs.project-ref }}
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$PROJECT_REF" ]; then
+            echo "::error::SUPABASE_ACCESS_TOKEN (environment secret) and project-ref are required."
+            exit 1
+          fi
+          if [ -n "${SUPABASE_DB_PASSWORD:-}" ]; then
+            echo "::error::SUPABASE_DB_PASSWORD must not be set: migrations run on the temporary login role."
+            exit 1
+          fi
+          supabase migration list --remote="$PROJECT_REF"
+          supabase db push --remote="$PROJECT_REF" --yes

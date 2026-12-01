@@ -5,9 +5,9 @@ import { supabasePublicConfig } from './config'
 /**
  * Browser Supabase client (Auth, Storage, …). `createBrowserClient` keeps a
  * singleton, so calling this per render is cheap. `null` when Supabase is not
- * configured.
+ * configured. Pass the app's generated `Database` type for typed queries.
  */
-export function getSupabaseBrowserClient(): SupabaseClient | null {
+export function getSupabaseBrowserClient<Database = unknown>(): SupabaseClient<Database> | null {
   const config = supabasePublicConfig()
-  return config ? createBrowserClient(config.url, config.key) : null
+  return config ? createBrowserClient<Database>(config.url, config.key) : null
 }
