@@ -5,6 +5,7 @@ import { Dialog as DialogPrimitive } from 'radix-ui'
 import * as React from 'react'
 
 import { useMobileState } from '../hooks/use-mobile'
+import { useThemeRepaintKey } from '../hooks/use-theme-repaint-key'
 import { cn } from '../lib/cn'
 import {
   MOBILE_BAR_ROW,
@@ -74,8 +75,10 @@ export function SheetBar({
   actions?: React.ReactNode
   className?: string
 }) {
+  const repaintKey = useThemeRepaintKey()
   return (
     <div
+      key={repaintKey}
       data-slot="sheet-bar"
       className={cn(
         MOBILE_SHEET_BAR,

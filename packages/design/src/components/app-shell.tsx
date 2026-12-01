@@ -3,6 +3,7 @@
 import * as React from 'react'
 
 import { useMobileState } from '../hooks/use-mobile'
+import { useThemeRepaintKey } from '../hooks/use-theme-repaint-key'
 import { cn } from '../lib/cn'
 import { initials } from '../lib/initials'
 import { MOBILE_BAR, MOBILE_BAR_ROW, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
@@ -444,10 +445,12 @@ function MobileHeader({
   className?: string
 }) {
   const { setOpenMobile } = useSidebar()
+  const repaintKey = useThemeRepaintKey()
   return (
     // Floats over the scroller, translucent: the content blurs beneath it as
     // it scrolls, like the Claude app's bar.
     <header
+      key={repaintKey}
       data-slot="mobile-header"
       className={cn(MOBILE_BAR, 'pt-safe px-safe absolute inset-x-0 top-0', className)}
     >

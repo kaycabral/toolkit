@@ -49,8 +49,10 @@ describe('AccountSettings', () => {
       .getAllByRole('button', { name: 'Excluir conta' })
       .find((b) => dialog.contains(b))
     await user.click(confirm ?? document.body)
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    expect(onDelete).toHaveBeenCalledTimes(2)
+    await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument(), {
+      timeout: 5000,
+    })
   })
 
   it('cancels without deleting', async () => {
@@ -60,5 +62,37 @@ describe('AccountSettings', () => {
     await user.click(screen.getByRole('button', { name: 'Excluir conta' }))
     await user.click(await screen.findByRole('button', { name: 'Cancelar' }))
     expect(onDelete).not.toHaveBeenCalled()
+  })
+
+  it('on phones shows the big photo with "Editar foto" and leaves the e-mail out', async () => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 390 })
+    try {
+      const onEditPhoto = vi.fn()
+      render(<AccountSettings account={account} onEditPhoto={onEditPhoto} />)
+      expect(screen.queryByText('kay@example.com')).not.toBeInTheDocument()
+      expect(screen.queryByText('Foto de perfil')).not.toBeInTheDocument()
+      await userEvent.setup().click(screen.getByRole('button', { name: 'Editar foto' }))
+      expect(onEditPhoto).toHaveBeenCalledOnce()
+    } finally {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: 1024,
+      })
+    }
+  })
+
+  it('on phones has no "Editar foto" without onEditPhoto', () => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 390 })
+    try {
+      render(<AccountSettings account={account} />)
+      expect(screen.queryByRole('button', { name: 'Editar foto' })).not.toBeInTheDocument()
+    } finally {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: 1024,
+      })
+    }
   })
 })

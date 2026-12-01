@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, ExternalLink, FileText, Info, X } from 'luci
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import * as React from 'react'
 
+import { useThemeRepaintKey } from '../hooks/use-theme-repaint-key'
 import { cn } from '../lib/cn'
 import { initials } from '../lib/initials'
 import {
@@ -179,6 +180,7 @@ export function MobileSettings<K extends string>({
     .map((s) => ({ ...s, label: s.mobileLabel ?? s.label }))
     .find((s) => s.key === current)
   const inSection = view === 'section' && active !== undefined
+  const repaintKey = useThemeRepaintKey()
   return (
     // A section's `AppBarActions` (e.g. a "+" to create) land on this bar.
     <AppBarSlotProvider>
@@ -186,6 +188,8 @@ export function MobileSettings<K extends string>({
         {/* The same translucent bar as the app's: it floats over the list,
           which scrolls under it. */}
         <div
+          key={repaintKey}
+          data-repaint={repaintKey}
           data-slot="settings-mobile-bar"
           className={cn(
             MOBILE_SHEET_BAR,
@@ -202,7 +206,10 @@ export function MobileSettings<K extends string>({
               <X aria-hidden />
             </DialogPrimitive.Close>
           )}
-          <DialogTitle className="pointer-events-none absolute inset-x-20 truncate text-center text-base font-semibold">
+          <DialogTitle
+            data-repaint={repaintKey}
+            className="pointer-events-none absolute inset-x-20 truncate text-center text-base font-semibold"
+          >
             {inSection ? active.label : labels.title}
           </DialogTitle>
           <DialogDescription className="sr-only">

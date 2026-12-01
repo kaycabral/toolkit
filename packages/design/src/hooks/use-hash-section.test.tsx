@@ -13,6 +13,8 @@ function Probe() {
         fechar
       </button>
       <a href="#configuracoes/conta">abrir conta</a>
+      <a href="#configuracoes/contas">abrir contas</a>
+      <a href="/outra">fora</a>
     </>
   )
 }
@@ -50,5 +52,18 @@ describe('useHashSection reopening', () => {
       await new Promise((r) => setTimeout(r, 0))
     })
     expect(shown()).toBe('conta')
+  })
+
+  it('ignores links elsewhere and lets a new section open through hashchange', async () => {
+    render(<Probe />)
+    window.history.replaceState(null, '', '/#configuracoes/conta')
+    await userEvent.click(screen.getByRole('link', { name: 'abrir contas' }))
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0))
+    })
+    expect(shown()).toBe('contas')
+    await userEvent.click(screen.getByRole('button', { name: 'fechar' }))
+    await userEvent.click(screen.getByRole('link', { name: 'fora' }))
+    expect(shown()).toBe('fechado')
   })
 })
