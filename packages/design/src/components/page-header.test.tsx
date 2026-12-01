@@ -31,6 +31,22 @@ describe('PageHeader', () => {
   })
 })
 
+describe('PageHeader on phones', () => {
+  it('draws no box of its own, so hidden pieces add no gap to Main', () => {
+    render(
+      <PageHeader
+        title="Imóveis"
+        actions={<button type="button">Filtros</button>}
+        primaryAction={{ label: 'Criar', onSelect: () => undefined }}
+        role="group"
+        aria-label="Cabeçalho"
+      />,
+    )
+    const header = screen.getByRole('group', { name: 'Cabeçalho' })
+    expect(header).toHaveClass('max-md:contents')
+  })
+})
+
 describe('PageHeaderSkeleton', () => {
   it('renders title and description bars with custom widths', () => {
     render(

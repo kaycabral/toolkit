@@ -228,6 +228,19 @@ describe('List', () => {
     expect(list).not.toHaveClass('rounded-md')
   })
 
+  it('pulls back the edge rows padding on phones and shows a trailing value without a hint', () => {
+    render(
+      <List
+        items={customers}
+        getKey={(c) => c.id}
+        renderItem={(c) => ({ title: c.name, trailing: 'R$ 10,00' })}
+      />,
+    )
+    expect(screen.getByRole('list')).toHaveClass('max-md:-my-3')
+    expect(screen.getAllByText('R$ 10,00')).toHaveLength(customers.length)
+    expect(screen.queryByText(/desc\./)).not.toBeInTheDocument()
+  })
+
   it('exposes ListItem as an escape-hatch row, rendering a div by default', () => {
     render(<ListItem>Linha avulsa</ListItem>)
     const item = screen.getByText('Linha avulsa')
