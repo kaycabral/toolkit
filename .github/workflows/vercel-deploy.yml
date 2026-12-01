@@ -68,12 +68,6 @@ on:
         type: string
         required: false
         default: 68.0.0
-    # Read from the GitHub environment the job runs in (an environment secret
-    # can't be passed by the caller, whose job has no environment): callers pass
-    # no secrets at all.
-    secrets:
-      VERCEL_TOKEN:
-        required: false
     outputs:
       url:
         description: The deployment URL (https://…vercel.app).
@@ -97,6 +91,9 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ inputs.org-id || vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ inputs.project-id }}
+      # Environment secret of the job's GitHub environment. Deliberately not
+      # declared under workflow_call.secrets: a declared secret shadows it, and
+      # an environment secret can't be passed by the caller. Callers pass none.
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_TELEMETRY_DISABLED: '1'
       TARGET: ${{ inputs.environment }}
