@@ -7,6 +7,16 @@ describe('Data API error codes', () => {
     expect(isUniqueViolation({ code: '23503', message: 'fk' })).toBe(false)
   })
 
+  it('narrows a unique violation to one constraint', () => {
+    const error = {
+      code: '23505',
+      message: 'duplicate key value violates unique constraint "properties_slug_unique"',
+    }
+    expect(isUniqueViolation(error, 'properties_slug_unique')).toBe(true)
+    expect(isUniqueViolation(error, 'properties_pkey')).toBe(false)
+    expect(isUniqueViolation({ code: '23505' }, 'properties_slug_unique')).toBe(false)
+  })
+
   it('recognises an insufficient privilege error', () => {
     expect(isInsufficientPrivilege({ code: '42501', message: 'denied' })).toBe(true)
   })
