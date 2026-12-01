@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.22.0
+
+### Minor Changes
+
+- [#145](https://github.com/kaycabral/toolkit/pull/145) [`d52238d`](https://github.com/kaycabral/toolkit/commit/d52238dec23739258e879e5e0c1b6e9406195783) Thanks [@kaycabral](https://github.com/kaycabral)! - New primitives: `Kbd`/`KbdGroup`, dismissible `Banner` (tones, action, ✕), `SegmentedControl` (single-choice, never empty, segmented tokens), `RadioCard`/`RadioCardGroup` and labelled `Divider`.
+
 ## 0.21.0
 
 ### Minor Changes
