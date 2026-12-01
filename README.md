@@ -27,12 +27,13 @@ Also in this repo:
   | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
   | [`.github/actions/setup`](.github/actions/setup/action.yml)                                  | pnpm + Node from `packageManager`/`.nvmrc`, store cache, frozen install                           |
   | [`.github/actions/playwright`](.github/actions/playwright/action.yml)                        | Chromium + its system packages, both cached (offline `.deb` install on a hit)                     |
-  | [`.github/actions/drizzle-migrations`](.github/actions/drizzle-migrations/action.yml)        | Journal consistency, schema change without migration, applied migrations are immutable            |
+  | [`.github/actions/supabase-migrations`](.github/actions/supabase-migrations/action.yml)      | Applied `supabase/migrations` are immutable; generated database types match the migrations        |
   | [`.github/workflows/provenance.yml`](.github/workflows/provenance.yml)                       | On main: was this exact tree proven by a merged PR? Skips re-running checks when it was           |
   | [`.github/workflows/dependabot-auto-merge.yml`](.github/workflows/dependabot-auto-merge.yml) | Merges trusted Dependabot groups after the PR gate is green, then starts the main workflow        |
   | [`.github/workflows/dependabot-rebase.yml`](.github/workflows/dependabot-rebase.yml)         | After main moves, asks Dependabot to rebase the oldest BEHIND auto-merge PR (needs a GitHub App)  |
   | [`.github/workflows/vercel-deploy.yml`](.github/workflows/vercel-deploy.yml)                 | Builds on the runner, uploads the prebuilt output to Vercel (preview, or production with promote) |
   | [`.github/workflows/vercel-promote.yml`](.github/workflows/vercel-promote.yml)               | Moves the production domains to a deployment uploaded with `promote: false` (after a smoke)       |
+  | [`.github/workflows/supabase-migrate.yml`](.github/workflows/supabase-migrate.yml)           | `supabase db push` on the CLI's temporary login role: scoped token, no database password          |
 
   Each app keeps only its own composition: a `checks.yml` (which suites run), a
   `pull-request.yml` with the `CI passed` gate, a `main.yml` with its migration
