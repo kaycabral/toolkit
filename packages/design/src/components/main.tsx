@@ -27,7 +27,10 @@ const frameVariants = cva('w-full flex-1 px-4 pt-0 pb-16 md:p-6', {
   },
 })
 
-const contentVariants = cva('w-full', {
+// The content column stacks the screen's blocks with the DS rhythm (24px), so
+// every route and its loading skeleton share the same vertical spacing — apps
+// don't space sections themselves.
+const contentVariants = cva('flex w-full flex-col gap-6', {
   variants: {
     width: {
       narrow: 'max-w-2xl',

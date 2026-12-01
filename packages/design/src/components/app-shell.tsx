@@ -6,7 +6,7 @@ import { useMobileState } from '../hooks/use-mobile'
 import { useThemeRepaintKey } from '../hooks/use-theme-repaint-key'
 import { cn } from '../lib/cn'
 import { initials } from '../lib/initials'
-import { MOBILE_BAR, MOBILE_BAR_ROW, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
+import { MOBILE_APP_BAR_ROW, MOBILE_BAR, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
 import { isActive, type NavItem, type NavSection } from '../lib/nav'
 import { AppBarSlot, AppBarSlotProvider } from './app-bar'
 import { Avatar, AvatarFallback, AvatarImage } from './avatar'
@@ -454,7 +454,7 @@ function MobileHeader({
       data-slot="mobile-header"
       className={cn(MOBILE_BAR, 'pt-safe px-safe absolute inset-x-0 top-0', className)}
     >
-      <div className={cn('relative flex items-center gap-2 px-4', MOBILE_BAR_ROW)}>
+      <div className={cn('relative flex items-center gap-2 px-4', MOBILE_APP_BAR_ROW)}>
         <button
           type="button"
           aria-label={menuLabel}
@@ -550,9 +550,9 @@ function MobileSidebar({
  * starts below the header and scrolls under it, and clears the home indicator.
  */
 const PHONE_SCROLL =
-  'pb-safe pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] [scroll-padding-top:calc(env(safe-area-inset-top,0px)+3.5rem)]'
+  'pb-safe pt-[calc(env(safe-area-inset-top,0px)+3.375rem)] [scroll-padding-top:calc(env(safe-area-inset-top,0px)+3.375rem)]'
 const PHONE_SCROLL_CSS =
-  'max-md:pb-safe max-md:pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] max-md:[scroll-padding-top:calc(env(safe-area-inset-top,0px)+3.5rem)]'
+  'max-md:pb-safe max-md:pt-[calc(env(safe-area-inset-top,0px)+3.375rem)] max-md:[scroll-padding-top:calc(env(safe-area-inset-top,0px)+3.375rem)]'
 
 function ShellScroll({
   mobile,

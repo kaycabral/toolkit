@@ -38,6 +38,7 @@ export {
   type SettingsWorkspace,
   type SettingsWorkspaces,
 } from './components/settings-mobile-blocks'
+export { RoutedEditorSheet, SheetDialogContent } from './components/sheet-dialog'
 export { StatCard, type StatTrend } from './components/stat-card'
 export {
   WorkspacePicker,

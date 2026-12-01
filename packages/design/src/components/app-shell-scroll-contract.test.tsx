@@ -57,6 +57,11 @@ describe('AppShell inner-scroll contract', () => {
     expect(globals).toMatch(/@utility h-app \{\s*height: 100dvh;/)
   })
 
+  it("sizes the phone app bar like the Claude app's (44px row + 10px, 54px offset)", () => {
+    expect(read('../lib/mobile-chrome.ts')).toContain("MOBILE_APP_BAR_ROW = 'h-11 mb-2.5'")
+    expect(appShell).toContain('+3.375rem)')
+  })
+
   it('lets a viewport-filling screen run under the home indicator', () => {
     expect(appShell).toContain('has-[[data-fills-viewport]]:pb-0')
   })

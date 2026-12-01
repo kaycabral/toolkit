@@ -140,8 +140,8 @@ export type CreateDialogProps = {
   title: string
   /** Optional line under the title (larger screens; phones keep it for readers). */
   description?: React.ReactNode
-  /** Runs on submit (the ✓, the footer button or Enter). */
-  onSubmit: () => void
+  /** Runs on submit (the ✓, the footer button or Enter) with the form's data (fields need a `name`). */
+  onSubmit: (data: FormData) => void
   /** The form is complete: lights the ✓ / enables the submit button. */
   canSubmit?: boolean
   /** Sending: the submit stays disabled. */
@@ -183,7 +183,7 @@ export function CreateDialog({
       )}
       onSubmit={(event) => {
         event.preventDefault()
-        if (!disabled) onSubmit()
+        if (!disabled) onSubmit(new FormData(event.currentTarget))
       }}
     >
       {children}

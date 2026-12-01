@@ -22,6 +22,13 @@ export const MOBILE_SHEET_BAR =
  */
 export const MOBILE_BAR_ROW = 'h-14'
 
+/**
+ * The app bar's row, measured on the Claude app: the 44px round buttons start
+ * right at the top safe-area edge and the bar ends 10px under them — 54px in
+ * all; the shell's scroller pads its top by the same 3.375rem.
+ */
+export const MOBILE_APP_BAR_ROW = 'h-11 mb-2.5'
+
 /** Round, softly filled icon button of the phone chrome. */
 export const MOBILE_ROUND_BUTTON =
   'bg-muted/80 text-foreground border-border/60 hover:bg-muted active:bg-muted focus-visible:ring-ring/50 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-sm backdrop-blur outline-none focus-visible:ring-3 [&_svg]:size-5'
