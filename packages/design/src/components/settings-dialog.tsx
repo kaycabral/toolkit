@@ -507,6 +507,10 @@ export function SettingsItem({
       className={cn(
         'flex min-h-12 gap-6 border-b py-2.5 last:border-b-0 max-md:min-h-14 max-md:gap-4',
         stacked ? 'flex-col gap-2' : 'items-center justify-between',
+        // Phones (Claude app): a text field sits in the row itself, right after
+        // a fixed label column ("Nome completo  Guardian"), with no box.
+        !stacked &&
+          'max-md:[&:has([data-slot=settings-item-control]_[data-slot=input])>:first-child]:w-32 max-md:[&:has([data-slot=settings-item-control]_[data-slot=input])>:first-child]:shrink-0',
         className,
       )}
     >
@@ -531,7 +535,11 @@ export function SettingsItem({
           className={cn(
             stacked
               ? 'grid'
-              : 'flex shrink-0 items-center gap-2 [&_[data-slot=input]]:w-56 [&_[data-slot=select-trigger]]:w-56 max-md:[&_[data-slot=input]]:w-40 max-md:[&_[data-slot=select-trigger]]:w-40',
+              : cn(
+                  'flex shrink-0 items-center gap-2 [&_[data-slot=input]]:w-56 [&_[data-slot=select-trigger]]:w-56 max-md:[&_[data-slot=select-trigger]]:w-40',
+                  'max-md:[&:has([data-slot=input])]:min-w-0 max-md:[&:has([data-slot=input])]:flex-1',
+                  'max-md:[&_[data-slot=input]]:h-auto max-md:[&_[data-slot=input]]:w-full max-md:[&_[data-slot=input]]:rounded-none max-md:[&_[data-slot=input]]:border-0 max-md:[&_[data-slot=input]]:bg-transparent max-md:[&_[data-slot=input]]:px-0 max-md:[&_[data-slot=input]]:text-base max-md:[&_[data-slot=input]]:shadow-none max-md:[&_[data-slot=input]]:ring-0 max-md:dark:[&_[data-slot=input]]:bg-transparent',
+                ),
           )}
         >
           {children}

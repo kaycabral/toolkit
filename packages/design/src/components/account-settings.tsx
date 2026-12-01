@@ -1,7 +1,9 @@
 'use client'
 
+import { Trash2 } from 'lucide-react'
 import * as React from 'react'
 
+import { useIsMobile } from '../hooks/use-mobile'
 import { initials } from '../lib/initials'
 import {
   AlertDialog,
@@ -14,6 +16,7 @@ import {
   AlertDialogTitle,
 } from './alert-dialog'
 import { Avatar, AvatarFallback, AvatarImage } from './avatar'
+import { Button } from './button'
 import { SettingsGroup, SettingsItem } from './settings-dialog'
 
 /*
@@ -34,6 +37,7 @@ export type AccountSettingsLabels = {
   photo: string
   name: string
   email: string
+  editPhoto: string
   deleteAccount: string
   deleteTitle: string
   deleteDescription: string
@@ -46,6 +50,7 @@ const DEFAULT_LABELS: AccountSettingsLabels = {
   photo: 'Foto de perfil',
   name: 'Nome',
   email: 'E-mail',
+  editPhoto: 'Editar foto',
   deleteAccount: 'Excluir conta',
   deleteTitle: 'Excluir sua conta?',
   deleteDescription:
@@ -61,6 +66,7 @@ export function AccountSettings({
   labels: labelsProp,
   profileRows,
   onDeleteAccount,
+  onEditPhoto,
   children,
 }: {
   account: SettingsAccount
@@ -80,25 +86,42 @@ export function AccountSettings({
    * let people erase their account (LGPD).
    */
   onDeleteAccount?: () => Promise<DeleteAccountResult>
+  /** Phones: an "Editar foto" button under the big photo (the app opens its picker). */
+  onEditPhoto?: () => void
 }) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
+  const mobile = useIsMobile()
+  const photo = (size: 'lg' | 'hero') => (
+    <Avatar size="lg" className={size === 'hero' ? 'size-24 text-3xl' : undefined}>
+      {account.avatarUrl ? (
+        <AvatarImage src={account.avatarUrl} alt={account.name ?? account.email ?? ''} />
+      ) : null}
+      <AvatarFallback className={size === 'hero' ? 'text-3xl' : undefined}>
+        {initials(account.name, account.email)}
+      </AvatarFallback>
+    </Avatar>
+  )
   return (
     <>
+      {/* Phones: the big photo on top and no e-mail row, as the Claude app's Perfil. */}
+      {mobile ? (
+        <div data-slot="account-hero" className="flex flex-col items-center gap-3">
+          {photo('hero')}
+          {onEditPhoto ? (
+            <Button variant="outline" className="rounded-full" onClick={onEditPhoto}>
+              {labels.editPhoto}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       <SettingsGroup title={labels.profile}>
-        <SettingsItem label={labels.photo}>
-          <Avatar size="lg">
-            {account.avatarUrl ? (
-              <AvatarImage src={account.avatarUrl} alt={account.name ?? account.email ?? ''} />
-            ) : null}
-            <AvatarFallback>{initials(account.name, account.email)}</AvatarFallback>
-          </Avatar>
-        </SettingsItem>
+        {mobile ? null : <SettingsItem label={labels.photo}>{photo('lg')}</SettingsItem>}
         {account.name && profileRows === undefined ? (
           <SettingsItem label={labels.name}>
             <span className="text-muted-foreground truncate text-sm">{account.name}</span>
           </SettingsItem>
         ) : null}
-        {account.email ? (
+        {account.email && !mobile ? (
           <SettingsItem label={labels.email}>
             <span className="text-muted-foreground truncate text-sm">{account.email}</span>
           </SettingsItem>
@@ -127,12 +150,13 @@ function DeleteAccount({
         label={
           <button
             type="button"
-            className="text-destructive w-full cursor-pointer text-left"
+            className="text-destructive flex w-full cursor-pointer items-center gap-3 text-left"
             onClick={() => {
               setError(null)
               setOpen(true)
             }}
           >
+            <Trash2 className="size-5 shrink-0" aria-hidden />
             {labels.deleteAccount}
           </button>
         }

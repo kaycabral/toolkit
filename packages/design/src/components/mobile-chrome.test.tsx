@@ -1,5 +1,5 @@
 import { expectNoA11yViolations } from '@cbrl/testing/a11y'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Building2, CalendarDays, User } from 'lucide-react'
 import { ThemeProvider } from 'next-themes'
@@ -180,6 +180,16 @@ describe('SettingsDialog phone home extras', () => {
     const region = within(screen.getByRole('region', { name: 'Perfil' }))
     expect(region.queryByRole('heading', { name: 'Perfil' })).not.toBeInTheDocument()
     expect(region.getByRole('heading', { name: 'Sessões' })).toBeInTheDocument()
+  })
+
+  it('repaints the translucent bar when the theme changes', async () => {
+    const user = userEvent.setup()
+    renderHome({ appearance: true })
+    const bar = () => screen.getByRole('heading', { name: 'Configurações' })
+    await user.click(screen.getByRole('radio', { name: 'Escuro' }))
+    await waitFor(() => expect(bar()).toHaveAttribute('data-repaint', 'dark'))
+    await user.click(screen.getByRole('radio', { name: 'Claro' }))
+    await waitFor(() => expect(bar()).toHaveAttribute('data-repaint', 'light'))
   })
 
   it('has no a11y violations', async () => {

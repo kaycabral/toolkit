@@ -153,4 +153,16 @@ describe('FilterMenu on phones', () => {
     expect(screen.getByRole('menuitem', { name: /^Status/ })).toBeInTheDocument()
     await expectNoA11yViolations(document.body)
   })
+
+  describe('FilterMenu "all" option', () => {
+    it('turns the all option back into an empty value', async () => {
+      const user = userEvent.setup()
+      const { list, onStatus } = filters({ status: 'pub' })
+      render(<FilterMenu filters={list} activeCount={1} onClear={vi.fn()} />)
+      await user.click(screen.getByRole('button', { name: 'Filtros (1)' }))
+      await user.click(screen.getByRole('menuitem', { name: /^Status/ }))
+      await user.click(screen.getByRole('menuitemradio', { name: 'Todos' }))
+      expect(onStatus).toHaveBeenCalledWith('')
+    })
+  })
 })
