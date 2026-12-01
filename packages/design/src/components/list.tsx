@@ -8,6 +8,8 @@ import * as React from 'react'
 import { cn } from '../lib/cn'
 import { EmptyState, type EmptyStateProps } from './empty-state'
 import { InputGroup, InputGroupAddon, InputGroupInput } from './input-group'
+import { listItemVariants } from './list-item-variants'
+import { OverlayLinkRow } from './list-overlay-link-row'
 import { Pagination, type PaginationProps } from './pagination'
 import { Select, SelectContent, SelectItem, SelectTrigger } from './select'
 import { Skeleton } from './skeleton'
@@ -30,8 +32,8 @@ const listVariants = cva('group/list flex flex-col', {
     // frame — they breathe). `bordered={false}` is a plain spaced stack (e.g.
     // inside an existing Card).
     bordered: {
-      // Phones: plain rows on the page, as the Claude app's project list.
-      true: 'overflow-hidden rounded-md border max-md:overflow-visible max-md:rounded-none max-md:border-0',
+      // Phones: plain rows (Claude app); -my-3 cancels the edge rows' padding.
+      true: 'overflow-hidden rounded-md border max-md:-my-3 max-md:overflow-visible max-md:rounded-none max-md:border-0',
       false: 'gap-1',
     },
   },
@@ -51,25 +53,6 @@ const BORDERED_ROW =
 // scale that clears a two-line row (leading size-9 + title + description, ~61px
 // natural); a title-only row (e.g. customers) would otherwise render shorter.
 // On-scale on purpose — no arbitrary `min-h-[…]`.
-const listItemVariants = cva(
-  // Phones: a long press never selects the row's text; link rows keep the
-  // system link preview/menu.
-  'flex min-h-16 items-center gap-3 px-4 py-3 text-sm max-md:gap-4 max-md:px-0 max-md:select-none',
-  {
-    variants: {
-      // `interactive` rows respond to hover/focus and signal clickability — used
-      // when a whole row is a link/button. Note: don't combine with the `actions`
-      // slot (a ⋯ menu nested inside a row-level link is invalid).
-      interactive: {
-        true: 'hover:bg-accent/40 focus-visible:ring-ring/50 cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset',
-        false: '',
-      },
-    },
-    defaultVariants: {
-      interactive: false,
-    },
-  },
-)
 
 function ListItem({
   className,
@@ -224,8 +207,10 @@ type ListItemDescriptor = {
    * `ListItemActions` slot spaces them.
    */
   actions?: React.ReactNode
-  /** Makes the whole row a link (only when there is no `actions` menu). */
+  /** Makes the whole row a link (with `actions`, a layer under the ⋯). */
   href?: string
+  /** The link's accessible name when `title` is not plain text. */
+  linkLabel?: string
   /** Makes the whole row a button (only when there is no `actions` menu). */
   onClick?: () => void
 }
@@ -645,9 +630,7 @@ function List<T>({
     const inner = <ListRowInner {...descriptor} />
     const interactiveClass = cn(listItemVariants({ interactive: true }))
 
-    // `<li>` carries the listitem semantics; an interactive element nests
-    // inside it (valid `ul > li > a`). A row with an `actions` menu stays
-    // static — nesting the ⋯ button inside a row-level link is invalid.
+    // `<li>` carries the listitem semantics; the interactive element nests in it.
     let row: React.ReactNode
     if (descriptor.actions == null && descriptor.href != null) {
       row = (
@@ -660,6 +643,8 @@ function List<T>({
           {inner}
         </LinkComponent>
       )
+    } else if (descriptor.href != null) {
+      row = <OverlayLinkRow row={descriptor} link={LinkComponent} inner={inner} />
     } else if (descriptor.actions == null && descriptor.onClick != null) {
       row = (
         <button
