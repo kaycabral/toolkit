@@ -1,5 +1,15 @@
 # @cbrl/design
 
+## 0.20.0
+
+### Minor Changes
+
+- [#130](https://github.com/kaycabral/toolkit/pull/130) [`bfc3561`](https://github.com/kaycabral/toolkit/commit/bfc356119b5452aafc412cc2f391ddcb20059fa8) Thanks [@kaycabral](https://github.com/kaycabral)! - List rows with `href` and `actions` get a link layer under the ⋯ (long press previews the link; `linkLabel` names it when the title is not text). Phone sheets (settings, create) reach the bottom of the screen again (`max-h-none`).
+
+### Patch Changes
+
+- [#130](https://github.com/kaycabral/toolkit/pull/130) [`bfc3561`](https://github.com/kaycabral/toolkit/commit/bfc356119b5452aafc412cc2f391ddcb20059fa8) Thanks [@kaycabral](https://github.com/kaycabral)! - Phones: PageHeader draws no box of its own (only visible pieces join Main's layout), and plain lists pull back their edge rows' padding so Main alone owns the top space.
+
 ## 0.19.4
 
 ### Patch Changes
