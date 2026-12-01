@@ -1,0 +1,55 @@
+name: Supabase migration hygiene
+description: Fail when the generated database types drift from the migrations, or (on pull requests) when a migration already on the base branch was edited, renamed or deleted.
+
+# Production has applied every migration on the base branch: fix forward with a
+# new migration, never edit an applied one.
+#
+# Requirements on the caller:
+#   - checkout with `fetch-depth: 0` (the immutability check diffs against the base)
+#   - the Supabase CLI on PATH and the local stack started with the migrations
+#     applied (`supabase db start`), so `gen types --local` reads them
+
+inputs:
+  workdir:
+    description: Directory holding `supabase/` (relative to the repo root).
+    required: false
+    default: .
+  types-path:
+    description: Committed output of `supabase gen types typescript --local`, relative to `workdir`. Empty skips the drift check.
+    required: false
+    default: ''
+  schemas:
+    description: Comma-separated schemas passed to `gen types`.
+    required: false
+    default: public
+
+runs:
+  using: composite
+  steps:
+    - name: Migrations on the base branch are immutable
+      if: github.event_name == 'pull_request'
+      shell: bash
+      working-directory: ${{ inputs.workdir }}
+      env:
+        BASE_REF: ${{ github.base_ref }}
+      run: |
+        edited=$(git diff --name-only --diff-filter=MDR "origin/${BASE_REF}...HEAD" -- 'supabase/migrations/*.sql')
+        if [ -n "$edited" ]; then
+          echo "$edited"
+          echo "::error::Migrations already on ${BASE_REF} were edited, renamed or deleted. Add a new migration instead."
+          exit 1
+        fi
+    - name: Generated database types match the migrations
+      if: inputs.types-path != ''
+      shell: bash
+      working-directory: ${{ inputs.workdir }}
+      env:
+        TYPES_PATH: ${{ inputs.types-path }}
+        SCHEMAS: ${{ inputs.schemas }}
+      run: |
+        supabase gen types typescript --local --schema "$SCHEMAS" > "$TYPES_PATH"
+        if [ -n "$(git status --porcelain -- "$TYPES_PATH")" ]; then
+          git diff -- "$TYPES_PATH" | head -60
+          echo "::error::$TYPES_PATH is stale. Run supabase gen types typescript --local and commit it."
+          exit 1
+        fi
