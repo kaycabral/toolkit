@@ -536,8 +536,9 @@ export function SettingsItem({
             stacked
               ? 'grid'
               : cn(
-                  // A long value (an e-mail) truncates instead of pushing the row wider.
-                  'flex min-w-0 items-center gap-2 [&>span]:truncate [&_[data-slot=input]]:w-56 [&_[data-slot=select-trigger]]:w-56 max-md:[&_[data-slot=select-trigger]]:w-40',
+                  // Controls (buttons, selects) keep their size; a lone text value (an
+                  // e-mail) shrinks and truncates instead of pushing the row wider.
+                  'flex shrink-0 items-center gap-2 [&:has(>span:only-child)]:min-w-0 [&:has(>span:only-child)]:shrink [&>span:only-child]:truncate [&_[data-slot=input]]:w-56 [&_[data-slot=select-trigger]]:w-56 max-md:[&_[data-slot=select-trigger]]:w-40',
                   'max-md:[&:has([data-slot=input])]:min-w-0 max-md:[&:has([data-slot=input])]:flex-1',
                   'max-md:[&_[data-slot=input]]:h-auto max-md:[&_[data-slot=input]]:w-full max-md:[&_[data-slot=input]]:rounded-none max-md:[&_[data-slot=input]]:border-0 max-md:[&_[data-slot=input]]:bg-transparent max-md:[&_[data-slot=input]]:px-0 max-md:[&_[data-slot=input]]:text-base max-md:[&_[data-slot=input]]:shadow-none max-md:[&_[data-slot=input]]:ring-0 max-md:dark:[&_[data-slot=input]]:bg-transparent',
                 ),
