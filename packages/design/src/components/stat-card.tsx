@@ -1,5 +1,5 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react'
-import * as React from 'react'
+import type * as React from 'react'
 
 import { cn } from '../lib/cn'
 import { Card } from './card'
