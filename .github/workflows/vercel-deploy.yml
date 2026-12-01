@@ -20,8 +20,6 @@
 #     with:
 #       environment: production            # or preview
 #       project-id: ${{ vars.VERCEL_PROJECT_ID }}
-#     secrets:
-#       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 #     permissions: { contents: read, pull-requests: write }
 #
 # Setup per app (docs: toolkit README, "Vercel deploys"): GitHub environments
@@ -70,9 +68,12 @@ on:
         type: string
         required: false
         default: 68.0.0
+    # Read from the GitHub environment the job runs in (an environment secret
+    # can't be passed by the caller, whose job has no environment): callers pass
+    # no secrets at all.
     secrets:
       VERCEL_TOKEN:
-        required: true
+        required: false
     outputs:
       url:
         description: The deployment URL (https://…vercel.app).
