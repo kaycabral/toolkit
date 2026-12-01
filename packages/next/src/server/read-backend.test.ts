@@ -21,6 +21,19 @@ describe('readBackend', () => {
     expect(logger.error).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['a prerender stopping at a request-time API', 'HANGING_PROMISE_REJECTION'],
+    ['redirect() inside the read', 'NEXT_REDIRECT;replace;/login;307;'],
+    ['notFound() inside the read', 'NEXT_HTTP_ERROR_FALLBACK;404'],
+  ])('rethrows Next.js control flow untouched: %s', async (_case, digest) => {
+    const logger = spyLogger()
+    const signal = Object.assign(new Error(digest), { digest })
+    await expect(readBackend(() => Promise.reject(signal), { label: 'x', logger })).rejects.toBe(
+      signal,
+    )
+    expect(logger.error).not.toHaveBeenCalled()
+  })
+
   it('degrades and logs when the read rejects', async () => {
     const logger = spyLogger()
     const err = new Error('denied')
