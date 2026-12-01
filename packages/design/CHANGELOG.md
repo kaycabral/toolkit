@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.18.0
+
+### Minor Changes
+
+- [#117](https://github.com/kaycabral/toolkit/pull/117) [`b8afb43`](https://github.com/kaycabral/toolkit/commit/b8afb439bb03af6bbda11392c65d18208471797c) Thanks [@kaycabral](https://github.com/kaycabral)! - Perfil like the Claude app on phones: `AccountSettings` shows the big photo on top (with "Editar foto" through `onEditPhoto`) and leaves the photo and e-mail rows to larger screens; settings rows with a text field put it in the row itself, borderless, after a fixed label column ("Nome completo  Guardian"); "Excluir conta" carries the trash icon. Fix: translucent bars (app bar, settings bar, sheet bar) repaint right away when the theme changes instead of keeping the old color until a scroll.
+
 ## 0.17.0
 
 ### Minor Changes
