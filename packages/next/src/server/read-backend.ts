@@ -1,4 +1,5 @@
 import { logger as defaultLogger, type Logger } from '@cbrl/log'
+import { unstable_rethrow } from 'next/navigation.js'
 
 /** Default time a read may take before it counts as unavailable. */
 export const BACKEND_READ_TIMEOUT_MS = 4_000
@@ -27,6 +28,11 @@ export interface ReadBackendOptions {
  *
  * Failures are logged as `backend read unavailable` with the label and the
  * error; the caller decides what the degraded UI looks like from `ok: false`.
+ *
+ * Next.js control flow is not a failure and is rethrown untouched:
+ * `redirect()`/`notFound()` called inside the read, and the rejection of a
+ * request-time API (`connection()`, `cookies()`) when a prerender or partial
+ * prefetch stops at it.
  */
 export async function readBackend<T>(
   read: () => Promise<T>,
@@ -42,6 +48,7 @@ export async function readBackend<T>(
     const data = await Promise.race([read(), timeout])
     return { ok: true, data }
   } catch (error) {
+    unstable_rethrow(error)
     logger.error('backend read unavailable', { read: label, err: error })
     return { ok: false }
   } finally {
