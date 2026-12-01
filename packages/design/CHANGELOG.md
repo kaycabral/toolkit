@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.19.4
+
+### Patch Changes
+
+- [#128](https://github.com/kaycabral/toolkit/pull/128) [`0c43668`](https://github.com/kaycabral/toolkit/commit/0c4366859af2592ca43a5a4edb372a9f2942bf6b) Thanks [@kaycabral](https://github.com/kaycabral)! - List rows keep the system link preview on long press; only text selection is blocked on phones.
+
 ## 0.19.3
 
 ### Patch Changes
