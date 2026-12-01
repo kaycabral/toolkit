@@ -1,0 +1,76 @@
+'use client'
+
+import { cva, type VariantProps } from 'class-variance-authority'
+import { XIcon } from 'lucide-react'
+import type * as React from 'react'
+
+import { cn } from '../lib/cn'
+
+const bannerVariants = cva(
+  'relative flex w-full items-start gap-3 rounded-lg border p-3 text-ui [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0',
+  {
+    variants: {
+      tone: {
+        neutral: 'bg-card border-border text-foreground [&>svg]:text-muted-foreground',
+        info: 'bg-info-muted border-transparent text-info-muted-foreground',
+        success: 'bg-success-muted border-transparent text-success-muted-foreground',
+        warning: 'bg-warning-muted border-transparent text-warning-muted-foreground',
+        destructive: 'bg-destructive/10 border-transparent text-destructive',
+      },
+    },
+    defaultVariants: { tone: 'neutral' },
+  },
+)
+
+type BannerProps = React.ComponentProps<'div'> &
+  VariantProps<typeof bannerVariants> & {
+    /** Trailing action (e.g. a small Button). */
+    action?: React.ReactNode
+    /** Shows a dismiss ✕ and calls this on click. */
+    onDismiss?: () => void
+    dismissLabel?: string
+  }
+
+/** Dismissible inline callout: icon + text + optional action + ✕. */
+function Banner({
+  className,
+  tone,
+  action,
+  onDismiss,
+  dismissLabel = 'Dispensar',
+  children,
+  ...props
+}: BannerProps) {
+  return (
+    <div
+      role="status"
+      data-slot="banner"
+      data-tone={tone ?? 'neutral'}
+      className={cn(bannerVariants({ tone }), className)}
+      {...props}
+    >
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 [svg+&]:-ml-0">{children}</div>
+      {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
+      {onDismiss ? (
+        <button
+          type="button"
+          aria-label={dismissLabel}
+          onClick={onDismiss}
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -m-1 rounded-sm p-1 outline-none focus-visible:ring-[3px]"
+        >
+          <XIcon className="size-4" />
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
+function BannerTitle({ className, ...props }: React.ComponentProps<'p'>) {
+  return <p data-slot="banner-title" className={cn('font-medium', className)} {...props} />
+}
+
+function BannerDescription({ className, ...props }: React.ComponentProps<'p'>) {
+  return <p data-slot="banner-description" className={cn('opacity-80', className)} {...props} />
+}
+
+export { Banner, BannerDescription, BannerTitle, bannerVariants }
