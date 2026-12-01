@@ -9,6 +9,7 @@
 #     uses: kaycabral/toolkit/.github/workflows/vercel-promote.yml@<sha>
 #     with:
 #       url: ${{ needs.deploy.outputs.url }}
+#     secrets: inherit   # required: the job reads VERCEL_TOKEN from its environment
 #     permissions: {}
 name: Vercel promote
 
@@ -48,9 +49,9 @@ jobs:
     permissions: {}
     env:
       ORG_ID: ${{ inputs.org-id || vars.VERCEL_ORG_ID }}
-      # Environment secret of the job's GitHub environment. Deliberately not
-      # declared under workflow_call.secrets: a declared secret shadows it, and
-      # an environment secret can't be passed by the caller. Callers pass none.
+      # Environment secret of the job's GitHub environment. Not declared under
+      # workflow_call.secrets (a declared secret shadows it); the caller must use
+      # `secrets: inherit`, without which a called job can't see it.
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_TELEMETRY_DISABLED: '1'
       URL: ${{ inputs.url }}
