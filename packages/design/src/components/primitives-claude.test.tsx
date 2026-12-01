@@ -70,6 +70,45 @@ describe('RadioCard', () => {
   })
 })
 
+describe('branch coverage', () => {
+  it('banner: neutral default with action and no dismiss', () => {
+    render(<Banner action={<button type="button">Ação</button>}>Texto</Banner>)
+    expect(screen.getByRole('status')).toHaveAttribute('data-tone', 'neutral')
+    expect(screen.queryByRole('button', { name: 'Dispensar' })).toBeNull()
+  })
+
+  it('radio card: icon without description', () => {
+    render(
+      <RadioCardGroup aria-label="x">
+        <RadioCard value="a" title="A" icon={<svg data-testid="ic" />} />
+      </RadioCardGroup>,
+    )
+    expect(screen.getByTestId('ic')).toBeInTheDocument()
+  })
+
+  it('divider: plain rule without label', () => {
+    render(<Divider />)
+    expect(screen.getByRole('separator')).toHaveTextContent('')
+  })
+
+  it('segmented: controlled value and no default', async () => {
+    const { rerender } = render(
+      <SegmentedControl value="a" aria-label="v">
+        <SegmentedControlItem value="a">A</SegmentedControlItem>
+        <SegmentedControlItem value="b">B</SegmentedControlItem>
+      </SegmentedControl>,
+    )
+    await userEvent.click(screen.getByRole('radio', { name: 'B' }))
+    expect(screen.getByRole('radio', { name: 'A' })).toHaveAttribute('data-state', 'on')
+    rerender(
+      <SegmentedControl aria-label="v">
+        <SegmentedControlItem value="a">A</SegmentedControlItem>
+      </SegmentedControl>,
+    )
+    expect(screen.getByRole('radio', { name: 'A' })).toBeInTheDocument()
+  })
+})
+
 describe('Divider', () => {
   it('renders a labelled separator', () => {
     render(<Divider>ou</Divider>)
