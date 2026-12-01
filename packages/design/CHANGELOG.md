@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.19.2
+
+### Patch Changes
+
+- [#123](https://github.com/kaycabral/toolkit/pull/123) [`5d34301`](https://github.com/kaycabral/toolkit/commit/5d343011b9c76515ba6cde9b5a1d57e4ecdc43a8) Thanks [@kaycabral](https://github.com/kaycabral)! - Phones: `Main` gives the content 16px under the app bar again (as on the sides), so cards, inputs and headers no longer touch the bar — the Claude app keeps that breath too.
+
 ## 0.19.1
 
 ### Patch Changes
