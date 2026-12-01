@@ -23,19 +23,30 @@ Also in this repo:
   (`kaycabral/toolkit/<path>@<sha>`, kept current by Dependabot's
   `github-actions` updates):
 
-  | Path                                                                                         | What it does                                                                                     |
-  | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-  | [`.github/actions/setup`](.github/actions/setup/action.yml)                                  | pnpm + Node from `packageManager`/`.nvmrc`, store cache, frozen install                          |
-  | [`.github/actions/playwright`](.github/actions/playwright/action.yml)                        | Chromium + its system packages, both cached (offline `.deb` install on a hit)                    |
-  | [`.github/actions/drizzle-migrations`](.github/actions/drizzle-migrations/action.yml)        | Journal consistency, schema change without migration, applied migrations are immutable           |
-  | [`.github/workflows/provenance.yml`](.github/workflows/provenance.yml)                       | On main: was this exact tree proven by a merged PR? Skips re-running checks when it was          |
-  | [`.github/workflows/dependabot-auto-merge.yml`](.github/workflows/dependabot-auto-merge.yml) | Merges trusted Dependabot groups after the PR gate is green, then starts the main workflow       |
-  | [`.github/workflows/dependabot-rebase.yml`](.github/workflows/dependabot-rebase.yml)         | After main moves, asks Dependabot to rebase the oldest BEHIND auto-merge PR (needs a GitHub App) |
+  | Path                                                                                         | What it does                                                                                      |
+  | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+  | [`.github/actions/setup`](.github/actions/setup/action.yml)                                  | pnpm + Node from `packageManager`/`.nvmrc`, store cache, frozen install                           |
+  | [`.github/actions/playwright`](.github/actions/playwright/action.yml)                        | Chromium + its system packages, both cached (offline `.deb` install on a hit)                     |
+  | [`.github/actions/drizzle-migrations`](.github/actions/drizzle-migrations/action.yml)        | Journal consistency, schema change without migration, applied migrations are immutable            |
+  | [`.github/workflows/provenance.yml`](.github/workflows/provenance.yml)                       | On main: was this exact tree proven by a merged PR? Skips re-running checks when it was           |
+  | [`.github/workflows/dependabot-auto-merge.yml`](.github/workflows/dependabot-auto-merge.yml) | Merges trusted Dependabot groups after the PR gate is green, then starts the main workflow        |
+  | [`.github/workflows/dependabot-rebase.yml`](.github/workflows/dependabot-rebase.yml)         | After main moves, asks Dependabot to rebase the oldest BEHIND auto-merge PR (needs a GitHub App)  |
+  | [`.github/workflows/vercel-deploy.yml`](.github/workflows/vercel-deploy.yml)                 | Builds on the runner, uploads the prebuilt output to Vercel (preview, or production with promote) |
+  | [`.github/workflows/vercel-promote.yml`](.github/workflows/vercel-promote.yml)               | Moves the production domains to a deployment uploaded with `promote: false` (after a smoke)       |
 
   Each app keeps only its own composition: a `checks.yml` (which suites run), a
   `pull-request.yml` with the `CI passed` gate, a `main.yml` with its migration
   command, and `scorecard.yml` (the Scorecard action must live in the repo it
   scores).
+
+- **Vercel deploys**: apps don't let Vercel's Git integration build (it builds
+  every PR push, Dependabot's included, against the Hobby daily deployment cap).
+  `vercel.json` sets `"git": { "deploymentEnabled": false }`; `main.yml` deploys
+  production after its migrations, and `preview.yml` deploys a PR only while it
+  carries the `preview` label (never Dependabot, never forks). Per app: GitHub
+  environments `production` (main only) and `preview`, each with the
+  `VERCEL_TOKEN` secret, and repo variables `VERCEL_ORG_ID`/`VERCEL_PROJECT_ID`.
+  `scripts/set-vercel-token.sh` rotates the token in every app at once.
 
 - **Dependabot rebase App**: `dependabot-rebase.yml` needs a GitHub App,
   because Dependabot only obeys `@dependabot rebase` from someone with push

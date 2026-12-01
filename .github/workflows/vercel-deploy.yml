@@ -1,0 +1,195 @@
+# Builds an app on the GitHub runner and uploads the prebuilt output to Vercel.
+#
+# Why: Vercel's Git integration builds every push of every PR (Dependabot's
+# included) on Vercel's machines, and the Hobby plan caps deployments per day.
+# Apps set `"git": { "deploymentEnabled": false }` in vercel.json and deploy
+# only through this workflow: `vercel build` produces the same Build Output API
+# bundle Vercel would build, `vercel deploy --prebuilt` uploads it (no build on
+# Vercel), so runtime behaviour (functions, middleware, ISR, crons, regions) is
+# unchanged. The caller decides *when* to deploy (production after migrations,
+# preview only on demand), which is what keeps the daily count down.
+#
+# Production is two-phase: `deploy` uploads a production deployment that does
+# NOT take the domains (`--skip-domain`), the caller may verify it (smoke), then
+# `promote: true` (here or in a later call with `promote-url`) moves the domains.
+#
+# Caller:
+#
+#   deploy:
+#     uses: kaycabral/toolkit/.github/workflows/vercel-deploy.yml@<sha>
+#     with:
+#       environment: production            # or preview
+#       project-id: ${{ vars.VERCEL_PROJECT_ID }}
+#     secrets: inherit   # required: the job reads VERCEL_TOKEN from its environment
+#     permissions: { contents: read, pull-requests: write }
+#
+# Setup per app (docs: toolkit README, "Vercel deploys"): GitHub environments
+# `production` (main only) and `preview`, each holding the `VERCEL_TOKEN`
+# secret; repo variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`.
+name: Vercel deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: '`production` or `preview`; also the GitHub environment the job runs in.'
+        type: string
+        required: true
+      project-id:
+        description: Vercel project id (prj_…).
+        type: string
+        required: true
+      org-id:
+        description: Vercel team id (team_…). Defaults to the repo variable VERCEL_ORG_ID.
+        type: string
+        required: false
+        default: ''
+      github-environment:
+        description: GitHub environment holding VERCEL_TOKEN. Defaults to `environment`.
+        type: string
+        required: false
+        default: ''
+      ref:
+        description: Commit to build. Defaults to the PR head or the pushed commit.
+        type: string
+        required: false
+        default: ''
+      promote:
+        description: 'Production only: move the domains to the new deployment right away.'
+        type: boolean
+        required: false
+        default: true
+      comment:
+        description: 'Preview only: upsert a PR comment with the URL.'
+        type: boolean
+        required: false
+        default: true
+      vercel-version:
+        description: Vercel CLI version (exact).
+        type: string
+        required: false
+        default: 68.0.0
+    outputs:
+      url:
+        description: The deployment URL (https://…vercel.app).
+        value: ${{ jobs.deploy.outputs.url }}
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: Vercel (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: ${{ inputs.github-environment || inputs.environment }}
+      url: ${{ steps.deploy.outputs.url }}
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_ORG_ID: ${{ inputs.org-id || vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ inputs.project-id }}
+      # Environment secret of the job's GitHub environment. Not declared under
+      # workflow_call.secrets (a declared secret shadows it); the caller must use
+      # `secrets: inherit`, without which a called job can't see it.
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_TELEMETRY_DISABLED: '1'
+      TARGET: ${{ inputs.environment }}
+      VERCEL: pnpm dlx vercel@${{ inputs.vercel-version }}
+    steps:
+      - name: Validate inputs
+        run: |
+          case "$TARGET" in production | preview) ;; *)
+            echo "::error::environment must be 'production' or 'preview', got '$TARGET'"; exit 1 ;;
+          esac
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::error::VERCEL_TOKEN (environment secret), VERCEL_ORG_ID and the project id are required."
+            exit 1
+          fi
+          if [ "$TARGET" = production ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Production deploys only from main (ref: $GITHUB_REF)."
+            exit 1
+          fi
+
+      # Full history is not needed, but .git is: the CLI reads the commit, branch
+      # and remote from it, so the dashboard shows the same Git metadata.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - uses: kaycabral/toolkit/.github/actions/setup@bbf51e77698631fd010739c2f40a0061d24e6819 # main
+
+      # Next.js incremental build cache, keyed like Vercel's own build cache.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            **/.next/cache
+            !**/node_modules/**
+          key: next-${{ inputs.project-id }}-${{ inputs.environment }}-${{ hashFiles('**/pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            next-${{ inputs.project-id }}-${{ inputs.environment }}-${{ hashFiles('**/pnpm-lock.yaml') }}-
+            next-${{ inputs.project-id }}-${{ inputs.environment }}-
+
+      # Project settings (root directory, framework, commands) and the target's
+      # environment variables, exactly as Vercel would use them. They land in
+      # .vercel/ on this ephemeral runner only; nothing is uploaded as artifact.
+      - name: Pull project settings and env
+        run: $VERCEL pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
+
+      - name: Build
+        run: |
+          if [ "$TARGET" = production ]; then
+            $VERCEL build --prod --token="$VERCEL_TOKEN"
+          else
+            $VERCEL build --token="$VERCEL_TOKEN"
+          fi
+
+      - name: Deploy prebuilt output
+        id: deploy
+        run: |
+          args=(deploy --prebuilt --archive=tgz --token="$VERCEL_TOKEN")
+          if [ "$TARGET" = production ]; then
+            args+=(--prod --skip-domain)
+          fi
+          url=$($VERCEL "${args[@]}" 2>deploy.log) || { cat deploy.log; exit 1; }
+          cat deploy.log
+          url=$(tail -n1 <<<"$url")
+          if ! [[ "$url" =~ ^https://[a-z0-9.-]+\.vercel\.app$ ]]; then
+            echo "::error::Unexpected deploy output: $url"
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Vercel $TARGET: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Promote to the production domains
+        if: inputs.environment == 'production' && inputs.promote
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          $VERCEL promote "$URL" --yes --timeout=5m --token="$VERCEL_TOKEN"
+          echo "Promoted $URL" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment the preview URL on the PR
+        if: inputs.environment == 'preview' && inputs.comment && github.event.pull_request.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.deploy.outputs.url }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ inputs.ref || github.event.pull_request.head.sha }}
+          PROJECT: ${{ inputs.project-id }}
+        run: |
+          marker="<!-- vercel-preview:$PROJECT -->"
+          body="$marker
+          **Preview:** $URL
+          Commit \`${SHA:0:7}\` · remove the \`preview\` label to stop deploying this PR."
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" >/dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" >/dev/null
+          fi
