@@ -1,5 +1,8 @@
 import { logger as defaultLogger, type Logger } from '@cbrl/log'
-import { unstable_rethrow } from 'next/navigation.js'
+// Extensionless on purpose: Next aliases `next/navigation` to its server build
+// inside route handlers and RSC; `next/navigation.js` bypasses that alias and
+// pulls the client router context, which breaks route-handler builds.
+import { unstable_rethrow } from 'next/navigation'
 
 /** Default time a read may take before it counts as unavailable. */
 export const BACKEND_READ_TIMEOUT_MS = 4_000
