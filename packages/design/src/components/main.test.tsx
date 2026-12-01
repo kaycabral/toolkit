@@ -11,7 +11,7 @@ describe('Main', () => {
     expect(el).toHaveAttribute('data-slot', 'main')
     expect(el).toHaveAttribute('data-width', 'default')
     // Frame is the list width, centered — same for every non-full screen.
-    expect(el).toHaveClass('mx-auto', 'max-w-7xl', 'px-4', 'md:p-6')
+    expect(el).toHaveClass('mx-auto', 'max-w-7xl', 'px-4', 'pt-4', 'md:p-6')
     expect(screen.getByText('content')).toHaveClass('flex', 'flex-col', 'gap-6')
   })
 
