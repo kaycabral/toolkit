@@ -238,9 +238,14 @@ export {
   type AccountSettingsLabels,
   type SettingsAccount,
 } from './components/account-settings'
+export { Banner, BannerDescription, BannerTitle, bannerVariants } from './components/banner'
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from './components/collapsible'
+export { Divider } from './components/divider'
+export { Kbd, KbdGroup } from './components/kbd'
 export { Popover, PopoverContent, PopoverTrigger } from './components/popover'
+export { RadioCard, RadioCardGroup } from './components/radio-card'
 export { ScrollArea, ScrollBar } from './components/scroll-area'
+export { SegmentedControl, SegmentedControlItem } from './components/segmented-control'
 export { Separator } from './components/separator'
 export { SettingRow, SettingRowGroup } from './components/setting-row'
 export {
