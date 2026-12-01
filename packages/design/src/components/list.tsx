@@ -52,9 +52,9 @@ const BORDERED_ROW =
 // natural); a title-only row (e.g. customers) would otherwise render shorter.
 // On-scale on purpose — no arbitrary `min-h-[…]`.
 const listItemVariants = cva(
-  // Phones: a long press takes the row as one block (like a link row), never
-  // selecting its text or opening the iOS callout.
-  'flex min-h-16 items-center gap-3 px-4 py-3 text-sm max-md:gap-4 max-md:px-0 max-md:select-none max-md:[-webkit-touch-callout:none]',
+  // Phones: a long press never selects the row's text; link rows keep the
+  // system link preview/menu.
+  'flex min-h-16 items-center gap-3 px-4 py-3 text-sm max-md:gap-4 max-md:px-0 max-md:select-none',
   {
     variants: {
       // `interactive` rows respond to hover/focus and signal clickability — used
