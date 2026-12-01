@@ -66,6 +66,15 @@ describe('AppShell inner-scroll contract', () => {
     expect(appShell).toContain('has-[[data-fills-viewport]]:pb-0')
   })
 
+  it('keeps settings controls from shrinking; only a lone text value truncates', () => {
+    // 0.19 made the whole control column `min-w-0`, so on phones a button
+    // ("Trocar conta") overflowed the row.
+    const settings = read('./settings-dialog.tsx')
+    expect(settings).toMatch(/'flex shrink-0 items-center gap-2 /)
+    expect(settings).toContain('[&:has(>span:only-child)]:min-w-0')
+    expect(settings).toContain('[&>span:only-child]:truncate')
+  })
+
   it('drops the always-on document scrollbar when the shell is mounted', () => {
     // globals.css forces `html { overflow-y: scroll }` for document-scroll pages;
     // under the shell the document never scrolls, so that bar would be a dead
