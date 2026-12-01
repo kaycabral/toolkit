@@ -73,8 +73,9 @@ function PageHeader({
           // the whole row leaves the layout.
           !actions && 'max-md:sr-only',
           // Actions that live elsewhere on phones (portaled to the app bar)
-          // leave an empty slot: the row leaves the layout then too.
-          actions && 'max-md:has-[[data-slot=page-header-actions]:empty]:sr-only',
+          // leave an empty slot; the desktop create button is hidden there
+          // too, so the row leaves the layout and `Main` alone owns the top space.
+          actions && 'max-md:has-[[data-slot=page-header-extra]:empty]:sr-only',
           className,
         )}
         {...props}
@@ -92,7 +93,11 @@ function PageHeader({
         </div>
         {actions || primaryAction ? (
           <div data-slot="page-header-actions" className="flex flex-wrap items-center gap-2">
-            {actions}
+            {actions ? (
+              <div data-slot="page-header-extra" className="contents">
+                {actions}
+              </div>
+            ) : null}
             {primaryAction ? (
               <Button
                 size="lg"
