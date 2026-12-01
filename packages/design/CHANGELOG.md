@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.19.1
+
+### Patch Changes
+
+- [#121](https://github.com/kaycabral/toolkit/pull/121) [`b425354`](https://github.com/kaycabral/toolkit/commit/b425354fc0c4e3140ef1026127d56b346d261416) Thanks [@kaycabral](https://github.com/kaycabral)! - Fix (0.19 regression): settings row controls keep their size again — only a lone text value (an e-mail) shrinks and truncates; a button such as "Trocar conta" no longer overflows the row on phones.
+
 ## 0.19.0
 
 ### Minor Changes
