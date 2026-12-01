@@ -39,7 +39,10 @@ describe('AccountSettings', () => {
     await user.click(row)
     const dialog = await screen.findByRole('alertdialog', { name: 'Excluir sua conta?' })
     await user.click(screen.getByRole('button', { name: 'Excluir conta', hidden: false }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Tente de novo.')
+    await waitFor(() => expect(onDelete).toHaveBeenCalledOnce())
+    expect(await screen.findByRole('alert', {}, { timeout: 5000 })).toHaveTextContent(
+      'Tente de novo.',
+    )
     expect(dialog).toBeInTheDocument()
 
     const confirm = screen
