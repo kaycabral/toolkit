@@ -64,6 +64,17 @@ on:
         type: boolean
         required: false
         default: true
+      build-secrets:
+        description: >-
+          Space-separated names of secrets of the job's GitHub environment that
+          the build needs but `vercel pull` can't deliver (Vercel "Sensitive"
+          variables are never pulled). Injected only into the build step, never
+          into the uploaded output's runtime (Vercel keeps serving its own). Use a
+          build-only credential (e.g. a read-only database role), not the
+          runtime one.
+        type: string
+        required: false
+        default: ''
       vercel-version:
         description: Vercel CLI version (exact).
         type: string
@@ -99,6 +110,7 @@ jobs:
       VERCEL_TELEMETRY_DISABLED: '1'
       TARGET: ${{ inputs.environment }}
       VERCEL: pnpm dlx vercel@${{ inputs.vercel-version }}
+      GITHUB_ENVIRONMENT_NAME: ${{ inputs.github-environment || inputs.environment }}
     steps:
       - name: Validate inputs
         run: |
@@ -139,6 +151,28 @@ jobs:
       # .vercel/ on this ephemeral runner only; nothing is uploaded as artifact.
       - name: Pull project settings and env
         run: $VERCEL pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
+
+      # Overrides the pulled .vercel/.env.<target>.local entries (the redacted
+      # Sensitive ones) for the build only. The file lives on this ephemeral
+      # runner; the secrets stay masked in the log.
+      - name: Inject build secrets
+        if: inputs.build-secrets != ''
+        env:
+          NAMES: ${{ inputs.build-secrets }}
+          ALL_SECRETS: ${{ toJSON(secrets) }} # zizmor: ignore[overprovisioned-secrets] filtered to NAMES below
+        run: |
+          file=".vercel/.env.$TARGET.local"
+          for name in $NAMES; do
+            if ! [[ "$name" =~ ^[A-Z_][A-Z0-9_]*$ ]]; then
+              echo "::error::Invalid secret name: $name"; exit 1
+            fi
+            if ! jq -e --arg n "$name" 'has($n) and .[$n] != ""' <<<"$ALL_SECRETS" >/dev/null; then
+              echo "::error::Secret $name is not set in the '$GITHUB_ENVIRONMENT_NAME' environment."; exit 1
+            fi
+            sed -i "/^${name}=/d" "$file"
+            jq -r --arg n "$name" '"\($n)=\(.[$n] | tojson)"' <<<"$ALL_SECRETS" >> "$file"
+            echo "Injected $name"
+          done
 
       - name: Build
         run: |
