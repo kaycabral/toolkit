@@ -50,20 +50,41 @@ export function AppBarActions({ children }: { children: React.ReactNode }) {
   return createPortal(children, slot.target)
 }
 
-/** Round icon button of the app bar; give it an `aria-label`. */
+/**
+ * Round icon button of the app bar; give it an `aria-label`. `indicator`
+ * draws the small dot of "something is on" (a filter applied).
+ */
 export function AppBarButton({
   className,
   asChild = false,
+  indicator = false,
+  children,
   ...props
-}: React.ComponentProps<'button'> & { asChild?: boolean }) {
+}: React.ComponentProps<'button'> & { asChild?: boolean; indicator?: boolean }) {
   const Comp = asChild ? Slot.Root : 'button'
   return (
     <Comp
       data-slot="app-bar-button"
+      data-indicator={indicator || undefined}
       type={asChild ? undefined : 'button'}
       className={cn(MOBILE_ROUND_BUTTON, 'relative', className)}
       {...props}
-    />
+    >
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {children}
+          {indicator ? (
+            <span
+              aria-hidden
+              data-slot="app-bar-button-indicator"
+              className="bg-primary absolute top-1.5 right-1.5 size-2.5 rounded-full"
+            />
+          ) : null}
+        </>
+      )}
+    </Comp>
   )
 }
 
