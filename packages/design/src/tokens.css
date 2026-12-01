@@ -17,47 +17,77 @@
 
 :root {
   /*
-   * Surfaces (light): the page and the sidebar around it are a soft gray so
-   * white cards and popups stand out from it (like shadcn's own site). Card
-   * and popover stay white. Kept a step lighter than `--accent` /
-   * `--sidebar-accent` (0.97) so hover and active fills stay visible.
+   * Surfaces (light), measured from claude.ai: a soft gray page, white cards
+   * and popups, and the sidebar one step darker than the page so the shell
+   * reads as a frame. `--sunken` is the deepest tone (phone list screens).
    */
-  --background: oklch(0.985 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: oklch(0.982 0 0);
+  --foreground: oklch(0.218 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.218 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.218 0 0);
+  --sunken: oklch(0.964 0 0);
   /* Phone sheets (settings, create dialogs): a tone apart from the page, with
    * raised cards on them — the Claude app's modal surfaces. */
-  --sheet: oklch(0.965 0 0);
+  --sheet: oklch(0.964 0 0);
   --sheet-raised: oklch(1 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --primary: oklch(0.218 0 0);
+  --primary-foreground: oklch(0.982 0 0);
+  --secondary: oklch(0.955 0 0);
+  --secondary-foreground: oklch(0.218 0 0);
+  --muted: oklch(0.955 0 0);
+  --muted-foreground: oklch(0.51 0 0);
+  --accent: oklch(0.943 0 0);
+  --accent-foreground: oklch(0.218 0 0);
+  --destructive: oklch(0.558 0.181 24.92);
+  /* Lines: `--border` for dividers and outlines, `--border-subtle` for the
+   * hairline around raised surfaces (composer, cards on the page). */
+  --border: oklch(0 0 0 / 8%);
+  --border-subtle: oklch(0 0 0 / 4%);
+  --input: oklch(0 0 0 / 12%);
+  /*
+   * Interaction accent: one blue for focus, selection, checks and "today",
+   * the same in every app. Brand color stays in `--primary` / `--brand`.
+   */
+  --interactive: oklch(0.592 0.171 254.79);
+  --interactive-hover: oklch(0.55 0.162 255.83);
+  --interactive-foreground: oklch(1 0 0);
+  --ring: oklch(0.592 0.171 254.79);
+  /* Brand mark (logo, send button). Apps redefine it with their own color. */
+  --brand: oklch(0.672 0.131 38.76);
+  --brand-foreground: oklch(1 0 0);
+  /* Segmented control (Day/Week): a faint track and a raised thumb. */
+  --segmented-track: oklch(0 0 0 / 5%);
+  --segmented-thumb: oklch(1 0 0);
+  /* Ambient layer of `shadow-sm|md|lg`: soft in light, deep in dark. */
+  --shadow-ambient: oklch(0 0 0 / 8%);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.5rem;
+  --sidebar: oklch(0.964 0 0);
+  --sidebar-foreground: oklch(0.218 0 0);
+  --sidebar-primary: oklch(0.592 0.171 254.79);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.928 0 0);
+  --sidebar-accent-foreground: oklch(0.218 0 0);
+  --sidebar-border: oklch(0 0 0 / 8%);
+  --sidebar-ring: oklch(0.592 0.171 254.79);
+
+  /*
+   * Layers: one named scale instead of ad hoc z-50s. Use as
+   * `z-(--z-modal)`.
+   */
+  --z-sticky: 10;
+  --z-dropdown: 40;
+  --z-overlay: 50;
+  --z-modal: 50;
+  --z-popover: 60;
+  --z-toast: 70;
+  --z-tooltip: 80;
 
   /* Verde WhatsApp — token funcional (não-de-marca) usado em CTAs de contato. */
   --wa: oklch(0.64 0.155 152);
@@ -85,40 +115,53 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
+  /*
+   * Surfaces (dark), measured from claude.ai: page #191919, sidebar and
+   * sheets #1f1f1f, cards #262626, floating surfaces (composer, menus)
+   * #303030; `--sunken` #0b0b0b for phone list screens.
+   */
+  --background: oklch(0.213 0 0);
+  --foreground: oklch(0.946 0 0);
+  --card: oklch(0.269 0 0);
+  --card-foreground: oklch(0.946 0 0);
   /* Floating surfaces read lighter than the cards they float over. */
-  --popover: oklch(0.24 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --sheet: oklch(0.205 0 0);
-  --sheet-raised: oklch(0.255 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.309 0 0);
+  --popover-foreground: oklch(0.946 0 0);
+  --sunken: oklch(0.15 0 0);
+  --sheet: oklch(0.239 0 0);
+  --sheet-raised: oklch(0.309 0 0);
+  --primary: oklch(0.946 0 0);
+  --primary-foreground: oklch(0.213 0 0);
+  --secondary: oklch(0.285 0 0);
+  --secondary-foreground: oklch(0.946 0 0);
+  --muted: oklch(0.285 0 0);
+  --muted-foreground: oklch(0.667 0 0);
+  --accent: oklch(0.309 0 0);
+  --accent-foreground: oklch(0.946 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
+  --border-subtle: oklch(1 0 0 / 4%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --interactive: oklch(0.636 0.168 253.62);
+  --interactive-hover: oklch(0.592 0.171 254.79);
+  --interactive-foreground: oklch(1 0 0);
+  --ring: oklch(0.636 0.168 253.62);
+  --segmented-track: oklch(1 0 0 / 5%);
+  --segmented-thumb: oklch(1 0 0 / 10%);
+  --shadow-ambient: oklch(0 0 0 / 24%);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar: oklch(0.239 0 0);
+  --sidebar-foreground: oklch(0.946 0 0);
+  --sidebar-primary: oklch(0.636 0.168 253.62);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.309 0 0);
+  --sidebar-accent-foreground: oklch(0.946 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: oklch(0.636 0.168 253.62);
 
   --wa: oklch(0.68 0.16 152);
   --wa-foreground: oklch(0.99 0 0);
@@ -147,6 +190,39 @@
   --shadow-popup:
     0 24px 38px 3px rgb(0 0 0 / 0.14), 0 9px 46px 8px rgb(0 0 0 / 0.12),
     0 11px 15px -7px rgb(0 0 0 / 0.2);
+
+  /*
+   * Elevation scale (claude.ai): a tight key shadow plus a soft ambient one
+   * whose strength follows the theme (`--shadow-ambient`).
+   * sm = cards and the composer, md = menus and popovers, lg = dialogs.
+   */
+  --shadow-sm: 0 1px 2px 0 rgb(11 11 11 / 0.06), 0 2px 8px 0 var(--shadow-ambient);
+  --shadow-md: 0 2px 4px 0 rgb(11 11 11 / 0.07), 0 6px 16px 0 var(--shadow-ambient);
+  --shadow-lg: 0 4px 8px 0 rgb(11 11 11 / 0.08), 0 12px 28px -2px var(--shadow-ambient);
+
+  /* Motion: one easing for enter/expand, Claude's quick deceleration. */
+  --ease-standard: cubic-bezier(0.165, 0.84, 0.44, 1);
+
+  /*
+   * Semantic type scale. `text-ui` for controls and dense UI, `text-body`
+   * for reading, `text-input` for text fields and the composer, `text-title`
+   * for section and dialog titles, `text-display` / `text-hero` (with
+   * `font-display`) for page titles and greetings.
+   */
+  --text-ui: 0.875rem;
+  --text-ui--line-height: 1.25rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-input: 0.9375rem;
+  --text-input--line-height: 1.3125rem;
+  --text-title: 1.125rem;
+  --text-title--line-height: 1.5rem;
+  --text-display: 1.75rem;
+  --text-display--line-height: 2.25rem;
+  --text-display--letter-spacing: -0.01em;
+  --text-hero: 2.25rem;
+  --text-hero--line-height: 2.75rem;
+  --text-hero--letter-spacing: -0.015em;
 }
 
 @theme inline {
@@ -175,6 +251,29 @@
     sans-serif
   );
   --font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+  /*
+   * Display face for page titles, greetings and the login hero: the system
+   * serif (New York on Apple, Georgia elsewhere). No webfont, same rule as
+   * the sans: the type comes from the platform.
+   */
+  --font-display: var(
+    --font-display,
+    ui-serif,
+    'New York',
+    Georgia,
+    Cambria,
+    'Times New Roman',
+    serif
+  );
+  --color-sunken: var(--sunken);
+  --color-border-subtle: var(--border-subtle);
+  --color-interactive: var(--interactive);
+  --color-interactive-hover: var(--interactive-hover);
+  --color-interactive-foreground: var(--interactive-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-segmented-track: var(--segmented-track);
+  --color-segmented-thumb: var(--segmented-thumb);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
