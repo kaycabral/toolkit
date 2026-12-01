@@ -1,0 +1,72 @@
+# Moves the production domains to a deployment that vercel-deploy.yml uploaded
+# with `promote: false`, once the caller verified it (e.g. a smoke suite run
+# against the deployment's own URL). Instant: no rebuild, no new deployment.
+#
+# Caller:
+#
+#   promote:
+#     needs: [deploy, smoke]
+#     uses: kaycabral/toolkit/.github/workflows/vercel-promote.yml@<sha>
+#     with:
+#       url: ${{ needs.deploy.outputs.url }}
+#     secrets:
+#       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+#     permissions: {}
+name: Vercel promote
+
+on:
+  workflow_call:
+    inputs:
+      url:
+        description: Deployment URL returned by vercel-deploy.yml.
+        type: string
+        required: true
+      org-id:
+        description: Vercel team id (team_…). Defaults to the repo variable VERCEL_ORG_ID.
+        type: string
+        required: false
+        default: ''
+      github-environment:
+        description: GitHub environment holding VERCEL_TOKEN.
+        type: string
+        required: false
+        default: production
+      vercel-version:
+        description: Vercel CLI version (exact).
+        type: string
+        required: false
+        default: 68.0.0
+    secrets:
+      VERCEL_TOKEN:
+        required: true
+
+permissions: {}
+
+jobs:
+  promote:
+    name: Vercel (promote)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: ${{ inputs.github-environment }}
+      url: ${{ inputs.url }}
+    permissions: {}
+    env:
+      ORG_ID: ${{ inputs.org-id || vars.VERCEL_ORG_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_TELEMETRY_DISABLED: '1'
+      URL: ${{ inputs.url }}
+      VERCEL_VERSION: ${{ inputs.vercel-version }}
+    steps:
+      - name: Promote
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Promotion only from main (ref: $GITHUB_REF)."
+            exit 1
+          fi
+          if ! [[ "$URL" =~ ^https://[a-z0-9.-]+\.vercel\.app$ ]]; then
+            echo "::error::Not a Vercel deployment URL: $URL"
+            exit 1
+          fi
+          npx --yes "vercel@$VERCEL_VERSION" promote "$URL" --yes --timeout=5m --scope="$ORG_ID" --token="$VERCEL_TOKEN"
+          echo "### Promoted $URL" >> "$GITHUB_STEP_SUMMARY"
