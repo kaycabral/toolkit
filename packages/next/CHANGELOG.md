@@ -1,5 +1,11 @@
 # @cbrl/next
 
+## 0.5.2
+
+### Patch Changes
+
+- [#137](https://github.com/kaycabral/toolkit/pull/137) [`38e6a8f`](https://github.com/kaycabral/toolkit/commit/38e6a8f9f765f0fa4258209a156d7d2cb63d4db7) Thanks [@kaycabral](https://github.com/kaycabral)! - `readBackend` imports `unstable_rethrow` from `next/navigation` (no extension), so Next resolves its server build: `next/navigation.js` pulled the client router context and broke `next build` of apps whose route handlers use `@cbrl/next/server`.
+
 ## 0.5.1
 
 ### Patch Changes
