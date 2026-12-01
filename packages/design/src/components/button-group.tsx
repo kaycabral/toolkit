@@ -1,7 +1,7 @@
 // Vendored from shadcn (radix-nova, MIT): `shadcn view button-group`.
 import { cva, type VariantProps } from 'class-variance-authority'
 import { Slot } from 'radix-ui'
-import * as React from 'react'
+import type * as React from 'react'
 
 import { cn } from '../lib/cn'
 import { Separator } from './separator'

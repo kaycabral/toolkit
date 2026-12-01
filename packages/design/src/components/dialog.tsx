@@ -1,7 +1,7 @@
 'use client'
 
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import * as React from 'react'
+import type * as React from 'react'
 
 import { XIcon } from 'lucide-react'
 import { cn } from '../lib/cn'

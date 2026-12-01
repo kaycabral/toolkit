@@ -1,6 +1,6 @@
 'use client'
 
-import * as React from 'react'
+import type * as React from 'react'
 
 import { useMobileState } from '../hooks/use-mobile'
 import { useThemeRepaintKey } from '../hooks/use-theme-repaint-key'
