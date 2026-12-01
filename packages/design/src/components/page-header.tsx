@@ -18,6 +18,9 @@ export type PageHeaderAction = {
   render?: (children: React.ReactNode) => React.ReactElement
   /** Keyboard shortcut announced on the desktop button (e.g. "N"). */
   shortcut?: string
+  /** Not available yet (e.g. nothing to schedule): shown disabled, with the reason as its hint. */
+  disabled?: boolean
+  disabledReason?: string
 }
 
 function ActionContent({ action }: { action: PageHeaderAction }) {
@@ -55,6 +58,10 @@ function PageHeader({
   ...props
 }: PageHeaderProps) {
   const content = primaryAction ? <ActionContent action={primaryAction} /> : null
+  // A disabled action is a plain (disabled) button, never the app's link.
+  const linked = primaryAction?.render !== undefined && primaryAction.disabled !== true
+  const hint = primaryAction?.disabled ? primaryAction.disabledReason : undefined
+  const body = linked && primaryAction?.render ? primaryAction.render(content) : content
   return (
     <>
       <div
@@ -65,6 +72,9 @@ function PageHeader({
           // title and description stay for screen readers only; with no actions
           // the whole row leaves the layout.
           !actions && 'max-md:sr-only',
+          // Actions that live elsewhere on phones (portaled to the app bar)
+          // leave an empty slot: the row leaves the layout then too.
+          actions && 'max-md:has-[[data-slot=page-header-actions]:empty]:sr-only',
           className,
         )}
         {...props}
@@ -87,11 +97,13 @@ function PageHeader({
               <Button
                 size="lg"
                 className="max-md:hidden"
-                asChild={primaryAction.render !== undefined}
+                asChild={linked}
                 aria-keyshortcuts={primaryAction.shortcut}
+                disabled={primaryAction.disabled}
+                title={hint}
                 onClick={primaryAction.onSelect}
               >
-                {primaryAction.render ? primaryAction.render(content) : content}
+                {body}
               </Button>
             ) : null}
           </div>
@@ -99,10 +111,13 @@ function PageHeader({
       </div>
       {primaryAction ? (
         <FloatingAction
-          asChild={primaryAction.render !== undefined}
+          asChild={linked}
+          disabled={primaryAction.disabled}
+          title={hint}
+          className="disabled:opacity-50"
           onClick={primaryAction.onSelect}
         >
-          {primaryAction.render ? primaryAction.render(content) : content}
+          {body}
         </FloatingAction>
       ) : null}
     </>

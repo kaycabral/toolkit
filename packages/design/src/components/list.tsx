@@ -98,7 +98,8 @@ function ListItemMedia({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="list-item-media"
       className={cn(
-        'bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4',
+        // An image child (a cover photo) fills the tile.
+        'bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg [&_svg]:size-4 [&>img]:size-full [&>img]:object-cover',
         className,
       )}
       {...props}
@@ -386,7 +387,9 @@ function ListRowInner({
           actions), not on the title line — so everything to the right of the
           content aligns on one center line. */}
       {badge != null ? (
-        <div data-slot="list-item-badge" className="flex shrink-0 items-center">
+        // Phones: no room beside the title — the app says the status in the
+        // description instead (the Claude app's one-line rows).
+        <div data-slot="list-item-badge" className="flex shrink-0 items-center max-md:hidden">
           {badge}
         </div>
       ) : null}
@@ -418,6 +421,31 @@ function ListSkeletonRow({ leading, bordered }: { leading: boolean; bordered: bo
       </div>
       <Skeleton className="ml-auto h-3.5 w-12 shrink-0" />
     </li>
+  )
+}
+
+/**
+ * The list's loading rows on their own — for a route's `loading.tsx` (a
+ * server file) where `<List loading>` can't be used (it needs `renderItem`).
+ * Same rows and frame as the list, so nothing jumps when it loads.
+ */
+function ListSkeleton({
+  rows = 3,
+  leading = true,
+  bordered = true,
+  className,
+}: {
+  rows?: number
+  leading?: boolean
+  bordered?: boolean
+  className?: string
+}) {
+  return (
+    <ul data-slot="list" aria-busy="true" className={cn(listVariants({ bordered }), className)}>
+      {Array.from({ length: rows }, (_, i) => (
+        <ListSkeletonRow key={i} leading={leading} bordered={bordered} />
+      ))}
+    </ul>
   )
 }
 
@@ -681,6 +709,7 @@ export {
   ListItemTitle,
   ListItemTrailing,
   listItemVariants,
+  ListSkeleton,
   listVariants,
   type ListEmptyContent,
   type ListFilterConfig,

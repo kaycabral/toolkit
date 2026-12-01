@@ -1,0 +1,71 @@
+import { render, screen } from '@testing-library/react'
+import { Wallet } from 'lucide-react'
+import { describe, expect, it } from 'vitest'
+
+import { ListSkeleton } from './list'
+import { PageHeader } from './page-header'
+import { StatCard } from './stat-card'
+
+describe('StatCard', () => {
+  it('shows label, value, a toned trend and a hint', () => {
+    render(
+      <StatCard
+        label="Leads"
+        value="128"
+        icon={Wallet}
+        trend={{ direction: 'up', label: '+12%', tone: 'positive' }}
+        hint="nos últimos 30 dias"
+      />,
+    )
+    expect(screen.getByText('Leads')).toBeInTheDocument()
+    expect(screen.getByText('128')).toBeInTheDocument()
+    expect(screen.getByText('+12%')).toHaveClass('text-positive')
+    expect(screen.getByText('nos últimos 30 dias')).toBeInTheDocument()
+  })
+
+  it('defaults the trend to neutral and works without extras', () => {
+    const { rerender } = render(
+      <StatCard label="Custo" value="R$ 10" trend={{ direction: 'flat', label: 'igual' }} />,
+    )
+    expect(screen.getByText('igual')).toHaveClass('text-muted-foreground')
+    rerender(
+      <StatCard
+        label="Custo"
+        value="R$ 10"
+        trend={{ direction: 'down', label: '-3%', tone: 'negative' }}
+      />,
+    )
+    expect(screen.getByText('-3%')).toHaveClass('text-negative')
+    rerender(<StatCard label="Custo" value="R$ 10" />)
+    expect(screen.queryByText('-3%')).not.toBeInTheDocument()
+  })
+})
+
+describe('ListSkeleton', () => {
+  it('draws the loading rows in the list frame, with or without the media tile', () => {
+    const { rerender } = render(<ListSkeleton rows={4} />)
+    expect(screen.getAllByRole('listitem', { hidden: true })).toHaveLength(4)
+    rerender(<ListSkeleton rows={2} leading={false} bordered={false} />)
+    expect(screen.getAllByRole('listitem', { hidden: true })).toHaveLength(2)
+  })
+})
+
+describe('PageHeader primaryAction disabled', () => {
+  it('shows the action disabled with its reason, never as the link', () => {
+    render(
+      <PageHeader
+        title="Agenda"
+        primaryAction={{
+          label: 'Novo agendamento',
+          disabled: true,
+          disabledReason: 'Cadastre um serviço primeiro.',
+          render: (children) => <a href="/novo">{children}</a>,
+        }}
+      />,
+    )
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    const button = screen.getByRole('button', { name: 'Novo agendamento' })
+    expect(button).toBeDisabled()
+    expect(button).toHaveAttribute('title', 'Cadastre um serviço primeiro.')
+  })
+})
