@@ -80,10 +80,10 @@ describe('branch coverage', () => {
   it('radio card: icon without description', () => {
     render(
       <RadioCardGroup aria-label="x">
-        <RadioCard value="a" title="A" icon={<svg data-testid="ic" />} />
+        <RadioCard value="a" title="A" icon={<span>ícone</span>} />
       </RadioCardGroup>,
     )
-    expect(screen.getByTestId('ic')).toBeInTheDocument()
+    expect(screen.getByText('ícone')).toBeInTheDocument()
   })
 
   it('divider: plain rule without label', () => {
