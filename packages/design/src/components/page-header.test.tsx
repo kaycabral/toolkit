@@ -9,22 +9,20 @@ describe('PageHeader', () => {
     render(<PageHeader title="Imóveis" role="group" aria-label="Cabeçalho" />)
     expect(screen.getByRole('heading', { level: 1, name: 'Imóveis' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Cabeçalho' }).outerHTML).not.toMatch(
-      /page-header-(description|actions)/,
+      /page-header-actions/,
     )
   })
 
-  it('renders description and actions', async () => {
+  it('renders the title and actions', async () => {
     const { container } = render(
       <PageHeader
         title="Imóveis"
-        description="Gerencie seus imóveis."
         actions={<button type="button">Novo</button>}
         className="mb-6"
         role="group"
         aria-label="Cabeçalho"
       />,
     )
-    expect(screen.getByText('Gerencie seus imóveis.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Novo' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Cabeçalho' })).toHaveClass('mb-6')
     await expectNoA11yViolations(container)
@@ -48,25 +46,10 @@ describe('PageHeader on phones', () => {
 })
 
 describe('PageHeaderSkeleton', () => {
-  it('renders title and description bars with custom widths', () => {
-    render(
-      <PageHeaderSkeleton
-        titleWidth="w-24"
-        descriptionWidth="w-80"
-        role="status"
-        aria-label="Carregando"
-      />,
-    )
+  it('renders the title bar with a custom width', () => {
+    render(<PageHeaderSkeleton titleWidth="w-24" role="status" aria-label="Carregando" />)
     const html = screen.getByRole('status', { name: 'Carregando' }).outerHTML
-    expect(html.match(/data-slot="skeleton"/g)).toHaveLength(2)
+    expect(html.match(/data-slot="skeleton"/g)).toHaveLength(1)
     expect(html).toMatch(/h-6 md:h-7 w-24/)
-    expect(html).toMatch(/mt-1 h-4 md:h-5 w-80/)
-  })
-
-  it('hides the description bar when descriptionWidth is null', () => {
-    render(<PageHeaderSkeleton descriptionWidth={null} role="status" aria-label="Carregando" />)
-    expect(
-      screen.getByRole('status', { name: 'Carregando' }).outerHTML.match(/data-slot="skeleton"/g),
-    ).toHaveLength(1)
   })
 })

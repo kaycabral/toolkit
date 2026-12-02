@@ -24,7 +24,6 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
@@ -334,9 +333,16 @@ function ShellNav({
         {sections.map((section, index) => (
           <SidebarGroup
             key={section.label}
-            className={(primaryAction || search) && index === 0 ? 'pt-0' : undefined}
+            // No visible group names (one standard across apps); the name stays for screen readers.
+            role={section.label ? 'group' : undefined}
+            aria-label={section.label || undefined}
+            // Unnamed groups read as one list: same row gap across group borders.
+            className={cn(
+              index > 0 && 'pt-0',
+              index < sections.length - 1 && 'pb-0',
+              (primaryAction || search) && index === 0 && 'pt-0',
+            )}
           >
-            {section.label ? <SidebarGroupLabel>{section.label}</SidebarGroupLabel> : null}
             <SidebarGroupContent>
               <SidebarMenu className={mobile ? 'gap-1' : 'gap-0.5'}>
                 {section.items.map((item) => (

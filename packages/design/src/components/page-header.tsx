@@ -8,8 +8,8 @@ import { Skeleton } from './skeleton'
 
 /**
  * The page's create action, drawn by the header as the Claude app does: a
- * button at the end of the title row on larger screens and the floating pill
- * on phones. `onSelect` for a callback (open a dialog); `render` wraps the
+ * label-only button at the end of the toolbar row (right of the filter, same
+ * height) on larger screens and the floating pill (with its icon) on phones. `onSelect` for a callback (open a dialog); `render` wraps the
  * content in the app's link (`(children) => <Link href="…">{children}</Link>`).
  */
 export type PageHeaderAction = {
@@ -24,8 +24,8 @@ export type PageHeaderAction = {
   disabledReason?: string
 }
 
-function ActionContent({ action }: { action: PageHeaderAction }) {
-  const Icon = action.icon
+function ActionContent({ action, icon }: { action: PageHeaderAction; icon: boolean }) {
+  const Icon = icon ? action.icon : undefined
   return (
     <>
       {Icon ? <Icon aria-hidden /> : null}
@@ -37,11 +37,9 @@ function ActionContent({ action }: { action: PageHeaderAction }) {
 type PageHeaderProps = Omit<React.ComponentProps<'div'>, 'title'> & {
   /** Page title, rendered as the page's `<h1>`. */
   title: React.ReactNode
-  /** Optional supporting copy under the title. */
-  description?: React.ReactNode
-  /** Optional trailing actions (buttons, menus), aligned to the end of the row. */
+  /** Optional trailing actions (buttons, menus), at the end of the toolbar row, before the create action. */
   actions?: React.ReactNode
-  /** The create action: header button on md+, `FloatingAction` on phones. */
+  /** The create action: label-only button at the end of the toolbar row on md+, `FloatingAction` on phones. */
   primaryAction?: PageHeaderAction
   /** Title size: `default` (compact app title) or `display` (Claude's large page title). */
   titleSize?: 'default' | 'display'
@@ -52,13 +50,12 @@ type PageHeaderProps = Omit<React.ComponentProps<'div'>, 'title'> & {
 }
 
 /**
- * Title row of an app page: `<h1>` + optional description on the start side,
+ * Title row of an app page: `<h1>` alone (no subtitle, as Claude) on the start side,
  * optional actions on the end side (wrapping below on narrow screens).
  * Outer spacing is the caller's job — pass it via `className`.
  */
 function PageHeader({
   title,
-  description,
   actions,
   primaryAction,
   titleSize = 'default',
@@ -67,11 +64,31 @@ function PageHeader({
   className,
   ...props
 }: PageHeaderProps) {
-  const content = primaryAction ? <ActionContent action={primaryAction} /> : null
   // A disabled action is a plain (disabled) button, never the app's link.
   const linked = primaryAction?.render !== undefined && primaryAction.disabled !== true
   const hint = primaryAction?.disabled ? primaryAction.disabledReason : undefined
-  const body = linked && primaryAction?.render ? primaryAction.render(content) : content
+  const wrap = (content: React.ReactNode) =>
+    linked && primaryAction?.render ? primaryAction.render(content) : content
+  const end =
+    toolbar || actions || primaryAction ? (
+      <>
+        {toolbar}
+        {actions}
+        {primaryAction ? (
+          // Same height as the toolbar's icon buttons (filter, sort): one row, as Claude.
+          <Button
+            className="max-md:hidden"
+            asChild={linked}
+            aria-keyshortcuts={primaryAction.shortcut}
+            disabled={primaryAction.disabled}
+            title={hint}
+            onClick={primaryAction.onSelect}
+          >
+            {wrap(<ActionContent action={primaryAction} icon={false} />)}
+          </Button>
+        ) : null}
+      </>
+    ) : null
   return (
     <>
       <div
@@ -98,39 +115,18 @@ function PageHeader({
           >
             {title}
           </h1>
-          {description ? (
-            <div
-              data-slot="page-header-description"
-              className="text-muted-foreground mt-1 text-sm md:text-base"
-            >
-              {description}
-            </div>
-          ) : null}
         </div>
-        {actions || primaryAction ? (
-          <div
+        {tabs || end ? (
+          <PageToolbar
             data-slot="page-header-actions"
-            className="flex flex-wrap items-center gap-2 max-md:contents"
+            start={tabs}
+            className={cn(
+              'basis-full md:mt-4',
+              // Phones: only the create action would be left here, and it floats instead.
+              !tabs && !toolbar && !actions && 'max-md:hidden',
+            )}
           >
-            {actions}
-            {primaryAction ? (
-              <Button
-                size="lg"
-                className="max-md:hidden"
-                asChild={linked}
-                aria-keyshortcuts={primaryAction.shortcut}
-                disabled={primaryAction.disabled}
-                title={hint}
-                onClick={primaryAction.onSelect}
-              >
-                {body}
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
-        {tabs || toolbar ? (
-          <PageToolbar start={tabs} className="basis-full md:mt-4">
-            {toolbar}
+            {end}
           </PageToolbar>
         ) : null}
       </div>
@@ -142,7 +138,7 @@ function PageHeader({
           className="disabled:opacity-50"
           onClick={primaryAction.onSelect}
         >
-          {body}
+          {wrap(<ActionContent action={primaryAction} icon />)}
         </FloatingAction>
       ) : null}
     </>
@@ -152,21 +148,13 @@ function PageHeader({
 type PageHeaderSkeletonProps = React.ComponentProps<'div'> & {
   /** Width class of the title bar. */
   titleWidth?: string
-  /** Width class of the description bar; `null` hides it. */
-  descriptionWidth?: string | null
 }
 
-/** Loading placeholder whose dimensions mirror `PageHeader` (title + description). */
-function PageHeaderSkeleton({
-  titleWidth = 'w-40',
-  descriptionWidth = 'w-64',
-  className,
-  ...props
-}: PageHeaderSkeletonProps) {
+/** Loading placeholder whose dimensions mirror `PageHeader` (the title). */
+function PageHeaderSkeleton({ titleWidth = 'w-40', className, ...props }: PageHeaderSkeletonProps) {
   return (
     <div data-slot="page-header-skeleton" className={cn('max-md:hidden', className)} {...props}>
       <Skeleton className={cn('h-6 md:h-7', titleWidth)} />
-      {descriptionWidth ? <Skeleton className={cn('mt-1 h-4 md:h-5', descriptionWidth)} /> : null}
     </div>
   )
 }

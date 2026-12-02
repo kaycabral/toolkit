@@ -1,5 +1,5 @@
 import { expectNoA11yViolations } from '@cbrl/testing/a11y'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -354,7 +354,7 @@ describe('List — toolbar, filters and pagination', () => {
     expect(onSearch).toHaveBeenCalledExactlyOnceWith('maria')
   })
 
-  it('submits when the search icon is clicked', async () => {
+  it('applies after a typing pause, and clears and closes on the X', async () => {
     const onSearch = vi.fn()
     render(
       <List
@@ -364,9 +364,43 @@ describe('List — toolbar, filters and pagination', () => {
         search={{ value: '', onSearch, placeholder: 'Buscar' }}
       />,
     )
-    await userEvent.type(screen.getByRole('searchbox'), 'ze')
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }))
-    expect(onSearch).toHaveBeenCalledExactlyOnceWith('ze')
+    await waitFor(() => expect(screen.getByRole('searchbox')).toHaveFocus())
+    await userEvent.type(screen.getByRole('searchbox'), 'ze')
+    await waitFor(() => expect(onSearch).toHaveBeenCalledExactlyOnceWith('ze'))
+    await userEvent.click(screen.getByRole('button', { name: 'Limpar busca' }))
+    expect(onSearch).toHaveBeenLastCalledWith('')
+    expect(screen.getByRole('search')).not.toHaveAttribute('data-open')
+  })
+
+  it('closes when the query is cleared from outside', () => {
+    const props = { items: customers, getKey: (c: Customer) => c.id, renderItem: renderName }
+    const { rerender } = render(
+      <List {...props} search={{ value: 'ana', onSearch: vi.fn(), placeholder: 'Buscar' }} />,
+    )
+    expect(screen.getByRole('search')).toHaveAttribute('data-open')
+    rerender(<List {...props} search={{ value: '', onSearch: vi.fn(), placeholder: 'Buscar' }} />)
+    expect(screen.getByRole('search')).not.toHaveAttribute('data-open')
+  })
+
+  it('closes on a click outside while empty, and Esc clears', async () => {
+    const onSearch = vi.fn()
+    render(
+      <List
+        items={customers}
+        getKey={(c) => c.id}
+        renderItem={renderName}
+        search={{ value: '', onSearch, placeholder: 'Buscar' }}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }))
+    expect(screen.getByRole('search')).toHaveAttribute('data-open')
+    await userEvent.click(document.body)
+    expect(screen.getByRole('search')).not.toHaveAttribute('data-open')
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }))
+    await userEvent.type(screen.getByRole('searchbox'), 'x{Escape}')
+    expect(screen.getByRole('searchbox')).toHaveValue('')
+    expect(onSearch).not.toHaveBeenCalled()
   })
 
   it('re-syncs the draft when the applied value changes from outside', () => {

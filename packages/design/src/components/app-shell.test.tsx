@@ -188,6 +188,22 @@ describe('AppShell', () => {
     expect(screen.queryByText('Conta do usuário')).not.toBeInTheDocument()
   })
 
+  it('names groups for screen readers only, with no visible heading', () => {
+    render(
+      <AppShell
+        brand={<span>Marca</span>}
+        sections={[...sections, { label: 'Mais', items: sections[0]!.items.slice(0, 1) }]}
+        pathname="/x"
+        renderNavLink={renderNavLink}
+      >
+        <main>x</main>
+      </AppShell>,
+    )
+    expect(screen.getByRole('group', { name: 'Conta' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Mais' })).toBeInTheDocument()
+    expect(screen.queryByText('Conta')).not.toBeInTheDocument()
+  })
+
   it('omits the group label when a section has none', () => {
     render(
       <AppShell

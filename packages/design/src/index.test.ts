@@ -256,6 +256,7 @@ describe('public API surface', () => {
         "ThemeSetting",
         "ThemeToggle",
         "Toaster",
+        "ToolbarSearch",
         "Tooltip",
         "TooltipContent",
         "TooltipProvider",
