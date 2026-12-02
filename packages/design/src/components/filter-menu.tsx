@@ -136,7 +136,7 @@ const keepOpen = (event: Event) => event.preventDefault()
 function multiLabel(filter: FilterMenuMulti, labels: FilterMenuLabels): string {
   if (filter.values.length === 0) return labels.any
   if (filter.values.length > 1) return labels.selected(filter.values.length)
-  const [only = ''] = filter.values
+  const only = filter.values.join('') // exactly one value here
   return filter.options.find((o) => o.value === only)?.label ?? only
 }
 
@@ -255,10 +255,12 @@ function ToggleItem({ filter }: { filter: FilterMenuToggle }) {
 }
 
 /** The value a filter row shows (Claude's "Tipo  Qualquer ›"). */
-function shownValue(filter: FilterMenuFilter, labels: FilterMenuLabels): string {
+function shownValue(
+  filter: FilterMenuChoice | FilterMenuPeriod | FilterMenuMulti,
+  labels: FilterMenuLabels,
+): string {
   if (isPeriod(filter)) return periodState(filter, labels).shown
   if (isMulti(filter)) return multiLabel(filter, labels)
-  if (isToggle(filter)) return ''
   return choiceLabel(filter)
 }
 

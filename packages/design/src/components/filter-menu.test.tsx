@@ -287,4 +287,33 @@ describe('FilterMenu on phones', () => {
     await user.click(screen.getByRole('menuitemcheckbox', { name: /Fixados/ }))
     expect(onPinned).toHaveBeenCalledWith(true)
   })
+
+  it('opens the custom range dialog from the period drill', async () => {
+    const user = userEvent.setup()
+    renderPhone()
+    await user.click(
+      within(screen.getByRole('banner')).getByRole('button', { name: 'Filtros (1)' }),
+    )
+    await user.click(screen.getByRole('menuitem', { name: /^Período/ }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'Personalizado…' }))
+    expect(await screen.findByRole('dialog', { name: 'Período' })).toBeInTheDocument()
+  })
+})
+
+describe('FilterMenu toggle without description', () => {
+  it('renders just the label', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(
+      <FilterMenu
+        activeCount={0}
+        onClear={vi.fn()}
+        layout="flat"
+        filters={[{ key: 'p', kind: 'toggle', label: 'Fixados', checked: false, onChange }]}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Filtros' }))
+    await user.click(screen.getByRole('menuitemcheckbox', { name: 'Fixados' }))
+    expect(onChange).toHaveBeenCalledWith(true)
+  })
 })
