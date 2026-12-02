@@ -47,7 +47,12 @@ export {
   type GroupedListProps,
 } from './components/grouped-list'
 export { MobileHeader, type MobileHeaderProps } from './components/mobile-header'
-export { SearchInput, type SearchInputProps } from './components/search-input'
+export {
+  SearchInput,
+  ToolbarSearch,
+  type SearchInputProps,
+  type ToolbarSearchProps,
+} from './components/search-input'
 export {
   type SettingsAppearanceLabels,
   type SettingsSignOut,

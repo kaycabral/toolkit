@@ -1,0 +1,27 @@
+---
+title: Busca
+description: O único campo de busca do DS — SearchInput e o ToolbarSearch das listas.
+---
+
+import { ToolbarSearchExample } from '@/components/examples/search'
+
+Como no Claude, a busca de uma lista é um ícone na toolbar, ao lado do filtro. Clicar abre o campo já
+com o cursor; clicar fora fecha enquanto está vazio; o "X" (ou Esc) limpa e fecha. A busca aplica um
+instante depois de parar de digitar, ou no Enter. No celular o campo fica sempre visível.
+
+<Preview>
+  <ToolbarSearchExample />
+</Preview>
+
+```tsx
+import { ToolbarSearch } from '@cbrl/design'
+
+;<ToolbarSearch value={query} onSearch={setQuery} placeholder="Buscar clientes" />
+```
+
+`value` é a busca aplicada (ex.: um parâmetro da URL). Se ela muda por fora — "Limpar busca" no
+`EmptyState`, navegação — o campo acompanha e fecha quando fica vazio. A `List` já desenha o
+`ToolbarSearch` pela prop `search`.
+
+`SearchInput` é o campo em si (lupa, fundo suave, "X" opcional com `onClear`). Use-o direto só fora
+de listas, por exemplo dentro de um `Command`; nas listas, use sempre o `ToolbarSearch`.

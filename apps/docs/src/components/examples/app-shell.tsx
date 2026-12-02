@@ -61,7 +61,7 @@ export function AppShellExample() {
         }
       >
         <Main>
-          <PageHeader title={current?.label ?? 'Painel'} description="Conteúdo da rota atual." />
+          <PageHeader title={current?.label ?? 'Painel'} />
         </Main>
       </AppShell>
     </div>

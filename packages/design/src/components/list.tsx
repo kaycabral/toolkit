@@ -1,16 +1,15 @@
 'use client'
 
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Search } from 'lucide-react'
 import { Slot } from 'radix-ui'
 import * as React from 'react'
 
 import { cn } from '../lib/cn'
 import { EmptyState, type EmptyStateProps } from './empty-state'
-import { InputGroup, InputGroupAddon, InputGroupInput } from './input-group'
 import { listItemVariants } from './list-item-variants'
 import { OverlayLinkRow } from './list-overlay-link-row'
 import { Pagination, type PaginationProps } from './pagination'
+import { ToolbarSearch } from './search-input'
 import { Select, SelectContent, SelectItem, SelectTrigger } from './select'
 import { Skeleton } from './skeleton'
 
@@ -221,17 +220,16 @@ const DEFAULT_FILTER_ALL_VALUE = 'all'
 const DEFAULT_FILTER_ALL_LABEL = 'All'
 
 /**
- * Search box config. Submit-on-Enter: the box keeps its own draft so typing is
- * instant, and only fires `onSearch` when the user presses Enter or clicks the
- * search icon — so a server-side consumer requeries once per search, not per
- * keystroke. `value` is the APPLIED query (e.g. read from a URL param); the
- * draft re-syncs to it whenever it changes from outside (navigation, clear).
+ * Search config, drawn as the DS `ToolbarSearch` (Claude's search icon that
+ * opens the field). `onSearch` fires a moment after typing stops or on Enter.
+ * `value` is the APPLIED query (e.g. read from a URL param); the draft
+ * re-syncs to it whenever it changes from outside (navigation, clear).
  * Provide this config to opt into search; omit it for no search box.
  */
 type ListSearchConfig = {
   /** The currently applied query (source of truth; seeds + re-syncs the draft). */
   value: string
-  /** Fired with the trimmed draft on Enter / search-icon click. */
+  /** Fired with the trimmed text after a typing pause or on Enter. */
   onSearch: (value: string) => void
   /** Placeholder shown in the empty box. */
   placeholder?: string
@@ -439,45 +437,6 @@ function ListSkeleton({
   )
 }
 
-// Search box with submit-on-Enter. Holds a local draft (instant typing) seeded
-// from the applied `value` and re-synced whenever that changes from outside.
-// The leading search icon is the submit button, so both Enter and a click apply
-// the query.
-function ListSearchBox({ value, onSearch, placeholder, ariaLabel }: ListSearchConfig) {
-  const [draft, setDraft] = React.useState(value)
-  React.useEffect(() => {
-    setDraft(value)
-  }, [value])
-
-  const label = ariaLabel ?? placeholder ?? 'Search'
-
-  return (
-    <form
-      role="search"
-      className="w-full sm:max-w-xs"
-      onSubmit={(event) => {
-        event.preventDefault()
-        onSearch(draft.trim())
-      }}
-    >
-      <InputGroup>
-        <InputGroupAddon align="inline-start">
-          <button type="submit" aria-label={label} className="flex items-center">
-            <Search />
-          </button>
-        </InputGroupAddon>
-        <InputGroupInput
-          type="search"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          placeholder={placeholder}
-          aria-label={label}
-        />
-      </InputGroup>
-    </form>
-  )
-}
-
 // Toolbar above the list: an optional search box on the leading edge and an
 // optional cluster of filter dropdowns (+ escape-hatch extras) on the trailing
 // edge. Purely presentational and controlled — it forwards values up via the
@@ -492,49 +451,41 @@ function ListToolbar({
   filters?: readonly ListFilterConfig[]
   toolbarExtra?: React.ReactNode
 }) {
-  const hasFilterCluster = (filters?.length ?? 0) > 0 || toolbarExtra != null
-
   return (
-    <div
-      data-slot="list-toolbar"
-      className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
-    >
-      {search != null ? <ListSearchBox {...search} /> : null}
-
-      {hasFilterCluster ? (
-        <div className="flex shrink-0 items-center gap-2">
-          {filters?.map((filter) => {
-            const allValue = filter.allValue ?? DEFAULT_FILTER_ALL_VALUE
-            const allLabel = filter.allLabel ?? DEFAULT_FILTER_ALL_LABEL
-            const selected = filter.options.find((option) => option.value === filter.value)
-            return (
-              // Facet-filter pattern. The trigger reads as the FIELD NAME at rest
-              // (it's a label, not a dropdown option) and as the chosen value once
-              // picked. The "all / no filter" choice is a separate, explicit
-              // option (`allLabel`) — never the field name, so it's never confused
-              // for one. No stacked label, so every toolbar is one h-8 row that
-              // aligns with the search box (no height flick between pages).
-              // `aria-label` keeps the control named for assistive tech.
-              <Select key={filter.key} value={filter.value} onValueChange={filter.onChange}>
-                <SelectTrigger size="sm" aria-label={filter.label} className="min-w-36">
-                  <span className="truncate">
-                    {filter.value === allValue ? filter.label : (selected?.label ?? filter.label)}
-                  </span>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={allValue}>{allLabel}</SelectItem>
-                  {filter.options.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )
-          })}
-          {toolbarExtra}
-        </div>
+    <div data-slot="list-toolbar" className="flex flex-wrap items-center justify-end gap-2">
+      {search != null ? (
+        <ToolbarSearch
+          value={search.value}
+          onSearch={search.onSearch}
+          placeholder={search.placeholder}
+          label={search.ariaLabel}
+        />
       ) : null}
+      {filters?.map((filter) => {
+        const allValue = filter.allValue ?? DEFAULT_FILTER_ALL_VALUE
+        const allLabel = filter.allLabel ?? DEFAULT_FILTER_ALL_LABEL
+        const selected = filter.options.find((option) => option.value === filter.value)
+        return (
+          // Facet-filter pattern: the trigger reads as the FIELD NAME at rest
+          // and as the chosen value once picked; "all" is its own option.
+          <Select key={filter.key} value={filter.value} onValueChange={filter.onChange}>
+            <SelectTrigger size="sm" aria-label={filter.label} className="min-w-36">
+              <span className="truncate">
+                {filter.value === allValue ? filter.label : (selected?.label ?? filter.label)}
+              </span>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={allValue}>{allLabel}</SelectItem>
+              {filter.options.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )
+      })}
+      {toolbarExtra}
     </div>
   )
 }

@@ -1,25 +1,38 @@
-import { Search } from 'lucide-react'
-import type * as React from 'react'
+'use client'
+
+import { Search, X } from 'lucide-react'
+import * as React from 'react'
 
 import { cn } from '../lib/cn'
+import { Button } from './button'
 
 type SearchInputProps = Omit<React.ComponentProps<'input'>, 'type'> & {
-  /** Classes of the pill wrapper (width, margins); `className` goes to the input. */
+  /** Classes of the wrapper (width, margins); `className` goes to the input. */
   containerClassName?: string
+  /** Shows the clear "X" while there is text; fired when it is pressed. */
+  onClear?: () => void
+  /** Accessible name of the clear button. */
+  clearLabel?: string
 }
 
 /**
- * Pill search field (Claude iOS "Pesquisar"): magnifier, soft fill, 44pt
- * tall on phones and 36px on `md+`. A `type="search"` input, so the
- * platform's clear button and the search keyboard come for free. Give it an
- * `aria-label` (or a visible `Label`).
+ * The one search field of the DS: magnifier, soft fill, optional clear "X".
+ * A pill 44pt tall on phones (Claude iOS "Pesquisar") and a toolbar-height
+ * box on `md+` (Claude web). Give it an `aria-label` (or a visible `Label`).
  */
-function SearchInput({ className, containerClassName, ...props }: SearchInputProps) {
+function SearchInput({
+  className,
+  containerClassName,
+  onClear,
+  clearLabel = 'Limpar busca',
+  ...props
+}: SearchInputProps) {
+  const filled = props.value !== undefined && props.value !== ''
   return (
     <div
       data-slot="search-input"
       className={cn(
-        'bg-muted text-muted-foreground focus-within:ring-ring/50 flex h-11 w-full items-center gap-2 rounded-full px-4 focus-within:ring-3 md:h-9 md:px-3',
+        'bg-muted text-muted-foreground focus-within:ring-interactive/50 flex h-11 w-full items-center gap-2 rounded-full px-4 focus-within:ring-2 md:h-8 md:rounded-md md:px-2.5',
         containerClassName,
       )}
     >
@@ -27,13 +40,132 @@ function SearchInput({ className, containerClassName, ...props }: SearchInputPro
       <input
         type="search"
         className={cn(
-          'text-foreground placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent text-base outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm [&::-webkit-search-decoration]:appearance-none',
+          'text-foreground placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent text-base outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none',
           className,
         )}
         {...props}
       />
+      {onClear && filled ? (
+        <button
+          type="button"
+          aria-label={clearLabel}
+          onClick={onClear}
+          className="hover:text-foreground flex shrink-0 items-center rounded-sm outline-none focus-visible:ring-2"
+        >
+          <X aria-hidden className="size-5 md:size-4" />
+        </button>
+      ) : null}
     </div>
   )
 }
 
-export { SearchInput, type SearchInputProps }
+type ToolbarSearchProps = {
+  /** The applied query (e.g. a URL param); the draft re-syncs when it changes from outside. */
+  value: string
+  /** Fired with the trimmed text a moment after typing stops, or at once on Enter. */
+  onSearch: (value: string) => void
+  placeholder?: string
+  /** Accessible name of the box and of the desktop icon (defaults to the placeholder, then "Buscar"). */
+  label?: string
+  clearLabel?: string
+  /** Typing pause before searching, in ms. */
+  delay?: number
+  className?: string
+}
+
+/**
+ * A list's search, as Claude: on `md+` an icon button that opens the field
+ * with the cursor in it; a click outside closes it while empty; the "X" (or
+ * Esc) clears and closes. Phones always show the pill. The query applies a
+ * moment after typing stops, or on Enter.
+ */
+function ToolbarSearch({
+  value,
+  onSearch,
+  placeholder,
+  label,
+  clearLabel,
+  delay = 300,
+  className,
+}: ToolbarSearchProps) {
+  const name = label ?? placeholder ?? 'Buscar'
+  const [draft, setDraft] = React.useState(value)
+  const [open, setOpen] = React.useState(value !== '')
+  const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const input = React.useRef<HTMLInputElement>(null)
+  const applied = React.useRef(value)
+
+  React.useEffect(() => {
+    applied.current = value
+    setDraft(value)
+    // Cleared from outside (e.g. an empty state's "clear filters"): close too.
+    if (value !== '') setOpen(true)
+    else if (document.activeElement !== input.current) setOpen(false)
+  }, [value])
+  React.useEffect(() => () => clearTimeout(timer.current), [])
+
+  const apply = (next: string) => {
+    clearTimeout(timer.current)
+    const trimmed = next.trim()
+    if (trimmed === applied.current) return
+    applied.current = trimmed
+    onSearch(trimmed)
+  }
+  const clear = () => {
+    setDraft('')
+    apply('')
+    setOpen(false)
+  }
+
+  return (
+    <form
+      role="search"
+      aria-label={name}
+      data-slot="toolbar-search"
+      data-open={open || undefined}
+      className={cn('max-md:w-full', className)}
+      onSubmit={(event) => {
+        event.preventDefault()
+        apply(draft)
+      }}
+      onBlur={(event) => {
+        if (draft === '' && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+      }}
+    >
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label={name}
+        className={cn('max-md:hidden', open && 'hidden')}
+        onClick={() => {
+          setOpen(true)
+          // Open with the cursor in the box, as Claude.
+          requestAnimationFrame(() => input.current?.focus())
+        }}
+      >
+        <Search />
+      </Button>
+      <SearchInput
+        ref={input}
+        value={draft}
+        placeholder={placeholder}
+        aria-label={name}
+        clearLabel={clearLabel}
+        containerClassName={cn('md:w-72', !open && 'md:hidden')}
+        onClear={clear}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') clear()
+        }}
+        onChange={(event) => {
+          const next = event.target.value
+          setDraft(next)
+          clearTimeout(timer.current)
+          timer.current = setTimeout(() => apply(next), delay)
+        }}
+      />
+    </form>
+  )
+}
+
+export { SearchInput, ToolbarSearch, type SearchInputProps, type ToolbarSearchProps }
