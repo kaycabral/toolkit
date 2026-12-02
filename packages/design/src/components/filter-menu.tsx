@@ -490,7 +490,7 @@ export function FilterMenu({
             size="icon"
             data-active={active || undefined}
             // While filtered the icon takes the interactive blue, as Claude.
-            className="data-active:bg-interactive/10 data-active:text-interactive max-md:hidden"
+            className="data-active:bg-interactive/10 data-active:text-interactive data-active:hover:text-interactive data-active:aria-expanded:text-interactive max-md:hidden"
             aria-label={name}
           >
             <ListFilter />
