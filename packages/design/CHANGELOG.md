@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.30.0
+
+### Minor Changes
+
+- [#170](https://github.com/kaycabral/toolkit/pull/170) [`9ebb1e2`](https://github.com/kaycabral/toolkit/commit/9ebb1e2379776be219f17221cb10724a50f11ae5) Thanks [@kaycabral](https://github.com/kaycabral)! - Add `SwatchPicker`/`IconPicker`, `Prose`, `CodeBlock` and `SocialButton`; menu checks use the interactive accent and submenu chevrons are muted.
+
 ## 0.29.0
 
 ### Minor Changes
