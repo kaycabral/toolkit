@@ -139,6 +139,7 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './components/dropdown-menu'
+export { Dropzone, type DropzoneProps, type DropzoneRejection } from './components/dropzone'
 export {
   EmptyState,
   type EmptyStateProps,
