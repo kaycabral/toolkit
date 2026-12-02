@@ -192,7 +192,7 @@ describe('AppShell', () => {
     render(
       <AppShell
         brand={<span>Marca</span>}
-        sections={sections}
+        sections={[...sections, { label: 'Mais', items: sections[0]!.items.slice(0, 1) }]}
         pathname="/x"
         renderNavLink={renderNavLink}
       >
@@ -200,6 +200,7 @@ describe('AppShell', () => {
       </AppShell>,
     )
     expect(screen.getByRole('group', { name: 'Conta' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Mais' })).toBeInTheDocument()
     expect(screen.queryByText('Conta')).not.toBeInTheDocument()
   })
 
