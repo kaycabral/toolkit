@@ -17,15 +17,15 @@ type AuthSplitScreenProps = React.ComponentProps<'div'> & {
 }
 
 /**
- * Full-screen authentication layout: a top bar with the brand, an entry column
- * (headline, providers card) and, from `md` up, a decorative inset panel.
+ * Full-screen authentication layout after claude.ai: a top bar with the brand,
+ * the entry column and, from `lg` up, a decorative media panel.
  *
- * The panel is gated by CSS (`hidden md:flex`), so `md` (768px) is where the
- * split turns ON — below it the entry column stands alone, centered. jsdom
- * cannot evaluate media queries, so that direction is proven by the E2E specs
- * that drive real 390px and 768px viewports. CSS rather than `useIsMobile()`:
- * only decoration sits on that seam, so no `'use client'` and no
- * post-hydration flash.
+ * Breakpoints are CSS-only (no `'use client'`, no hydration flash):
+ * - below `lg` (1024px) the panel is hidden and the entry column stands alone;
+ * - from `lg` to `xl` the panel stacks under the entry column;
+ * - from `xl` (1280px) the two sit side by side.
+ * The panel keeps a 4:5 portrait ratio and, side by side, its width follows the
+ * viewport height, so it barely resizes with the window width.
  */
 function AuthSplitScreen({
   visual,
@@ -44,30 +44,34 @@ function AuthSplitScreen({
       {brand || headerAction ? (
         <header
           data-slot="auth-split-screen-header"
-          className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5 md:px-10"
+          className="mx-auto flex w-full max-w-[90rem] items-center justify-between px-6 py-5 md:px-10"
         >
           <div>{brand}</div>
           {headerAction ? <div>{headerAction}</div> : null}
         </header>
       ) : null}
-      <div className="mx-auto flex w-full max-w-6xl flex-1 gap-10 px-6 pb-8 md:px-10">
+      <div
+        className={cn(
+          'mx-auto grid w-full max-w-[90rem] flex-1 grid-cols-1 gap-4 px-6 pb-8 md:px-10',
+          visual ? 'xl:grid-cols-2' : null,
+        )}
+      >
         <main
           data-slot="auth-split-screen-content"
-          className={cn(
-            'flex w-full flex-col items-center justify-center py-10',
-            visual ? 'md:w-1/2' : null,
-          )}
+          className="flex w-full flex-col items-center justify-center py-10"
         >
           <div className="w-full max-w-md">{children}</div>
         </main>
         {visual ? (
           <div
             data-slot="auth-split-screen-visual"
-            data-visible-from="md"
+            data-visible-from="lg"
             aria-hidden="true"
-            className="bg-muted relative my-4 hidden max-h-[46rem] w-1/2 self-center overflow-hidden rounded-3xl md:flex md:aspect-[4/5] md:items-center md:justify-center"
+            className="hidden w-full items-center justify-center lg:flex"
           >
-            {visual}
+            <div className="bg-muted relative mb-8 flex aspect-[4/5] w-full max-w-xl items-center justify-center overflow-hidden rounded-2xl xl:max-w-[calc((100svh-9rem)*4/5)]">
+              {visual}
+            </div>
           </div>
         ) : null}
       </div>
