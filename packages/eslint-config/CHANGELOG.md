@@ -1,5 +1,11 @@
 # @cbrl/eslint-config
 
+## 0.4.0
+
+### Minor Changes
+
+- [#164](https://github.com/kaycabral/toolkit/pull/164) [`72b0c72`](https://github.com/kaycabral/toolkit/commit/72b0c72208c8c35de470100401b5f0f9b38ed3da) Thanks [@kaycabral](https://github.com/kaycabral)! - New `cbrl/no-design-drift` rule (on by default for `.tsx` via the `designConformance` layer): bans Tailwind palette colors, arbitrary colors and arbitrary font sizes in class strings (`className`, `cn`/`clsx`/`cva`/`twMerge`). Use @cbrl/design tokens and the type scale; raw brand/data colors belong in `.ts` data modules. Existing violations can be grandfathered with ESLint bulk suppressions.
+
 ## 0.3.0
 
 ### Minor Changes
