@@ -59,6 +59,16 @@ describe('AuthSplitScreen', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 
+  it('applies the container width to the top bar', () => {
+    render(
+      <AuthSplitScreen brand={<span>Marca</span>} containerClassName="max-w-7xl px-6">
+        entrada
+      </AuthSplitScreen>,
+    )
+    expect(screen.getByRole('banner')).toHaveClass('max-w-7xl', 'px-6')
+    expect(screen.getByRole('banner')).not.toHaveClass('max-w-[90rem]')
+  })
+
   it('renders no top bar without brand or action', () => {
     render(<AuthSplitScreen>entrada</AuthSplitScreen>)
     expect(screen.queryByRole('banner')).not.toBeInTheDocument()
