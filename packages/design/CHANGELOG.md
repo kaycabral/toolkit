@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.36.0
+
+### Minor Changes
+
+- [#191](https://github.com/kaycabral/toolkit/pull/191) [`2e31379`](https://github.com/kaycabral/toolkit/commit/2e31379844644c345b391a3ea97681d7ec1dcedb) Thanks [@kaycabral](https://github.com/kaycabral)! - Claude-style list chrome: `ToolbarSearch` (search icon that opens the field, debounce or Enter, X clears and closes) is the one search of the DS and drives `List` search; `PageHeader` actions move to the end of the toolbar row, label-only, and the header drops `description` (and `PageHeaderSkeleton` its `descriptionWidth`); `AppShell` hides group names and draws the nav as one list.
+
 ## 0.35.0
 
 ### Minor Changes
