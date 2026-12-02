@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.37.0
+
+### Minor Changes
+
+- [#193](https://github.com/kaycabral/toolkit/pull/193) [`87a1e07`](https://github.com/kaycabral/toolkit/commit/87a1e07a228a002c55724477890a93f0547c2a59) Thanks [@kaycabral](https://github.com/kaycabral)! - `AuthSplitScreen`: Claude-style layout — optional top bar (`brand`, `headerAction`), entry column up to `max-w-md`, and the visual as an inset rounded panel instead of a full-bleed half.
+
 ## 0.36.0
 
 ### Minor Changes
