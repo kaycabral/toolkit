@@ -91,7 +91,8 @@ export type FilterMenuToggle = {
   onChange: (checked: boolean) => void
 }
 
-export type FilterMenuFilter = FilterMenuChoice | FilterMenuPeriod | FilterMenuMulti | FilterMenuToggle
+export type FilterMenuFilter =
+  FilterMenuChoice | FilterMenuPeriod | FilterMenuMulti | FilterMenuToggle
 
 export type FilterMenuLabels = {
   trigger: string

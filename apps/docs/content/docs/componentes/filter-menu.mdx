@@ -37,14 +37,14 @@ No celular os dois layouts abrem do botão redondo da app bar, com cada filtro e
 
 ## API
 
-| Prop          | Tipo                        | Descrição                                               |
-| ------------- | --------------------------- | ------------------------------------------------------- |
-| `filters`     | `FilterMenuFilter[]`        | Escolhas, múltiplas, períodos e liga/desliga (abaixo).  |
-| `activeCount` | `number`                    | Quantos filtros estão ativos: ícone azul e "Limpar".    |
-| `onClear`     | `() => void`                | Zera todos os filtros.                                  |
-| `layout`      | `'submenu' \| 'flat'`       | Apresentação no desktop (padrão `submenu`).             |
-| `leading`     | `ReactNode`                 | Itens antes dos filtros (ex.: "Selecionar").            |
-| `labels`      | `Partial<FilterMenuLabels>` | Textos do menu (padrão em pt-BR).                       |
+| Prop          | Tipo                        | Descrição                                              |
+| ------------- | --------------------------- | ------------------------------------------------------ |
+| `filters`     | `FilterMenuFilter[]`        | Escolhas, múltiplas, períodos e liga/desliga (abaixo). |
+| `activeCount` | `number`                    | Quantos filtros estão ativos: ícone azul e "Limpar".   |
+| `onClear`     | `() => void`                | Zera todos os filtros.                                 |
+| `layout`      | `'submenu' \| 'flat'`       | Apresentação no desktop (padrão `submenu`).            |
+| `leading`     | `ReactNode`                 | Itens antes dos filtros (ex.: "Selecionar").           |
+| `labels`      | `Partial<FilterMenuLabels>` | Textos do menu (padrão em pt-BR).                      |
 
 - **Escolha** (`FilterMenuChoice`): `key`, `label`, `value`, `options` (`{ value, label, group? }`),
   `onChange(value)`. `''` é a opção "todos".

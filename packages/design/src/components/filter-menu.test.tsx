@@ -167,7 +167,9 @@ describe('FilterMenu on larger screens (submenu)', () => {
       await openSub(user, /^Período/)
     }
     await open()
-    expect(screen.getByRole('menuitem', { name: /Período\s*02\/01|2026-01-02/ })).toBeInTheDocument()
+    expect(
+      screen.getByRole('menuitem', { name: /Período\s*02\/01|2026-01-02/ }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('menuitemradio', { name: 'Personalizado…' })).toBeChecked()
     await choose(user, 'menuitemradio', 'Este mês')
     expect(onPeriod).toHaveBeenLastCalledWith('2026-12-01', '2026-12-31')
@@ -279,7 +281,9 @@ describe('FilterMenu on phones', () => {
   it('toggles a row in place', async () => {
     const user = userEvent.setup()
     const { onPinned } = renderPhone()
-    await user.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Filtros (1)' }))
+    await user.click(
+      within(screen.getByRole('banner')).getByRole('button', { name: 'Filtros (1)' }),
+    )
     await user.click(screen.getByRole('menuitemcheckbox', { name: /Fixados/ }))
     expect(onPinned).toHaveBeenCalledWith(true)
   })

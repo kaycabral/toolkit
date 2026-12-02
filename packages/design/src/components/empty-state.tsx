@@ -177,8 +177,10 @@ function EmptyState({
           {title}
         </p>
         {description ? (
-          <p data-slot="empty-state-description"
-            className={cn(typographyVariants({ variant: 'muted' }), 'text-balance')}>
+          <p
+            data-slot="empty-state-description"
+            className={cn(typographyVariants({ variant: 'muted' }), 'text-balance')}
+          >
             {description}
           </p>
         ) : null}

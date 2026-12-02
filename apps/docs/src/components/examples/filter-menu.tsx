@@ -14,7 +14,13 @@ type Item = {
 
 const ITEMS: Item[] = [
   { name: 'Plano do trimestre', owner: 'me', type: 'doc', opened: '2026-12-01', pinned: true },
-  { name: 'Apresentação de vendas', owner: 'team', type: 'slides', opened: '2026-11-20', pinned: false },
+  {
+    name: 'Apresentação de vendas',
+    owner: 'team',
+    type: 'slides',
+    opened: '2026-11-20',
+    pinned: false,
+  },
   { name: 'Orçamento 2027', owner: 'me', type: 'sheet', opened: '2026-10-05', pinned: false },
 ]
 
