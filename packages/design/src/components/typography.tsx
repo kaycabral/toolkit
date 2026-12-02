@@ -15,11 +15,11 @@ const typographyVariants = cva('', {
       h3: 'scroll-m-20 text-2xl font-semibold tracking-tight',
       h4: 'scroll-m-20 text-xl font-semibold tracking-tight',
       // Page title — the app convention (smaller than shadcn's h1).
-      pageTitle: 'font-display text-display font-normal tracking-tight',
+      pageTitle: 'font-display text-display font-semibold tracking-tight',
       // Compact screen/card title (confirmation cards, dialogs, panels).
       title: 'text-title font-semibold tracking-tight',
       // Large serif display (login greeting, empty-state hero), as in Claude.
-      hero: 'font-display text-hero font-normal tracking-tight text-balance',
+      hero: 'font-display text-hero font-semibold tracking-tight text-balance',
       p: 'leading-7 [&:not(:first-child)]:mt-6',
       blockquote: 'mt-6 border-l-2 pl-6 italic',
       lead: 'text-muted-foreground text-xl',
