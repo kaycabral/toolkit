@@ -53,6 +53,12 @@ describe('AuthSplitScreen', () => {
     expect(screen.getByRole('main')).not.toHaveTextContent('Marca')
   })
 
+  it('renders the top bar with only the brand', () => {
+    render(<AuthSplitScreen brand={<span>Marca</span>}>entrada</AuthSplitScreen>)
+    expect(screen.getByRole('banner')).toHaveTextContent('Marca')
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
   it('renders no top bar without brand or action', () => {
     render(<AuthSplitScreen>entrada</AuthSplitScreen>)
     expect(screen.queryByRole('banner')).not.toBeInTheDocument()
