@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.37.1
+
+### Patch Changes
+
+- [#195](https://github.com/kaycabral/toolkit/pull/195) [`93600da`](https://github.com/kaycabral/toolkit/commit/93600da16d60efe36efb461f468a1cc9bc74c5fd) Thanks [@kaycabral](https://github.com/kaycabral)! - `AuthSplitScreen` follows claude.ai's breakpoints: panel hidden below `lg`, stacked under the form from `lg`, side by side from `xl`, in a 4:5 frame sized by the viewport height.
+
 ## 0.37.0
 
 ### Minor Changes
