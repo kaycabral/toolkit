@@ -240,7 +240,21 @@ export {
 } from './components/account-settings'
 export { Banner, BannerDescription, BannerTitle, bannerVariants } from './components/banner'
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from './components/collapsible'
+export {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandFooter,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+  useCommandShortcut,
+} from './components/command'
 export { Divider } from './components/divider'
+export { ItemCard, type ItemCardProps } from './components/item-card'
 export { Kbd, KbdGroup } from './components/kbd'
 export { Popover, PopoverContent, PopoverTrigger } from './components/popover'
 export { RadioCard, RadioCardGroup } from './components/radio-card'
@@ -309,6 +323,14 @@ export {
   type AppToolbarLabels,
 } from './components/sidebar-peek'
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip'
+export {
+  SortMenu,
+  ViewToggle,
+  type SortMenuProps,
+  type SortOption,
+  type ViewMode,
+  type ViewToggleProps,
+} from './components/view-options'
 export {
   useAutosaveForm,
   type AutosaveFormOptions,
