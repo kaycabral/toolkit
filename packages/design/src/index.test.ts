@@ -109,6 +109,7 @@ describe('public API surface', () => {
         "DropdownMenuSubContent",
         "DropdownMenuSubTrigger",
         "DropdownMenuTrigger",
+        "Dropzone",
         "EmptyState",
         "Field",
         "FieldContent",

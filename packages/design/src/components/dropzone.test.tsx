@@ -1,0 +1,105 @@
+import { expectNoA11yViolations } from '@cbrl/testing/a11y'
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+
+import { Dropzone } from './dropzone'
+
+const png = new File(['x'], 'foto.png', { type: 'image/png' })
+const pdf = new File(['x'], 'Contrato.PDF', { type: 'application/pdf' })
+const big = new File(['x'.repeat(20)], 'grande.png', { type: 'image/png' })
+
+describe('Dropzone', () => {
+  it('opens the picker from the keyboard and delivers picked files', async () => {
+    const onFiles = vi.fn()
+    render(<Dropzone onFiles={onFiles} />)
+    const input = screen.getByLabelText('Selecionar arquivos')
+    const click = vi.spyOn(input, 'click')
+    screen.getByRole('button', { name: /arraste arquivos/i }).focus()
+    await userEvent.keyboard('{Enter}')
+    expect(click).toHaveBeenCalled()
+    await userEvent.upload(input, png)
+    expect(onFiles).toHaveBeenCalledWith([png], [])
+    expect(input).toHaveValue('')
+  })
+
+  it('filters by accept, size and count', () => {
+    const onFiles = vi.fn()
+    render(
+      <Dropzone onFiles={onFiles} accept="image/*, .pdf, text/plain" maxSize={10}>
+        Enviar
+      </Dropzone>,
+    )
+    const txt = new File(['x'], 'a.txt', { type: 'text/plain' })
+    const zip = new File(['x'], 'a.zip', { type: 'application/zip' })
+    fireEvent.drop(screen.getByRole('button', { name: 'Enviar' }), {
+      dataTransfer: { files: [png, pdf, big, zip, txt] },
+    })
+    expect(onFiles).toHaveBeenCalledWith(
+      [png],
+      [
+        { file: pdf, reason: 'count' },
+        { file: big, reason: 'size' },
+        { file: zip, reason: 'type' },
+        { file: txt, reason: 'count' },
+      ],
+    )
+  })
+
+  it('accepts several files when multiple', () => {
+    const onFiles = vi.fn()
+    render(<Dropzone onFiles={onFiles} multiple accept=".pdf,image/png" />)
+    fireEvent.drop(screen.getByRole('button'), { dataTransfer: { files: [png, pdf] } })
+    expect(onFiles).toHaveBeenCalledWith([png, pdf], [])
+  })
+
+  it('treats a drop without files as empty', () => {
+    const onFiles = vi.fn()
+    render(<Dropzone onFiles={onFiles} />)
+    fireEvent.drop(screen.getByRole('button'), { dataTransfer: { files: null } })
+    expect(onFiles).toHaveBeenCalledWith([], [])
+  })
+
+  it('shows the drag-over state until the pointer leaves', () => {
+    render(<Dropzone onFiles={vi.fn()} />)
+    const zone = screen.getByRole('button')
+    fireEvent.dragLeave(zone)
+    fireEvent.dragEnter(zone)
+    fireEvent.dragEnter(zone)
+    fireEvent.dragOver(zone)
+    expect(zone).toHaveAttribute('data-dragging', 'true')
+    fireEvent.dragLeave(zone)
+    expect(zone).toHaveAttribute('data-dragging', 'true')
+    fireEvent.dragLeave(zone)
+    expect(zone).not.toHaveAttribute('data-dragging')
+  })
+
+  it('ignores drags and drops when disabled', () => {
+    const onFiles = vi.fn()
+    render(<Dropzone onFiles={onFiles} disabled />)
+    const zone = screen.getByRole('button')
+    fireEvent.dragEnter(zone)
+    expect(zone).not.toHaveAttribute('data-dragging')
+    fireEvent.drop(zone, { dataTransfer: { files: [png] } })
+    expect(onFiles).not.toHaveBeenCalled()
+  })
+
+  it('links the hint and error and marks the zone invalid', () => {
+    render(<Dropzone onFiles={vi.fn()} hint="PNG até 5 MB" error="Arquivo grande demais" />)
+    const zone = screen.getByRole('button')
+    expect(zone).toHaveAccessibleDescription('PNG até 5 MB Arquivo grande demais')
+    expect(zone).toHaveAttribute('data-invalid', 'true')
+  })
+
+  it('has no description or invalid state by default', () => {
+    render(<Dropzone onFiles={vi.fn()} />)
+    const zone = screen.getByRole('button')
+    expect(zone).not.toHaveAttribute('aria-describedby')
+    expect(zone).not.toHaveAttribute('data-invalid')
+  })
+
+  it('has no accessibility violations', async () => {
+    const { container } = render(<Dropzone onFiles={vi.fn()} hint="PNG até 5 MB" error="Erro" />)
+    await expectNoA11yViolations(container)
+  })
+})

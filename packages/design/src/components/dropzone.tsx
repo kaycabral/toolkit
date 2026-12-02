@@ -1,0 +1,151 @@
+'use client'
+
+import { UploadIcon } from 'lucide-react'
+import * as React from 'react'
+
+import { cn } from '../lib/cn'
+
+type DropzoneRejection = { file: File; reason: 'type' | 'size' | 'count' }
+
+type DropzoneProps = Omit<React.ComponentProps<'button'>, 'onDrop' | 'type' | 'children'> & {
+  /** Same syntax as `<input accept>`: MIME types, `image/*` wildcards, `.ext`. */
+  accept?: string
+  multiple?: boolean
+  /** Largest accepted file, in bytes. */
+  maxSize?: number
+  /** Called with the accepted files and the ones filtered out (with why). */
+  onFiles: (files: File[], rejected: DropzoneRejection[]) => void
+  /** Main line; defaults to a pt-BR call to action. */
+  children?: React.ReactNode
+  /** Secondary line (formats, size limit), linked via `aria-describedby`. */
+  hint?: React.ReactNode
+  /** Error message; marks the zone invalid and is announced with the hint. */
+  error?: React.ReactNode
+}
+
+function matchesAccept(file: File, accept: string | undefined): boolean {
+  if (!accept) return true
+  const name = file.name.toLowerCase()
+  const type = file.type.toLowerCase()
+  return accept
+    .split(',')
+    .map((rule) => rule.trim().toLowerCase())
+    .some((rule) => {
+      if (rule.startsWith('.')) return name.endsWith(rule)
+      if (rule.endsWith('/*')) return type.startsWith(rule.slice(0, -1))
+      return type === rule
+    })
+}
+
+function partition(
+  list: File[],
+  { accept, maxSize, multiple }: Pick<DropzoneProps, 'accept' | 'maxSize' | 'multiple'>,
+) {
+  const files: File[] = []
+  const rejected: DropzoneRejection[] = []
+  for (const file of list) {
+    if (!matchesAccept(file, accept)) rejected.push({ file, reason: 'type' })
+    else if (maxSize !== undefined && file.size > maxSize) rejected.push({ file, reason: 'size' })
+    else if (!multiple && files.length > 0) rejected.push({ file, reason: 'count' })
+    else files.push(file)
+  }
+  return { files, rejected }
+}
+
+/**
+ * File drop area: drag files onto it or activate it (click, Enter, Space) to
+ * open the file picker. Files are filtered by `accept`, `maxSize` and
+ * `multiple` before `onFiles`.
+ */
+function Dropzone({
+  accept,
+  multiple = false,
+  maxSize,
+  onFiles,
+  disabled,
+  hint,
+  error,
+  children,
+  className,
+  ...props
+}: DropzoneProps) {
+  const inputRef = React.useRef<HTMLInputElement>(null)
+  const depth = React.useRef(0)
+  const [dragging, setDragging] = React.useState(false)
+  const hintId = React.useId()
+  const errorId = React.useId()
+  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ')
+
+  const deliver = (list: FileList | null) => {
+    const { files, rejected } = partition(Array.from(list ?? []), { accept, maxSize, multiple })
+    onFiles(files, rejected)
+  }
+
+  const onDragEnter = (event: React.DragEvent) => {
+    event.preventDefault()
+    if (disabled) return
+    depth.current += 1
+    setDragging(true)
+  }
+  const onDragLeave = () => {
+    depth.current = Math.max(0, depth.current - 1)
+    if (depth.current === 0) setDragging(false)
+  }
+  const onDrop = (event: React.DragEvent) => {
+    event.preventDefault()
+    depth.current = 0
+    setDragging(false)
+    if (!disabled) deliver(event.dataTransfer.files)
+  }
+
+  return (
+    <div data-slot="dropzone" className={cn('grid gap-1.5', className)}>
+      <button
+        type="button"
+        data-slot="dropzone-area"
+        data-dragging={dragging || undefined}
+        disabled={disabled}
+        data-invalid={error ? true : undefined}
+        aria-describedby={describedBy || undefined}
+        onClick={() => inputRef.current?.click()}
+        onDragEnter={onDragEnter}
+        onDragOver={(event) => event.preventDefault()}
+        onDragLeave={onDragLeave}
+        onDrop={onDrop}
+        className="border-input text-muted-foreground hover:bg-accent/50 focus-visible:border-ring focus-visible:ring-ring/50 data-invalid:border-destructive data-dragging:border-interactive data-dragging:bg-interactive/5 data-dragging:text-interactive flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-6 text-center text-ui transition-colors outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50"
+        {...props}
+      >
+        <UploadIcon aria-hidden className="size-5" />
+        <span className="text-foreground font-medium">
+          {children ?? 'Arraste arquivos aqui ou clique para selecionar'}
+        </span>
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        aria-label="Selecionar arquivos"
+        hidden
+        tabIndex={-1}
+        accept={accept}
+        multiple={multiple}
+        disabled={disabled}
+        onChange={(event) => {
+          deliver(event.target.files)
+          event.target.value = ''
+        }}
+      />
+      {hint ? (
+        <p id={hintId} data-slot="dropzone-hint" className="text-muted-foreground text-xs">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={errorId} data-slot="dropzone-error" className="text-destructive text-xs">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+export { Dropzone, type DropzoneProps, type DropzoneRejection }
