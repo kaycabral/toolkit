@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.27.0
+
+### Minor Changes
+
+- [#155](https://github.com/kaycabral/toolkit/pull/155) [`ab41169`](https://github.com/kaycabral/toolkit/commit/ab4116941f084c4685afced2b1700ad7bee5b081) Thanks [@kaycabral](https://github.com/kaycabral)! - Selection and links follow the `interactive` accent (as in Claude): `Button`/`Badge` `link` variants, checked `Checkbox` and `RadioGroup`, selected/range days in `Calendar` and `HighlightedTextarea` marks. `primary` stays for the main CTA. New `Typography` `section` variant (small h3 heading). `Banner` documents overriding `role` for non-announced content.
+
 ## 0.26.0
 
 ### Minor Changes
