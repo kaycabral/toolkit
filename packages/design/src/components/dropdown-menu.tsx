@@ -211,7 +211,8 @@ function DropdownMenuCheckboxItem({
     >
       <span
         className={cn(
-          'pointer-events-none absolute right-2 flex items-center justify-center',
+          // The check in the interactive accent, as Claude's menus.
+          'text-interactive pointer-events-none absolute right-2 flex items-center justify-center',
           PHONE_INDICATOR,
         )}
         data-slot="dropdown-menu-checkbox-item-indicator"
@@ -252,7 +253,8 @@ function DropdownMenuRadioItem({
     >
       <span
         className={cn(
-          'pointer-events-none absolute right-2 flex items-center justify-center',
+          // The check in the interactive accent, as Claude's menus.
+          'text-interactive pointer-events-none absolute right-2 flex items-center justify-center',
           PHONE_INDICATOR,
         )}
         data-slot="dropdown-menu-radio-item-indicator"
@@ -336,7 +338,7 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto" />
+      <ChevronRightIcon className="text-muted-foreground ml-auto" />
     </DropdownMenuPrimitive.SubTrigger>
   )
 }

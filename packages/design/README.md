@@ -289,6 +289,28 @@ import {
 a row under the primary action (shortcut hint on md+) that opens your `CommandDialog`.
 `ResizablePanelGroup` / `ResizablePanel` / `ResizableHandle` are exported as in shadcn.
 
+### Pickers, prose and sign-in (Claude)
+
+```tsx
+import { CodeBlock, GoogleIcon, IconPicker, Prose, SocialButton, SwatchPicker } from '@cbrl/design'
+
+// Radiogroups with roving keyboard, interactive selection ring and labels
+<SwatchPicker aria-label="Cor" value={color} onValueChange={setColor}
+  options={[{ value: 'blue', label: 'Azul', color: '#2563eb' }]} />
+<IconPicker aria-label="Ícone" value={icon} onValueChange={setIcon}
+  options={[{ value: 'home', label: 'Casa', icon: Home }]} />
+
+// Rendered markdown / long text
+<Prose><Markdown>{text}</Markdown></Prose>
+<CodeBlock language="bash" code="pnpm add @cbrl/design" />
+
+// Login provider
+<SocialButton icon={<GoogleIcon />} onClick={signIn}>Continuar com Google</SocialButton>
+```
+
+Menus: checks of `DropdownMenuCheckboxItem`/`RadioItem` use the interactive accent and
+submenu chevrons are muted; put a `Kbd` inside `DropdownMenuShortcut` for key hints.
+
 ### Theme toggle
 
 `ThemeToggle` flips light/dark through `next-themes` (mount `ThemeProvider`).
