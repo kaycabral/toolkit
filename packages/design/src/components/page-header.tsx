@@ -3,6 +3,7 @@ import type * as React from 'react'
 import { cn } from '../lib/cn'
 import { FloatingAction } from './app-bar'
 import { Button } from './button'
+import { PageToolbar } from './page-toolbar'
 import { Skeleton } from './skeleton'
 
 /**
@@ -42,6 +43,12 @@ type PageHeaderProps = Omit<React.ComponentProps<'div'>, 'title'> & {
   actions?: React.ReactNode
   /** The create action: header button on md+, `FloatingAction` on phones. */
   primaryAction?: PageHeaderAction
+  /** Title size: `default` (compact app title) or `display` (Claude's large page title). */
+  titleSize?: 'default' | 'display'
+  /** Pill tabs on a second row, under the title (`PageToolbar` start side). */
+  tabs?: React.ReactNode
+  /** Toolbar on the second row's end side (search, filter, sort, view toggle, pill button). */
+  toolbar?: React.ReactNode
 }
 
 /**
@@ -54,6 +61,9 @@ function PageHeader({
   description,
   actions,
   primaryAction,
+  titleSize = 'default',
+  tabs,
+  toolbar,
   className,
   ...props
 }: PageHeaderProps) {
@@ -80,7 +90,14 @@ function PageHeader({
         {...props}
       >
         <div className="min-w-0 flex-1 max-md:sr-only">
-          <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{title}</h1>
+          <h1
+            className={cn(
+              'font-semibold tracking-tight',
+              titleSize === 'display' ? 'font-display text-display' : 'text-xl md:text-2xl',
+            )}
+          >
+            {title}
+          </h1>
           {description ? (
             <p
               data-slot="page-header-description"
@@ -110,6 +127,11 @@ function PageHeader({
               </Button>
             ) : null}
           </div>
+        ) : null}
+        {tabs || toolbar ? (
+          <PageToolbar start={tabs} className="basis-full md:mt-4">
+            {toolbar}
+          </PageToolbar>
         ) : null}
       </div>
       {primaryAction ? (

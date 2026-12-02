@@ -137,7 +137,11 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './components/dropdown-menu'
-export { EmptyState, type EmptyStateProps } from './components/empty-state'
+export {
+  EmptyState,
+  type EmptyStateProps,
+  type EmptyStateSuggestion,
+} from './components/empty-state'
 export {
   Field,
   FieldContent,
@@ -186,6 +190,7 @@ export {
   type PageHeaderProps,
   type PageHeaderSkeletonProps,
 } from './components/page-header'
+export { PageToolbar, type PageToolbarProps } from './components/page-toolbar'
 export { Pagination, type PaginationProps } from './components/pagination'
 export { RadioGroup, RadioGroupItem } from './components/radio-group'
 export {
@@ -253,6 +258,17 @@ export {
   CommandShortcut,
   useCommandShortcut,
 } from './components/command'
+export {
+  CreateTile,
+  CreateTiles,
+  type CreateTileProps,
+  type CreateTilesProps,
+} from './components/create-tiles'
+export {
+  DetailHeader,
+  type DetailHeaderParent,
+  type DetailHeaderProps,
+} from './components/detail-header'
 export { Divider } from './components/divider'
 export { ItemCard, type ItemCardProps } from './components/item-card'
 export { Kbd, KbdGroup } from './components/kbd'

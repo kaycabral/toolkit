@@ -215,6 +215,51 @@ import { Container, PageHeader, PageHeaderSkeleton, Button } from '@cbrl/design'
 <PageHeaderSkeleton titleWidth="w-32" descriptionWidth={null} />
 ```
 
+### Page patterns (Claude)
+
+Building blocks of Claude's collection and detail pages.
+
+```tsx
+import {
+  CreateTile, CreateTiles, DetailHeader, DropdownMenuItem, EmptyState, PageHeader,
+  PageToolbar, Tabs, TabsList, TabsTrigger,
+} from '@cbrl/design'
+
+// Display title + pill tabs + toolbar (search, filter, sort, view toggle, pill button)
+<PageHeader
+  title="Artefatos"
+  titleSize="display"
+  tabs={<Tabs value="all"><TabsList>…</TabsList></Tabs>}
+  toolbar={<>{searchButton}{filterMenu}<Button>Nova tarefa</Button></>}
+/>
+// The same row standalone
+<PageToolbar start={tabs}>{toolbar}</PageToolbar>
+
+// "Crie algo novo"
+<CreateTiles label="Crie algo novo">
+  <CreateTile icon={<FileIcon />} label="Documentos" color="#1d4ed8" onClick={…} />
+  <CreateTile icon={<SheetIcon />} label="Planilha" badge="Beta" render={(c) => <Link href="/new">{c}</Link>} />
+</CreateTiles>
+
+// Page-level empty state with artwork and templates
+<EmptyState
+  variant="plain"
+  illustration={<Stopwatch />}
+  title="Nenhuma tarefa agendada ainda."
+  action={{ label: 'Configurar manualmente', onClick }}
+  suggestionsLabel="Modelos"
+  suggestions={[{ icon: <Sun />, title: 'Resumo diário', description: '…', meta: 'Dias úteis às 8:00', onSelect }]}
+/>
+
+// Detail page top bar: trail, title ▾ menu, actions
+<DetailHeader
+  parents={[{ label: 'Projetos', render: (c) => <Link href="/projetos">{c}</Link> }]}
+  title="Teste 2"
+  menu={<DropdownMenuItem>Renomear</DropdownMenuItem>}
+  actions={<Button variant="ghost">Compartilhar</Button>}
+/>
+```
+
 ### Theme toggle
 
 `ThemeToggle` flips light/dark through `next-themes` (mount `ThemeProvider`).

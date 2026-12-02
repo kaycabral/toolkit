@@ -7,6 +7,17 @@ type EmptyStateAction = {
   label: string
 } & ({ href: string; onClick?: never } | { onClick: () => void; href?: never })
 
+/** A suggested starting point (template) listed under the empty state. */
+type EmptyStateSuggestion = {
+  title: string
+  description?: React.ReactNode
+  icon?: React.ReactNode
+  /** Small trailing line (schedule, category), muted. */
+  meta?: React.ReactNode
+  /** Makes the suggestion a button. */
+  onSelect?: () => void
+}
+
 type EmptyStateProps = React.ComponentProps<'div'> & {
   /** Short, value-oriented headline — e.g. "Nenhuma unidade cadastrada". */
   title: string
@@ -26,6 +37,69 @@ type EmptyStateProps = React.ComponentProps<'div'> & {
    * Defaults to false (plain anchor via `<a href>`).
    */
   actionSlot?: React.ReactNode
+  /** Larger artwork above the title (wins over `icon`), as Claude's empty pages. */
+  illustration?: React.ReactNode
+  /** `card` (bordered box, default) or `plain` (no box, page-level empty state). */
+  variant?: 'card' | 'plain'
+  /** Templates / suggestions listed under a rule, in two columns on md+. */
+  suggestions?: EmptyStateSuggestion[]
+  /** Accessible name of the suggestion list. */
+  suggestionsLabel?: string
+}
+
+function SuggestionBody({ suggestion }: { suggestion: EmptyStateSuggestion }) {
+  return (
+    <>
+      {suggestion.icon ? (
+        <span className="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4">
+          {suggestion.icon}
+        </span>
+      ) : null}
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-foreground text-ui font-medium">{suggestion.title}</span>
+        {suggestion.description ? (
+          <span className="text-muted-foreground text-sm">{suggestion.description}</span>
+        ) : null}
+        {suggestion.meta ? (
+          <span className="text-muted-foreground mt-1 inline-flex items-center gap-1 text-xs [&_svg]:size-3.5">
+            {suggestion.meta}
+          </span>
+        ) : null}
+      </span>
+    </>
+  )
+}
+
+function Suggestions({ items, label }: { items: EmptyStateSuggestion[]; label?: string }) {
+  const row = 'flex w-full items-start gap-3 rounded-lg p-2 text-start'
+  return (
+    <ul
+      data-slot="empty-state-suggestions"
+      aria-label={label}
+      className="border-border mt-6 grid w-full gap-2 border-t pt-6 md:grid-cols-2"
+    >
+      {items.map((item) => (
+        <li key={item.title}>
+          {item.onSelect ? (
+            <button
+              type="button"
+              onClick={item.onSelect}
+              className={cn(
+                row,
+                'hover:bg-muted focus-visible:ring-ring/50 transition-colors duration-150 ease-standard outline-none focus-visible:ring-[3px]',
+              )}
+            >
+              <SuggestionBody suggestion={item} />
+            </button>
+          ) : (
+            <div className={row}>
+              <SuggestionBody suggestion={item} />
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 /**
@@ -66,6 +140,10 @@ function EmptyState({
   icon,
   action,
   actionSlot,
+  illustration,
+  variant = 'card',
+  suggestions,
+  suggestionsLabel,
   className,
   ...props
 }: EmptyStateProps) {
@@ -76,12 +154,18 @@ function EmptyState({
         // `w-full` so it always fills its container (max width available) and
         // never shrinks to content width inside a flex `items-center` parent —
         // every empty state renders at the same width across the app.
-        'border-border bg-muted/20 flex w-full flex-col items-center gap-3 rounded-md border p-12 text-center',
+        'flex w-full flex-col items-center gap-3 text-center',
+        variant === 'card' ? 'border-border bg-muted/20 rounded-md border p-12' : 'py-12',
         className,
       )}
       {...props}
     >
-      {icon ? (
+      {illustration ? (
+        <div data-slot="empty-state-illustration" className="text-muted-foreground mb-1">
+          {illustration}
+        </div>
+      ) : null}
+      {icon && !illustration ? (
         <div data-slot="empty-state-icon" className="text-muted-foreground [&_svg]:size-8">
           {icon}
         </div>
@@ -97,8 +181,9 @@ function EmptyState({
         ) : null}
       </div>
       {renderAction(action, actionSlot)}
+      {suggestions?.length ? <Suggestions items={suggestions} label={suggestionsLabel} /> : null}
     </div>
   )
 }
 
-export { EmptyState, type EmptyStateProps }
+export { EmptyState, type EmptyStateProps, type EmptyStateSuggestion }
