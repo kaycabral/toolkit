@@ -246,6 +246,7 @@ export {
   type SettingsAccount,
 } from './components/account-settings'
 export { Banner, BannerDescription, BannerTitle, bannerVariants } from './components/banner'
+export { CodeBlock, type CodeBlockProps } from './components/code-block'
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from './components/collapsible'
 export {
   Command,
@@ -281,6 +282,7 @@ export {
   type SetupRowProps,
 } from './components/onboarding-dialog'
 export { Popover, PopoverContent, PopoverTrigger } from './components/popover'
+export { Prose } from './components/prose'
 export { RadioCard, RadioCardGroup } from './components/radio-card'
 export { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './components/resizable'
 export { ScrollArea, ScrollBar } from './components/scroll-area'
@@ -347,12 +349,21 @@ export {
   useSidebarPeek,
   type AppToolbarLabels,
 } from './components/sidebar-peek'
+export { SocialButton, type SocialButtonProps } from './components/social-button'
 export {
   SidePanel,
   SplitView,
   type SidePanelProps,
   type SplitViewProps,
 } from './components/split-view'
+export {
+  IconPicker,
+  SwatchPicker,
+  type IconOption,
+  type IconPickerProps,
+  type SwatchOption,
+  type SwatchPickerProps,
+} from './components/swatch-picker'
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip'
 export {
   SortMenu,
