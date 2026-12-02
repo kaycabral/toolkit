@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.24.0
+
+### Minor Changes
+
+- [#149](https://github.com/kaycabral/toolkit/pull/149) [`7fc3115`](https://github.com/kaycabral/toolkit/commit/7fc31154f08287e00e229d392b8530e3f288c502) Thanks [@kaycabral](https://github.com/kaycabral)! - `Typography` `pageTitle` now uses the system serif display (`font-display text-display`), matching Claude's page titles.
+
 ## 0.23.0
 
 ### Minor Changes
