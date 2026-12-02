@@ -1,0 +1,57 @@
+---
+title: OnboardingDialog
+description: Diálogo de apresentação ou configuração de um recurso — arte, título, CTA único e etapas.
+---
+
+import { OnboardingDialogExample } from '@/components/examples/onboarding-dialog'
+
+<Preview center>
+  <OnboardingDialogExample />
+</Preview>
+
+```tsx
+import { OnboardingDialog, SetupRow } from '@cbrl/design'
+
+;<OnboardingDialog
+  open={open}
+  onOpenChange={setOpen}
+  hero={<MeetingsArt />}
+  title="Seu assistente de reuniões"
+  description="Resumos e próximos passos de cada reunião."
+  steps={{ count: 2, current: step }}
+  cta={{ label: 'Continuar', onSelect: next }}
+>
+  <SetupRow icon={<CalendarDays />} title="Google Calendar" action={<Button>Conectar</Button>} />
+</OnboardingDialog>
+```
+
+## OnboardingDialog
+
+| Prop                    | Uso                                                                        |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `open` / `onOpenChange` | Controle do diálogo.                                                       |
+| `hero`                  | Arte de borda a borda no topo.                                             |
+| `illustration`          | Arte pequena acima do título, dentro do padding.                           |
+| `title`, `description`  | Título em destaque e texto curto.                                          |
+| `children`              | Corpo entre o texto e o CTA, por exemplo `SetupRow`s.                      |
+| `cta`                   | O botão de largura total: `{ label, onSelect, disabled? }`.                |
+| `steps`                 | Pontos de progresso: `{ count, current, label? }` (`current` começa em 0). |
+| `showCloseButton`       | Mostra o fechar no canto (desligado por padrão: o CTA conduz o fluxo).     |
+| `closeLabel`            | Nome acessível do fechar.                                                  |
+
+## SetupRow
+
+Uma linha de configuração: `icon`, `title`, `description` e `action` (o botão "Conectar") à direita.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Um CTA por etapa e texto curto; ações por item ficam em `SetupRow`.</Do>
+  <Dont>Somar botões secundários no rodapé ou reestilizar o título e os pontos de etapa.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- `title` e `description` viram `DialogTitle`/`DialogDescription`.
+- Os pontos de etapa têm rótulo `Etapa N de M` (localize com `steps.label`).
+- Sem `showCloseButton`, `Esc` continua fechando — garanta que fechar no meio do fluxo é seguro.

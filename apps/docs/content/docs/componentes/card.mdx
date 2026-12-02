@@ -1,0 +1,107 @@
+---
+title: Card
+description: Superfície que agrupa um conteúdo com título, ações e rodapé.
+---
+
+import {
+  Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@cbrl/design'
+import { MoreHorizontal } from 'lucide-react'
+
+<Preview>
+  <Card className="w-80">
+    <CardHeader>
+      <CardTitle>Plano Mensal</CardTitle>
+      <CardDescription>4 cortes por mês, renovação automática.</CardDescription>
+      <CardAction>
+        <Button variant="ghost" size="icon-sm" aria-label="Mais opções">
+          <MoreHorizontal />
+        </Button>
+      </CardAction>
+    </CardHeader>
+    <CardContent>
+      <p>12 assinantes ativos · R$ 1.440,00/mês</p>
+    </CardContent>
+    <CardFooter>
+      <Button size="sm">Ver assinantes</Button>
+    </CardFooter>
+  </Card>
+</Preview>
+
+```tsx
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@cbrl/design'
+
+;<Card>
+  <CardHeader>
+    <CardTitle>Plano Mensal</CardTitle>
+    <CardDescription>4 cortes por mês, renovação automática.</CardDescription>
+    <CardAction>{/* botão ⋯ */}</CardAction>
+  </CardHeader>
+  <CardContent>…</CardContent>
+  <CardFooter>…</CardFooter>
+</Card>
+```
+
+## Anatomia
+
+| Parte             | Papel                                                                 |
+| ----------------- | --------------------------------------------------------------------- |
+| `Card`            | Moldura com fundo `--card` e anel sutil.                              |
+| `CardHeader`      | Grade de título + descrição; abre coluna à direita se houver ação.    |
+| `CardTitle`       | Título. Use `asChild` com `<h2>`/`<h3>` quando titula uma seção real. |
+| `CardDescription` | Linha de apoio em `muted-foreground`.                                 |
+| `CardAction`      | Ação no canto superior direito do header.                             |
+| `CardContent`     | Corpo com o padding horizontal do card.                               |
+| `CardFooter`      | Rodapé com fundo sutil e borda superior.                              |
+
+## Tamanhos
+
+<Preview>
+  <Card size="sm" className="w-64">
+    <CardHeader>
+      <CardTitle>Compacto</CardTitle>
+      <CardDescription>`size="sm"` reduz padding e gap.</CardDescription>
+    </CardHeader>
+    <CardContent>Conteúdo</CardContent>
+  </Card>
+  <Card className="w-64">
+    <CardHeader>
+      <CardTitle>Padrão</CardTitle>
+      <CardDescription>Espaçamento confortável.</CardDescription>
+    </CardHeader>
+    <CardContent>Conteúdo</CardContent>
+  </Card>
+</Preview>
+
+## Estados
+
+Card é estático — não tem hover nem foco próprios. Para um card clicável de coleção, use
+[ItemCard](/docs/componentes/item-card); para métricas, [StatCard](/docs/componentes/stat-card).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Agrupar um assunto por card, com uma ação principal no rodapé ou em `CardAction`.</Do>
+  <Dont>Aninhar cards dentro de cards ou trocar fundo/borda por `className`.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- `CardTitle` é uma `div` por padrão; use `asChild` com um heading quando o card abre uma seção,
+  para manter a hierarquia de títulos da página.
+- Ações só com ícone em `CardAction` precisam de `aria-label`.

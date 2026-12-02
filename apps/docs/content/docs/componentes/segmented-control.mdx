@@ -1,0 +1,68 @@
+---
+title: SegmentedControl
+description: Alterna entre poucas visões ou modos mutuamente exclusivos.
+---
+
+import { SegmentedControl, SegmentedControlItem } from '@cbrl/design'
+import { LayoutGrid, List } from 'lucide-react'
+
+<Preview>
+  <SegmentedControl defaultValue="semana" aria-label="Visão">
+    <SegmentedControlItem value="dia">Dia</SegmentedControlItem>
+    <SegmentedControlItem value="semana">Semana</SegmentedControlItem>
+    <SegmentedControlItem value="mes">Mês</SegmentedControlItem>
+  </SegmentedControl>
+</Preview>
+
+```tsx
+import { SegmentedControl, SegmentedControlItem } from '@cbrl/design'
+
+;<SegmentedControl value={visao} onValueChange={setVisao} aria-label="Visão">
+  <SegmentedControlItem value="dia">Dia</SegmentedControlItem>
+  <SegmentedControlItem value="semana">Semana</SegmentedControlItem>
+  <SegmentedControlItem value="mes">Mês</SegmentedControlItem>
+</SegmentedControl>
+```
+
+Baseado no Radix ToggleGroup em modo `single`, com `value`/`defaultValue`/`onValueChange` de
+string. Uma opção fica sempre selecionada: clicar na ativa não a desmarca.
+
+## Com ícones
+
+<Preview>
+  <SegmentedControl defaultValue="grid" aria-label="Layout">
+    <SegmentedControlItem value="grid" aria-label="Grade">
+      <LayoutGrid />
+    </SegmentedControlItem>
+    <SegmentedControlItem value="list" aria-label="Lista">
+      <List />
+    </SegmentedControlItem>
+  </SegmentedControl>
+</Preview>
+
+## Estados
+
+<Preview>
+  <SegmentedControl defaultValue="a" aria-label="Estados">
+    <SegmentedControlItem value="a">Ativo</SegmentedControlItem>
+    <SegmentedControlItem value="b">Normal</SegmentedControlItem>
+    <SegmentedControlItem value="c" disabled>
+      Desabilitado
+    </SegmentedControlItem>
+  </SegmentedControl>
+</Preview>
+
+## Faça e evite
+
+<DoDont>
+  <Do>2 a 4 opções curtas que trocam a visão do mesmo conteúdo.</Do>
+  <Dont>
+    Usar como navegação entre páginas (use `Tabs` ou links) ou como campo de formulário longo.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Dê nome ao grupo com `aria-label`.
+- Itens só com ícone precisam de `aria-label`.
+- Setas movem o foco entre os itens; `Space`/`Enter` selecionam.

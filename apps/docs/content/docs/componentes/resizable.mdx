@@ -1,0 +1,76 @@
+---
+title: Resizable
+description: Painéis redimensionáveis arrastando o divisor entre eles.
+---
+
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@cbrl/design'
+
+<Preview>
+  <div className="h-56 w-full max-w-lg rounded-lg border">
+    <ResizablePanelGroup>
+      <ResizablePanel defaultSize="35%" minSize="20%">
+        <div className="flex h-full items-center justify-center p-4 text-sm">Lista</div>
+      </ResizablePanel>
+      <ResizableHandle withHandle />
+      <ResizablePanel>
+        <div className="flex h-full items-center justify-center p-4 text-sm">Detalhe</div>
+      </ResizablePanel>
+    </ResizablePanelGroup>
+  </div>
+</Preview>
+
+```tsx
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@cbrl/design'
+
+;<ResizablePanelGroup>
+  <ResizablePanel defaultSize="35%" minSize="20%">
+    Lista
+  </ResizablePanel>
+  <ResizableHandle withHandle />
+  <ResizablePanel>Detalhe</ResizablePanel>
+</ResizablePanelGroup>
+```
+
+Construído sobre `react-resizable-panels` v4. Tamanhos numéricos são **pixels**; strings são
+percentuais (`"35%"` ou `"35"`).
+
+## Variantes
+
+`orientation="vertical"` empilha os painéis; o divisor vira horizontal.
+
+<Preview>
+  <div className="h-64 w-full max-w-lg rounded-lg border">
+    <ResizablePanelGroup orientation="vertical">
+      <ResizablePanel defaultSize="40%">
+        <div className="flex h-full items-center justify-center p-4 text-sm">Editor</div>
+      </ResizablePanel>
+      <ResizableHandle />
+      <ResizablePanel>
+        <div className="flex h-full items-center justify-center p-4 text-sm">Prévia</div>
+      </ResizablePanel>
+    </ResizablePanelGroup>
+  </div>
+</Preview>
+
+`withHandle` mostra uma alça visível no divisor; sem ela, o divisor é só a linha de 1px (a área de
+arrasto continua maior que a linha).
+
+## Estados
+
+- **Arrastando / foco:** o divisor mostra o anel `--ring` quando focado pelo teclado.
+- Limites com `minSize`/`maxSize`; `collapsible` permite recolher um painel até `collapsedSize`.
+- Para lembrar o layout, use `defaultLayout` + `onLayoutChanged` no grupo.
+
+Para o padrão lista + painel lateral do app, veja também `SplitView`.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Dar `minSize` aos painéis para nenhum conteúdo ficar ilegível.</Do>
+  <Dont>Usar painéis redimensionáveis no celular — lá, empilhe ou navegue entre telas.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O divisor é um `role="separator"` focável: as setas redimensionam pelo teclado.
+- O ResizablePanelGroup ocupa `h-full`; dê altura ao contêiner pai.

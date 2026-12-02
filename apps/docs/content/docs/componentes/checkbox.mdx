@@ -1,0 +1,69 @@
+---
+title: Checkbox
+description: Marca ou desmarca uma opção independente, ou várias de uma lista.
+---
+
+import { Checkbox, Label } from '@cbrl/design'
+
+<Preview>
+  <div className="flex items-center gap-2">
+    <Checkbox id="cb-lembrar" defaultChecked />
+    <Label htmlFor="cb-lembrar">Lembrar de mim</Label>
+  </div>
+</Preview>
+
+```tsx
+import { Checkbox, Label } from '@cbrl/design'
+
+<Checkbox id="lembrar" defaultChecked />
+<Label htmlFor="lembrar">Lembrar de mim</Label>
+```
+
+Baseado no Radix Checkbox: use `checked` + `onCheckedChange` (controlado) ou `defaultChecked`.
+O valor pode ser `true`, `false` ou `'indeterminate'`.
+
+## Estados
+
+<Preview>
+  <Checkbox aria-label="Desmarcado" />
+  <Checkbox aria-label="Marcado" defaultChecked />
+  <Checkbox aria-label="Indeterminado" checked="indeterminate" />
+  <Checkbox aria-label="Desabilitado" disabled />
+  <Checkbox aria-label="Marcado desabilitado" disabled defaultChecked />
+  <Checkbox aria-label="Inválido" aria-invalid />
+</Preview>
+
+Marcado usa `--interactive`; `aria-invalid` pinta a borda de `--destructive`.
+
+## Lista
+
+<Preview>
+  <div className="grid gap-3">
+    <div className="flex items-center gap-2">
+      <Checkbox id="cb-email" defaultChecked />
+      <Label htmlFor="cb-email">E-mail</Label>
+    </div>
+    <div className="flex items-center gap-2">
+      <Checkbox id="cb-sms" />
+      <Label htmlFor="cb-sms">SMS</Label>
+    </div>
+    <div className="flex items-center gap-2">
+      <Checkbox id="cb-whats" defaultChecked />
+      <Label htmlFor="cb-whats">WhatsApp</Label>
+    </div>
+  </div>
+</Preview>
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Use para opções independentes ou multi-seleção. Para ligar algo com efeito imediato, `Switch`.
+  </Do>
+  <Dont>Usar checkbox para escolha exclusiva entre opções — isso é `RadioGroup`.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Sempre com label clicável (`Label htmlFor`) ou `aria-label`.
+- `Space` alterna; o estado é exposto via `aria-checked` (incluindo `mixed`).

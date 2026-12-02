@@ -1,0 +1,101 @@
+---
+title: AppShell
+description: Layout autenticado completo — barra lateral recolhível, navegação agrupada, conta e conteúdo.
+---
+
+import { AppShellExample } from '@/components/examples/app-shell'
+
+<AppShellExample />
+
+O exemplo roda dentro de uma moldura fixa só para a documentação; no app, o `AppShell` ocupa a
+viewport inteira (`h-dvh`). Passe o mouse no canto superior esquerdo com a barra recolhida para ver o
+_peek_.
+
+```tsx
+'use client'
+
+import { AppShell as BaseAppShell, type NavSection } from '@cbrl/design'
+import { LayoutDashboard, Plus } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+
+const SECTIONS: NavSection[] = [
+  {
+    label: 'Geral',
+    items: [{ href: '/painel', label: 'Painel', icon: LayoutDashboard, match: 'prefix' }],
+  },
+]
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <BaseAppShell
+      sections={SECTIONS}
+      pathname={usePathname()}
+      renderNavLink={(item, { onNavigate, children: content }) => (
+        <Link href={item.href} onClick={onNavigate}>
+          {content}
+        </Link>
+      )}
+      primaryAction={{ href: '/novo', label: 'Criar', icon: Plus, match: 'exact' }}
+      footer={<AccountMenu />}
+    >
+      {children}
+    </BaseAppShell>
+  )
+}
+```
+
+## Como funciona
+
+O shell é dono de todo o _chrome_: landmark `<nav>`, item ativo, tooltips com a barra recolhida,
+gaveta no celular e um único contêiner de rolagem com _scrollbar gutter_ estável. O app só passa
+**dados** — seções, rota atual, como renderizar um link — e o pacote nunca importa `next`.
+
+| Prop                                                       | Papel                                                                                    |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `sections` / `pathname`                                    | Navegação já filtrada pelo app (RBAC, flags) e rota atual para o destaque.               |
+| `renderNavLink`                                            | Envolve ícone + rótulo no link do seu router; chame `onNavigate` para fechar a gaveta.   |
+| `primaryAction`                                            | Primeira linha da lista ("Criar"): um `NavItem` (rota) ou `{ label, icon, onSelect }`.   |
+| `search`                                                   | Linha "Procurar" com atalho (`⌘K`) que abre o seu `CommandDialog`.                       |
+| `footer`                                                   | Rodapé da barra no `md+`, normalmente o `UserMenu` com _trigger_ largo.                  |
+| `account`/`mobileAccount`                                  | Conta compacta na gaveta do celular; `mobileAccount` abre as configurações direto.       |
+| `headerStart`/`headerEnd`                                  | Conteúdo da barra superior. Vazios, a barra só aparece no celular.                       |
+| `collapsible`                                              | `offcanvas` (padrão, estilo Claude: toolbar fixa + _peek_) ou `icon` (trilho de ícones). |
+| `open`/`onOpenChange`                                      | Controle do estado expandido, por exemplo para persistir a escolha.                      |
+| `brand`, `title`, `toolbarLabels`, `navLabel`, `menuLabel` | Marca opcional e textos localizáveis.                                                    |
+
+## No celular
+
+Abaixo de `md` o shell assume o layout do app iOS: botão de menu redondo, título centralizado (o item
+ativo ou `title`), gaveta com linhas nativas de 48px e a conta ao lado da pílula de criar. A
+`primaryAction` também flutua no canto inferior direito. Ative o _edge-to-edge_ no app para as safe
+areas funcionarem:
+
+```ts
+// app/layout.tsx
+export const viewport: Viewport = { viewportFit: 'cover' }
+```
+
+Ações próprias de cada página na barra do celular vêm de [`AppBarActions`](/docs/componentes/app-bar).
+Para montar um shell sob medida, use as peças de [Sidebar](/docs/componentes/sidebar) e
+[Sidebar peek](/docs/componentes/sidebar-peek).
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Passar só dados: seções, `pathname`, `renderNavLink` e o menu da conta. Mudou a ação por rota?
+    Troque o objeto de `primaryAction`.
+  </Do>
+  <Dont>
+    Reestilizar o shell no app (`className` na barra, CSS sobre `[data-slot=sidebar]`) ou recriar a
+    gaveta. Se falta algo no chrome, a mudança vai para o DS.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- A navegação é um landmark `<nav>` nomeado por `navLabel` (padrão `Navegação principal`).
+- O item ativo recebe `aria-current="page"` via `SidebarMenuButton isActive`.
+- `Ctrl/⌘+B` alterna a barra; os botões de histórico ficam desabilitados quando não há para onde ir.
+- O conteúdo de cada página deve ter um único `<h1>` — use [`PageHeader`](/docs/componentes/page-header).

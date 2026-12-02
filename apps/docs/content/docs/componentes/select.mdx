@@ -1,0 +1,126 @@
+---
+title: Select
+description: Escolha de uma opção numa lista que abre a partir de um trigger.
+---
+
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from '@cbrl/design'
+
+<Preview>
+  <Select defaultValue="corte">
+    <SelectTrigger className="w-56" aria-label="Serviço">
+      <SelectValue placeholder="Escolha um serviço" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem value="corte">Corte</SelectItem>
+      <SelectItem value="barba">Barba</SelectItem>
+      <SelectItem value="combo">Corte + barba</SelectItem>
+    </SelectContent>
+  </Select>
+</Preview>
+
+```tsx
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@cbrl/design'
+
+;<Select value={servico} onValueChange={setServico}>
+  <SelectTrigger>
+    <SelectValue placeholder="Escolha um serviço" />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value="corte">Corte</SelectItem>
+    <SelectItem value="barba">Barba</SelectItem>
+  </SelectContent>
+</Select>
+```
+
+Baseado no Radix Select. `SelectScrollUpButton`/`SelectScrollDownButton` já vêm dentro do
+`SelectContent`; só os importe para montar um conteúdo customizado.
+
+## Tamanhos
+
+<Preview>
+  <Select>
+    <SelectTrigger size="sm" className="w-44" aria-label="Pequeno">
+      <SelectValue placeholder="sm" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem value="a">Opção A</SelectItem>
+    </SelectContent>
+  </Select>
+  <Select>
+    <SelectTrigger className="w-44" aria-label="Padrão">
+      <SelectValue placeholder="default" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem value="a">Opção A</SelectItem>
+    </SelectContent>
+  </Select>
+</Preview>
+
+## Grupos
+
+<Preview>
+  <Select>
+    <SelectTrigger className="w-56" aria-label="Fuso horário">
+      <SelectValue placeholder="Fuso horário" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectGroup>
+        <SelectLabel>Brasil</SelectLabel>
+        <SelectItem value="sp">São Paulo</SelectItem>
+        <SelectItem value="manaus">Manaus</SelectItem>
+      </SelectGroup>
+      <SelectSeparator />
+      <SelectGroup>
+        <SelectLabel>Portugal</SelectLabel>
+        <SelectItem value="lisboa">Lisboa</SelectItem>
+      </SelectGroup>
+    </SelectContent>
+  </Select>
+</Preview>
+
+## Estados
+
+<Preview>
+  <Select disabled>
+    <SelectTrigger className="w-44" aria-label="Desabilitado">
+      <SelectValue placeholder="Desabilitado" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem value="a">A</SelectItem>
+    </SelectContent>
+  </Select>
+  <Select>
+    <SelectTrigger className="w-44" aria-invalid aria-label="Inválido">
+      <SelectValue placeholder="Inválido" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem value="a">A</SelectItem>
+      <SelectItem value="b" disabled>
+        B (indisponível)
+      </SelectItem>
+    </SelectContent>
+  </Select>
+</Preview>
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Use para 5+ opções conhecidas. Com poucas, `RadioGroup` ou `SegmentedControl` mostram tudo.
+  </Do>
+  <Dont>Usar select para listas enormes com busca — aí o caminho é um combobox com `Command`.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Ligue o trigger a um label (`FieldLabel htmlFor` + `id` no `SelectTrigger`) ou `aria-label`.
+- Teclado: `Enter`/`Space`/setas abrem; digitar pula para a opção; `Esc` fecha e devolve o foco.

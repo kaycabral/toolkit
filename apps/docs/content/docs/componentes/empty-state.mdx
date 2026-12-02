@@ -1,0 +1,87 @@
+---
+title: EmptyState
+description: Estado vazio acionável com título, contexto e a ação que cria o primeiro item.
+---
+
+import { Button, EmptyState } from '@cbrl/design'
+import { CalendarClock, Scissors, Sparkles, Users } from 'lucide-react'
+
+<Preview>
+  <EmptyState
+    className="w-full max-w-md"
+    icon={<Users />}
+    title="Nenhum cliente cadastrado"
+    description="Cadastre seus clientes para acompanhar visitas, gastos e aniversários."
+    action={{ label: 'Novo cliente', href: '#' }}
+  />
+</Preview>
+
+```tsx
+import { EmptyState } from '@cbrl/design'
+
+;<EmptyState
+  icon={<Users />}
+  title="Nenhum cliente cadastrado"
+  description="Cadastre seus clientes para acompanhar visitas, gastos e aniversários."
+  action={{ label: 'Novo cliente', onClick: openCreate }}
+/>
+```
+
+`action` é um link (`href`) **ou** um clique (`onClick`), nunca os dois. Para usar o `Link` do
+router, passe-o em `actionSlot`:
+
+```tsx
+<EmptyState title="Nenhuma unidade" actionSlot={<Link href="/unidades/nova">Nova unidade</Link>} />
+```
+
+## Variantes
+
+`variant="card"` (padrão) desenha uma caixa com borda; `variant="plain"` é o vazio da página
+inteira, sem caixa. `illustration` troca o ícone por uma arte maior, como nas páginas vazias do
+Claude.
+
+<Preview>
+  <EmptyState
+    variant="plain"
+    illustration={<Sparkles className="size-10" />}
+    title="Comece por um modelo"
+    description="Escolha um ponto de partida ou crie do zero."
+    actionSlot={<Button>Criar do zero</Button>}
+    suggestions={[
+      {
+        title: 'Corte + barba',
+        description: 'Combo de 50 min',
+        icon: <Scissors />,
+        meta: 'Serviço',
+      },
+      {
+        title: 'Horário fixo',
+        description: 'Toda semana no mesmo dia',
+        icon: <CalendarClock />,
+        meta: 'Agenda',
+      },
+    ]}
+    suggestionsLabel="Modelos sugeridos"
+  />
+</Preview>
+
+`suggestions` lista modelos sob uma linha, em duas colunas a partir de `md`. Com `onSelect`, cada
+sugestão vira um botão.
+
+## Estados
+
+O EmptyState **é** um estado. Dentro de uma [List](/docs/componentes/list), passe as mesmas props
+em `empty` (lista vazia) e `filteredEmpty` (busca sem resultado) em vez de renderizá-lo à mão.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Título orientado a valor e a ação que abre o fluxo real de criação.</Do>
+  <Dont>Uma linha solta "Nenhum item" sem contexto nem próximo passo.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O título é texto comum; se o vazio ocupa a página, mantenha um heading da página acima dele.
+- Ícone e ilustração são decorativos — a mensagem está no texto.
+- Dê `suggestionsLabel` para a lista de sugestões ter nome acessível.

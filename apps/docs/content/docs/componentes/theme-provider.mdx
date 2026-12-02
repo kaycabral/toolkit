@@ -1,0 +1,46 @@
+---
+title: ThemeProvider
+description: Fronteira de cliente do next-themes, com os padrões do DS — segue o sistema até a pessoa escolher.
+---
+
+```tsx
+// app/layout.tsx
+import { ThemeProvider } from '@cbrl/design'
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="pt-BR" suppressHydrationWarning>
+      <body>
+        <ThemeProvider disableTransitionOnChange>{children}</ThemeProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+Não há exemplo ao vivo: o provider não desenha nada. Esta documentação já roda dentro de um provider
+de tema, e é ele que alimenta o [`ThemeSetting`](/docs/componentes/theme-setting) e o
+[`ThemeToggle`](/docs/componentes/theme-toggle).
+
+## Padrões
+
+| Prop           | Padrão do DS | Por quê                                    |
+| -------------- | ------------ | ------------------------------------------ |
+| `attribute`    | `'class'`    | Os tokens escuros vivem na classe `.dark`. |
+| `defaultTheme` | `'system'`   | Segue o sistema até a pessoa escolher.     |
+| `enableSystem` | `true`       | Permite a opção "Sistema".                 |
+
+As demais props passam direto para o `ThemeProvider` do `next-themes`. Como é um componente
+`'use client'`, pode ser montado num layout de servidor.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Montar uma vez no layout raiz, com `suppressHydrationWarning` no `<html>`.</Do>
+  <Dont>Criar outro contexto de tema, ou ler `localStorage` no app para decidir o tema.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Respeitar o tema do sistema por padrão atende quem precisa de modo escuro ou claro.
+- `disableTransitionOnChange` evita animações de cor na troca, o que ajuda quem é sensível a movimento.

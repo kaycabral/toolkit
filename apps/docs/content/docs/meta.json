@@ -1,0 +1,14 @@
+{
+  "title": "@cbrl/design",
+  "pages": [
+    "index",
+    "---Fundamentos---",
+    "...fundamentos",
+    "---Componentes---",
+    "...componentes",
+    "---Padrões---",
+    "...padroes",
+    "---Guias---",
+    "...guias"
+  ]
+}

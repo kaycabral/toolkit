@@ -1,0 +1,58 @@
+---
+title: RadioCard
+description: Escolha exclusiva em cartões com ícone, título e descrição.
+---
+
+import { RadioCard, RadioCardGroup } from '@cbrl/design'
+import { Building2, User, Users } from 'lucide-react'
+
+<Preview>
+  <RadioCardGroup className="w-80" defaultValue="solo" aria-label="Tipo de conta">
+    <RadioCard value="solo" icon={<User />} title="Individual" description="Só você usa a conta." />
+    <RadioCard value="team" icon={<Users />} title="Equipe" description="Até 10 pessoas." />
+    <RadioCard
+      value="company"
+      icon={<Building2 />}
+      title="Empresa"
+      description="Fale com vendas."
+      disabled
+    />
+  </RadioCardGroup>
+</Preview>
+
+```tsx
+import { RadioCard, RadioCardGroup } from '@cbrl/design'
+
+;<RadioCardGroup defaultValue="solo" aria-label="Tipo de conta">
+  <RadioCard value="solo" icon={<User />} title="Individual" description="Só você usa a conta." />
+  <RadioCard value="team" icon={<Users />} title="Equipe" description="Até 10 pessoas." />
+</RadioCardGroup>
+```
+
+## API
+
+`RadioCardGroup` aceita as props do Radix RadioGroup (`value`, `defaultValue`, `onValueChange`,
+`disabled`, `name`). Cada `RadioCard` aceita as props de item mais:
+
+| Prop          | Tipo        | Descrição                                  |
+| ------------- | ----------- | ------------------------------------------ |
+| `title`       | `ReactNode` | Obrigatória. Nome da opção.                |
+| `description` | `ReactNode` | Linha de apoio em `text-muted-foreground`. |
+| `icon`        | `ReactNode` | Ícone à esquerda (16px).                   |
+
+## Estados
+
+O cartão selecionado ganha borda e indicador em `--interactive`; `disabled` reduz a opacidade
+(veja "Empresa" acima); foco por teclado mostra o anel `--ring`.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Use quando cada opção precisa de explicação — onboarding, planos, tipo de conta.</Do>
+  <Dont>Usar para listas longas ou opções óbvias; um `RadioGroup` simples ocupa menos espaço.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O grupo precisa de `aria-label` ou `aria-labelledby`.
+- O cartão inteiro é o `role="radio"`; título e descrição fazem parte do nome lido.

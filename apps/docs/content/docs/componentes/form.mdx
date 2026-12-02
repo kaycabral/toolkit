@@ -1,0 +1,87 @@
+---
+title: Form
+description: Integração com react-hook-form — label, controle e mensagem ligados automaticamente.
+---
+
+<Callout>
+  Entrada separada: `@cbrl/design/form`. Exige o peer opcional `react-hook-form ^7.55`; a entrada
+  raiz `@cbrl/design` nunca o importa. Por isso esta página não tem exemplo ao vivo.
+</Callout>
+
+```tsx
+'use client'
+
+import { Input } from '@cbrl/design'
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@cbrl/design/form'
+import { useForm } from 'react-hook-form'
+
+export function ProfileForm() {
+  const form = useForm({ defaultValues: { name: '' } })
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(save)}>
+        <FormField
+          control={form.control}
+          name="name"
+          rules={{ required: 'Informe seu nome.' }}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Nome</FormLabel>
+              <FormControl>
+                <Input {...field} />
+              </FormControl>
+              <FormDescription>Como aparece para seus clientes.</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </form>
+    </Form>
+  )
+}
+```
+
+## Partes
+
+| Export            | Papel                                                                 |
+| ----------------- | --------------------------------------------------------------------- |
+| `Form`            | O `FormProvider` do react-hook-form.                                  |
+| `FormField`       | `Controller` com contexto do nome do campo.                           |
+| `FormItem`        | Container do campo; gera os `id`s.                                    |
+| `FormLabel`       | Label ligado ao controle; fica `--destructive` com erro.              |
+| `FormControl`     | `Slot` que injeta `id`, `aria-describedby` e `aria-invalid` no filho. |
+| `FormDescription` | Texto de ajuda.                                                       |
+| `FormMessage`     | Mensagem de erro do campo (ou `children`).                            |
+| `useFormField`    | Hook com `id`s e `error` para controles customizados.                 |
+
+## Estados
+
+O erro do campo (`fieldState.error`) liga tudo: `FormLabel` muda de cor, o controle recebe
+`aria-invalid` e `FormMessage` mostra a mensagem.
+
+## Field ou Form?
+
+A família [Field](/docs/componentes/field) é só layout e funciona com qualquer biblioteca (ou
+nenhuma). `FieldError errors={[fieldState.error]}` combina com `Controller` sem precisar desta
+entrada. Use `@cbrl/design/form` quando quiser a ligação automática de `aria-*`.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Importe de `@cbrl/design/form` só nos apps que já usam react-hook-form.</Do>
+  <Dont>Instalar react-hook-form só para ter os estilos — `Field` já resolve o layout.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- `FormControl` liga descrição e mensagem ao controle via `aria-describedby`.
+- `aria-invalid` é aplicado automaticamente quando há erro.

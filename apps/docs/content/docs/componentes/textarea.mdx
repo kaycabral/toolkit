@@ -1,0 +1,40 @@
+---
+title: Textarea
+description: Campo de texto de várias linhas para observações, descrições e mensagens.
+---
+
+import { Textarea } from '@cbrl/design'
+
+<Preview>
+  <Textarea className="w-80" placeholder="Escreva uma observação…" aria-label="Observação" />
+</Preview>
+
+```tsx
+import { Textarea } from '@cbrl/design'
+
+;<Textarea placeholder="Escreva uma observação…" />
+```
+
+Repassa todas as props nativas de `<textarea>`. A altura cresce com o conteúdo (`field-sizing`),
+partindo de um mínimo confortável.
+
+## Estados
+
+<Preview stack>
+  <Textarea className="w-80" placeholder="Desabilitado" disabled aria-label="Desabilitado" />
+  <Textarea className="w-80" defaultValue="Texto curto demais" aria-invalid aria-label="Inválido" />
+</Preview>
+
+## Faça e evite
+
+<DoDont>
+  <Do>Use para textos livres longos; para uma linha, prefira `Input`.</Do>
+  <Dont>Fixar altura pequena com `className` e esconder o conteúdo atrás de scroll.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Precisa de label (`Label htmlFor` ou `aria-label`).
+- Se houver limite de caracteres, mostre o contador em `FieldDescription` e use `maxLength`.
+
+Para destacar variáveis dentro do texto, veja [HighlightedTextarea](/docs/componentes/highlighted-textarea).

@@ -1,0 +1,86 @@
+---
+title: SwatchPicker e IconPicker
+description: Escolha de cor ou ícone como grupo de rádios visual — para grupos, tags e categorias.
+---
+
+import { SwatchPicker } from '@cbrl/design'
+import { IconPickerExample } from '@/components/examples/icon-picker'
+
+<Preview>
+  <SwatchPicker
+    aria-label="Cor"
+    defaultValue="blue"
+    options={[
+      { value: 'blue', label: 'Azul', color: 'var(--chart-1)' },
+      { value: 'green', label: 'Verde', color: 'var(--chart-2)' },
+      { value: 'amber', label: 'Âmbar', color: 'var(--chart-3)' },
+      { value: 'purple', label: 'Roxo', color: 'var(--chart-4)' },
+      { value: 'red', label: 'Vermelho', color: 'var(--chart-5)', disabled: true },
+    ]}
+  />
+</Preview>
+
+```tsx
+import { SwatchPicker } from '@cbrl/design'
+
+;<SwatchPicker
+  aria-label="Cor"
+  value={cor}
+  onValueChange={setCor}
+  options={[
+    { value: 'blue', label: 'Azul', color: 'var(--chart-1)' },
+    { value: 'green', label: 'Verde', color: 'var(--chart-2)' },
+  ]}
+/>
+```
+
+## IconPicker
+
+<Preview>
+  <IconPickerExample />
+</Preview>
+
+```tsx
+import { IconPicker } from '@cbrl/design'
+import { Briefcase, Home } from 'lucide-react'
+
+;<IconPicker
+  aria-label="Ícone"
+  value={icone}
+  onValueChange={setIcone}
+  options={[
+    { value: 'home', label: 'Casa', icon: Home },
+    { value: 'work', label: 'Trabalho', icon: Briefcase },
+  ]}
+/>
+```
+
+## API
+
+Os dois aceitam as props do Radix RadioGroup (`value`, `defaultValue`, `onValueChange`, `disabled`,
+`name`) mais `options`:
+
+| Opção      | SwatchPicker | IconPicker | Descrição                                   |
+| ---------- | ------------ | ---------- | ------------------------------------------- |
+| `value`    | ✓            | ✓          | Valor salvo.                                |
+| `label`    | ✓            | ✓          | Nome acessível (e tooltip nativo).          |
+| `color`    | ✓            |            | Qualquer cor CSS; prefira tokens (`var()`). |
+| `icon`     |              | ✓          | Componente de ícone (ex.: lucide).          |
+| `disabled` | ✓            | ✓          | Desabilita a opção.                         |
+
+## Estados
+
+A opção selecionada mostra o anel `--interactive` (e um check no swatch); desabilitadas reduzem a
+opacidade; foco por teclado mostra o anel `--ring`.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Ofereça uma paleta curta e curada, vinda de tokens.</Do>
+  <Dont>Abrir um seletor de cor livre (hex) para categorizar — fica ilegível no tema escuro.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- É um `radiogroup`: dê `aria-label` ao grupo; setas movem entre as opções.
+- Cada opção é anunciada pelo `label` — nunca deixe a cor como única informação.

@@ -1,0 +1,47 @@
+---
+title: Estados vazios
+description: Quando não há nada para mostrar, explicar e oferecer o próximo passo.
+---
+
+import { EmptyState } from '@cbrl/design'
+import { FolderIcon } from 'lucide-react'
+
+Ref: `web-desktop/03`, `web-desktop/08`, `web-desktop/17`.
+
+<Preview center>
+  <EmptyState
+    icon={<FolderIcon />}
+    title="Nenhum projeto ainda"
+    description="Projetos agrupam conversas, arquivos e instruções."
+  />
+</Preview>
+
+## Tipos
+
+| Situação                     | Variante        | Conteúdo                                               |
+| ---------------------------- | --------------- | ------------------------------------------------------ |
+| Primeira vez (coleção vazia) | `plain`         | Ilustração, título, ação principal, sugestões/modelos. |
+| Dentro de um card/seção      | `card` (padrão) | Ícone, título curto, ação opcional.                    |
+| Busca/filtro sem resultado   | `card`          | "Nenhum resultado para “x”" + limpar filtros.          |
+
+```tsx
+<EmptyState
+  variant="plain"
+  illustration={<Stopwatch />}
+  title="Nenhuma tarefa agendada ainda."
+  action={{ label: 'Configurar manualmente', onClick: openCreate }}
+  suggestionsLabel="Modelos"
+  suggestions={[
+    { icon: <Sun />, title: 'Resumo diário', meta: 'Dias úteis às 8:00', onSelect: useTemplate },
+  ]}
+/>
+```
+
+Veja a página do componente [EmptyState](/docs/componentes/empty-state) para todas as props.
+
+<DoDont>
+  <Do>Frase curta e factual + a mesma ação principal da toolbar.</Do>
+  <Dont>
+    Esconder o estado vazio atrás de um spinner eterno ou usar humor que não explica nada.
+  </Dont>
+</DoDont>

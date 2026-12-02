@@ -1,0 +1,58 @@
+---
+title: Calendar
+description: Grade de mês para escolher uma data, várias datas ou um intervalo.
+---
+
+import { CalendarDropdownExample, CalendarExample } from '@/components/examples/calendar'
+
+<Preview>
+  <CalendarExample />
+</Preview>
+
+```tsx
+import { Calendar } from '@cbrl/design'
+
+const [date, setDate] = useState<Date | undefined>(new Date())
+
+<Calendar mode="single" selected={date} onSelect={setDate} />
+```
+
+Wrapper estilizado do `DayPicker` do [react-day-picker](https://daypicker.dev): aceita todas as props
+dele (`mode`, `selected`, `onSelect`, `disabled`, `numberOfMonths`, `locale`…). Nomes de mês nos
+dropdowns saem em pt-BR.
+
+## Caption com dropdown
+
+<Preview>
+  <CalendarDropdownExample />
+</Preview>
+
+```tsx
+<Calendar mode="single" captionLayout="dropdown" selected={date} onSelect={setDate} />
+```
+
+Use `captionLayout="dropdown"` para datas distantes (ex.: nascimento); o padrão `label` mostra só
+setas.
+
+## Props próprias
+
+| Prop            | Tipo                 | Descrição                                |
+| --------------- | -------------------- | ---------------------------------------- |
+| `buttonVariant` | variante de `Button` | Estilo das setas de navegação (`ghost`). |
+
+## Estados
+
+Hoje recebe fundo `--accent`; o dia selecionado usa `--primary`; dias fora do mês e
+desabilitados (`disabled={{ before: new Date() }}`) ficam em `text-muted-foreground`.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Em formulários, prefira `DateField`, que combina digitação e calendário.</Do>
+  <Dont>Deixar o calendário solto na tela para uma única data num formulário.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Setas movem entre dias, `PageUp`/`PageDown` entre meses, `Home`/`End` na semana.
+- Cada dia é um botão com a data completa como nome acessível.

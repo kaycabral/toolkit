@@ -1,0 +1,50 @@
+---
+title: ThemeSetting
+description: Escolha de tema das configurações — sistema, claro ou escuro em três ícones.
+---
+
+import { SettingsGroup, SettingsItem, ThemeSetting } from '@cbrl/design'
+
+<Preview center>
+  <ThemeSetting />
+</Preview>
+
+Trocar aqui muda o tema da documentação inteira.
+
+```tsx
+import { SettingsGroup, SettingsItem, ThemeSetting } from '@cbrl/design'
+
+;<SettingsGroup title="Geral">
+  <SettingsItem label="Tema">
+    <ThemeSetting />
+  </SettingsItem>
+</SettingsGroup>
+```
+
+## Dentro das configurações
+
+<Preview stack>
+  <div className="w-full">
+    <SettingsGroup title="Geral">
+      <SettingsItem label="Tema" description="Sistema, claro ou escuro.">
+        <ThemeSetting />
+      </SettingsItem>
+    </SettingsGroup>
+  </div>
+</Preview>
+
+Usa o `next-themes` do [`ThemeProvider`](/docs/componentes/theme-provider), que guarda a escolha. O
+padrão é `system`. Antes da hidratação nenhum item aparece marcado, para não divergir do servidor.
+`labels` localiza `group`, `system`, `light` e `dark` (padrões `Tema`, `Sistema`, `Claro`, `Escuro`).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Usar o `ThemeSetting` como a escolha de tema de toda tela de configurações.</Do>
+  <Dont>Montar um `Select` ou `RadioGroup` próprio de tema, ou reestilizar os segmentos.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- É um `radiogroup` nomeado (`Tema`), com setas para mudar a opção.
+- Cada ícone tem `aria-label` e tooltip com o nome do tema.

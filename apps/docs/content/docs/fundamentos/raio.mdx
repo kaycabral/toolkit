@@ -1,0 +1,40 @@
+---
+title: Raio
+description: Escala de border-radius derivada de um único token, --radius.
+---
+
+Todo raio deriva de `--radius` (0.5rem = 8px). Mudar o token muda a escala inteira.
+
+<Preview>
+  {[
+    ['rounded-sm', '× 0.6'],
+    ['rounded-md', '× 0.8'],
+    ['rounded-lg', '× 1'],
+    ['rounded-xl', '× 1.4'],
+    ['rounded-2xl', '× 1.8'],
+    ['rounded-3xl', '× 2.2'],
+    ['rounded-4xl', '× 2.6'],
+    ['rounded-full', 'pílula'],
+  ].map(([cls, note]) => (
+    <div key={cls} className="flex flex-col items-center gap-2">
+      <div className={`bg-card border-border size-16 border shadow-sm ${cls}`} />
+      <code className="text-xs">{cls}</code>
+      <span className="text-muted-foreground text-xs">{note}</span>
+    </div>
+  ))}
+</Preview>
+
+| Utility        | Uso típico                               |
+| -------------- | ---------------------------------------- |
+| `rounded-md`   | Itens de menu, chips pequenos.           |
+| `rounded-lg`   | Botões, inputs, selects.                 |
+| `rounded-xl`   | Cards, popovers, previews.               |
+| `rounded-2xl`  | Diálogos, composer, sheets.              |
+| `rounded-full` | Avatares, pills de toolbar, `StatusDot`. |
+
+## Faça e evite
+
+<DoDont>
+  <Do>Elementos aninhados com raio menor que o contêiner (card `xl` → botão `lg`).</Do>
+  <Dont>Redefinir `--radius` por app: a forma é parte da identidade compartilhada.</Dont>
+</DoDont>

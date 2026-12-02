@@ -1,0 +1,146 @@
+---
+title: Avatar
+description: Imagem ou iniciais que representam uma pessoa, um negócio ou um espaço.
+---
+
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from '@cbrl/design'
+
+<Preview>
+  <Avatar>
+    <AvatarImage src="https://github.com/shadcn.png" alt="shadcn" />
+    <AvatarFallback>SC</AvatarFallback>
+  </Avatar>
+  <Avatar>
+    <AvatarFallback>AS</AvatarFallback>
+  </Avatar>
+</Preview>
+
+```tsx
+import { Avatar, AvatarFallback, AvatarImage, initials } from '@cbrl/design'
+
+;<Avatar>
+  <AvatarImage src={user.photoUrl} alt={user.name} />
+  <AvatarFallback>{initials(user.name)}</AvatarFallback>
+</Avatar>
+```
+
+O fallback aparece enquanto a imagem carrega ou quando ela falha. Use o helper `initials()` para gerar as iniciais.
+
+## Tamanhos
+
+<Preview>
+  <Avatar size="sm">
+    <AvatarFallback>SM</AvatarFallback>
+  </Avatar>
+  <Avatar>
+    <AvatarFallback>MD</AvatarFallback>
+  </Avatar>
+  <Avatar size="lg">
+    <AvatarFallback>LG</AvatarFallback>
+  </Avatar>
+</Preview>
+
+`sm` (24px), `default` (32px) e `lg` (40px).
+
+## Forma e cor
+
+Use `shape="square"` para o que não é pessoa (um negócio, um espaço). `colorSeed` pinta o fallback
+com uma cor estável derivada de um id — o mesmo seed tem a mesma cor em todo lugar.
+
+<Preview>
+  <Avatar shape="square">
+    <AvatarFallback colorSeed="barbearia-centro">BC</AvatarFallback>
+  </Avatar>
+  <Avatar shape="square">
+    <AvatarFallback colorSeed="studio-sul">SS</AvatarFallback>
+  </Avatar>
+  <Avatar>
+    <AvatarFallback colorSeed="user-42">JP</AvatarFallback>
+  </Avatar>
+</Preview>
+
+```tsx
+<Avatar shape="square">
+  <AvatarFallback colorSeed={business.id}>{initials(business.name)}</AvatarFallback>
+</Avatar>
+```
+
+## Estados
+
+`AvatarBadge` marca presença ou um aviso no canto do avatar.
+
+<Preview>
+  <Avatar>
+    <AvatarFallback>AS</AvatarFallback>
+    <AvatarBadge />
+  </Avatar>
+  <Avatar size="lg">
+    <AvatarFallback>BL</AvatarFallback>
+    <AvatarBadge />
+  </Avatar>
+</Preview>
+
+## Grupo
+
+`AvatarGroup` sobrepõe os avatares. Com `max`, o excedente vira um contador "+K".
+
+<Preview>
+  <AvatarGroup max={3}>
+    <Avatar>
+      <AvatarFallback colorSeed="a">AS</AvatarFallback>
+    </Avatar>
+    <Avatar>
+      <AvatarFallback colorSeed="b">BL</AvatarFallback>
+    </Avatar>
+    <Avatar>
+      <AvatarFallback colorSeed="c">CM</AvatarFallback>
+    </Avatar>
+    <Avatar>
+      <AvatarFallback colorSeed="d">DR</AvatarFallback>
+    </Avatar>
+    <Avatar>
+      <AvatarFallback colorSeed="e">EP</AvatarFallback>
+    </Avatar>
+  </AvatarGroup>
+  <AvatarGroup>
+    <Avatar size="sm">
+      <AvatarFallback>AS</AvatarFallback>
+    </Avatar>
+    <Avatar size="sm">
+      <AvatarFallback>BL</AvatarFallback>
+    </Avatar>
+    <AvatarGroupCount>+8</AvatarGroupCount>
+  </AvatarGroup>
+</Preview>
+
+```tsx
+<AvatarGroup max={3} overflowLabel={(n) => `mais ${n} pessoas`}>
+  {team.map((p) => (
+    <Avatar key={p.id}>
+      <AvatarFallback colorSeed={p.id}>{initials(p.name)}</AvatarFallback>
+    </Avatar>
+  ))}
+</AvatarGroup>
+```
+
+Para montar o contador à mão (ex.: total vindo do servidor), use `AvatarGroupCount` direto.
+
+## Faça e evite
+
+<DoDont>
+  <Do>`shape="square"` + `colorSeed` para negócios e espaços; círculo para pessoas.</Do>
+  <Dont>Escolher a cor do fallback por `className` — o seed garante a mesma cor em todo app.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- `AvatarImage` precisa de `alt` com o nome da pessoa; se o nome já aparece ao lado, use `alt=""`.
+- Passe `overflowLabel` no `AvatarGroup` para o "+K" ser lido em português ("mais 2 pessoas").
+- `AvatarBadge` é só visual: diga o status em texto (ex.: tooltip ou rótulo "Online").

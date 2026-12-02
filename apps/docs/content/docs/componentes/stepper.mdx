@@ -1,0 +1,54 @@
+---
+title: Stepper
+description: Indicador de progresso de um fluxo em passos, como um onboarding.
+---
+
+import { Stepper } from '@cbrl/design'
+import { StepperExample } from '@/components/examples/stepper'
+
+<Preview>
+  <StepperExample />
+</Preview>
+
+```tsx
+import { Stepper } from '@cbrl/design'
+
+;<Stepper
+  steps={['Negócio', 'Serviços', 'Equipe', 'Revisão']}
+  activeIndex={step}
+  onStepSelect={setStep}
+/>
+```
+
+O Stepper só mostra o progresso; quem avança é o fluxo (botões Continuar/Voltar). O texto
+"Passo N de M" aparece acima das barras.
+
+## Estados
+
+Cada passo tem um estado derivado de `activeIndex`:
+
+| Estado   | Visual                                  | Clicável?                        |
+| -------- | --------------------------------------- | -------------------------------- |
+| `done`   | Barra cheia, rótulo `muted-foreground`. | Sim, se houver `onStepSelect`.   |
+| `active` | Barra cheia suave, rótulo em destaque.  | Não (`aria-current="step"`).     |
+| `todo`   | Barra `muted`, rótulo apagado.          | Não — não dá para pular adiante. |
+
+Sem `onStepSelect`, o Stepper é só leitura:
+
+<Preview>
+  <div className="w-full max-w-md">
+    <Stepper steps={['Conta', 'Pagamento', 'Pronto']} activeIndex={2} />
+  </div>
+</Preview>
+
+## Faça e evite
+
+<DoDont>
+  <Do>Rótulos de uma palavra e de 3 a 5 passos.</Do>
+  <Dont>Usar Stepper como abas — passos têm ordem e não se pula para frente.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- É um `<nav>` com `aria-label` "Passo N de M"; o passo atual tem `aria-current="step"`.
+- Passos futuros ficam `disabled`; passos concluídos com `onStepSelect` são botões focáveis.

@@ -1,0 +1,53 @@
+---
+title: SettingsSection
+description: Seção de configurações com título, descrição, separador e blocos empilhados.
+---
+
+import { Badge, Card, CardContent, CardHeader, CardTitle, SettingsSection } from '@cbrl/design'
+
+<Preview stack>
+  <SettingsSection
+    className="w-full"
+    title="Cobrança"
+    description="Plano, forma de pagamento e faturas."
+    action={<Badge variant="secondary">Pro</Badge>}
+  >
+    <Card>
+      <CardHeader>
+        <CardTitle>Plano</CardTitle>
+      </CardHeader>
+      <CardContent className="text-ui text-muted-foreground">Pro · renova em 12/01</CardContent>
+    </Card>
+  </SettingsSection>
+</Preview>
+
+```tsx
+import { SettingsSection } from '@cbrl/design'
+
+;<SettingsSection title="Cobrança" description="Plano e faturas." action={<Badge>Pro</Badge>}>
+  <Card>…</Card>
+  <Card>…</Card>
+</SettingsSection>
+```
+
+## Props
+
+- `title` — título da seção (`Typography variant="pageTitle"`).
+- `description` — texto discreto sob o título.
+- `action` — controles alinhados ao título (um selo de status).
+- `children` — os blocos, empilhados com `gap-6`.
+
+A hierarquia é a mesma quando a seção é uma página inteira (link direto) ou está dentro de outro
+contêiner.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Compor os blocos como filhos e deixar o espaçamento com a seção.</Do>
+  <Dont>Trocar o título por um `<h2>` próprio ou adicionar margens entre os blocos.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O título é o cabeçalho da seção; mantenha uma hierarquia coerente com o resto da página.
+- `action` deve ser informativo ou ter rótulo claro se for interativo.

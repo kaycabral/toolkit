@@ -1,0 +1,57 @@
+---
+title: Label
+description: Rótulo acessível para inputs, checkboxes, switches e outros controles.
+---
+
+import { Checkbox, Input, Label } from '@cbrl/design'
+
+<Preview stack>
+  <div className="grid w-72 gap-2">
+    <Label htmlFor="label-email">E-mail</Label>
+    <Input id="label-email" type="email" placeholder="seu@email.com" />
+  </div>
+</Preview>
+
+```tsx
+import { Label } from '@cbrl/design'
+
+<Label htmlFor="email">E-mail</Label>
+<Input id="email" type="email" />
+```
+
+Baseado no Radix Label: clicar no rótulo foca ou alterna o controle associado.
+
+## Com controles inline
+
+<Preview>
+  <div className="flex items-center gap-2">
+    <Checkbox id="label-termos" />
+    <Label htmlFor="label-termos">Aceito os termos</Label>
+  </div>
+</Preview>
+
+## Estados
+
+Quando o controle irmão (ou o grupo com `data-disabled`) está desabilitado, o label reduz a opacidade
+e perde o cursor de clique.
+
+<Preview>
+  <div className="flex items-center gap-2">
+    <Checkbox id="label-off" disabled />
+    <Label htmlFor="label-off">Indisponível</Label>
+  </div>
+</Preview>
+
+## Faça e evite
+
+<DoDont>
+  <Do>Textos curtos e substantivos: "E-mail", "Data de nascimento".</Do>
+  <Dont>
+    Terminar com dois-pontos ou escrever frases inteiras no label; use `FieldDescription`.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Sempre ligue com `htmlFor` ↔ `id`, ou envolva o controle.
+- Em formulários completos, prefira `FieldLabel`, que também marca campos obrigatórios.

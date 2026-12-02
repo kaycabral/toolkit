@@ -1,0 +1,70 @@
+---
+title: Página de coleção
+description: PageHeader + toolbar com SortMenu/ViewToggle + grid de ItemCard.
+---
+
+import { CollectionExample } from '@/components/patterns/collection-example'
+
+Ref: `web-desktop/05`, `web-desktop/06`, `web-desktop/15`, `web-desktop/29`, `web-desktop/31`.
+
+Listas de objetos do usuário (projetos, artefatos, imóveis) seguem sempre a mesma estrutura:
+título display, toolbar à direita e um grid de cards que pode virar lista.
+
+<Preview>
+  <CollectionExample />
+</Preview>
+
+## Estrutura
+
+```tsx
+<Container asChild size="xl" gutter="md">
+  <main>
+    <PageHeader
+      title="Projetos"
+      titleSize="display"
+      tabs={<Tabs value={tab}>…</Tabs>}
+      toolbar={
+        <>
+          <FilterMenu … />
+          <SortMenu options={sortOptions} value={sort} onValueChange={setSort} />
+          <ViewToggle value={view} onValueChange={setView} />
+          <Button>Novo projeto</Button>
+        </>
+      }
+    />
+    {items.length === 0 ? (
+      <EmptyState variant="plain" title="Nenhum projeto ainda." action={…} />
+    ) : (
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((p) => (
+          <ItemCard
+            key={p.id}
+            icon={<FolderIcon />}
+            title={p.name}
+            meta={p.updatedLabel}
+            actions={<ProjectMenu project={p} />}
+            overlay={<Link href={`/projetos/${p.id}`} className="absolute inset-0" />}
+          />
+        ))}
+      </div>
+    )}
+  </main>
+</Container>
+```
+
+## Regras
+
+- **Uma ação principal** na toolbar (`Button` default), por último.
+- Ordenação em `SortMenu`, filtros em `FilterMenu`, alternância grade/lista em `ViewToggle`.
+- O card inteiro é clicável via `overlay`; ações (`⋯`) ficam acima do overlay.
+- Carregando: `PageHeaderSkeleton` + `ListSkeleton` / `Skeleton` no `loading.tsx`.
+- Vazio: [estado vazio](/docs/padroes/estados-vazios) com a mesma ação principal.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Persistir `sort` e `view` na URL ou em preferência do usuário.</Do>
+  <Dont>
+    Criar cards próprios com `div` + bordas: use `ItemCard` (ou proponha uma variante no DS).
+  </Dont>
+</DoDont>

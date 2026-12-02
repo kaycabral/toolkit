@@ -1,0 +1,101 @@
+---
+title: Tooltip
+description: Dica curta que aparece no hover ou foco de um elemento.
+---
+
+import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@cbrl/design'
+import { Copy, Plus } from 'lucide-react'
+
+<Preview>
+  <TooltipProvider>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="outline" size="icon" aria-label="Novo agendamento">
+          <Plus />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Novo agendamento</TooltipContent>
+    </Tooltip>
+  </TooltipProvider>
+</Preview>
+
+```tsx
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@cbrl/design'
+
+// Uma vez, no layout raiz:
+<TooltipProvider>{children}</TooltipProvider>
+
+<Tooltip>
+  <TooltipTrigger asChild>
+    <Button size="icon" aria-label="Novo agendamento"><Plus /></Button>
+  </TooltipTrigger>
+  <TooltipContent>Novo agendamento</TooltipContent>
+</Tooltip>
+```
+
+`TooltipProvider` vai uma vez na raiz do app. Ele define o atraso antes de abrir — longo o
+bastante para um clique não piscar o tooltip — e pula o atraso ao passar entre tooltips vizinhos.
+
+## Posição
+
+<Preview>
+  <TooltipProvider>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="outline">Acima</Button>
+      </TooltipTrigger>
+      <TooltipContent side="top">side="top"</TooltipContent>
+    </Tooltip>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="outline">À direita</Button>
+      </TooltipTrigger>
+      <TooltipContent side="right">side="right"</TooltipContent>
+    </Tooltip>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="outline">Abaixo</Button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom">side="bottom"</TooltipContent>
+    </Tooltip>
+  </TooltipProvider>
+</Preview>
+
+`side`, `align` e `sideOffset` vêm do Radix e ajustam a posição; o conteúdo reposiciona sozinho
+perto das bordas da tela.
+
+## Estados
+
+Abre no hover (após o atraso) e imediatamente no foco por teclado; fecha com `Esc`, ao tirar o
+ponteiro ou o foco. Para mostrar o motivo de um botão indisponível, use `aria-disabled` no lugar de
+`disabled` — um botão `disabled` não recebe hover nem foco.
+
+<Preview>
+  <TooltipProvider>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="outline" aria-disabled>
+          <Copy data-icon="inline-start" />
+          Duplicar
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Disponível no plano Advanced</TooltipContent>
+    </Tooltip>
+  </TooltipProvider>
+</Preview>
+
+## Faça e evite
+
+<DoDont>
+  <Do>Nomear botões só com ícone e explicar atalhos ou motivos de bloqueio.</Do>
+  <Dont>
+    Esconder informação essencial ou conteúdo interativo no tooltip — use um
+    [Popover](/docs/componentes/popover).
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O tooltip complementa, não substitui: botões só com ícone continuam precisando de `aria-label`.
+- O conteúdo é ligado ao trigger por `aria-describedby` e não pode ter links ou botões.
+- No toque não há hover; não dependa do tooltip em telas mobile.

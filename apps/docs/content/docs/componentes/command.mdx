@@ -1,0 +1,123 @@
+---
+title: Command
+description: Lista pesquisável de ações e a paleta global ⌘K.
+---
+
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+} from '@cbrl/design'
+import { CalendarPlus, CreditCard, Settings, UserPlus } from 'lucide-react'
+import { CommandDialogExample } from '@/components/examples/command'
+
+<Preview>
+  <Command className="w-full max-w-md">
+    <CommandInput placeholder="Buscar ação…" />
+    <CommandList>
+      <CommandEmpty>Nada encontrado.</CommandEmpty>
+      <CommandGroup heading="Criar">
+        <CommandItem>
+          <CalendarPlus />
+          Novo agendamento
+          <CommandShortcut>⌘N</CommandShortcut>
+        </CommandItem>
+        <CommandItem>
+          <UserPlus />
+          Novo cliente
+        </CommandItem>
+      </CommandGroup>
+      <CommandSeparator />
+      <CommandGroup heading="Ir para">
+        <CommandItem>
+          <CreditCard />
+          Cobrança
+        </CommandItem>
+        <CommandItem>
+          <Settings />
+          Configurações
+        </CommandItem>
+      </CommandGroup>
+    </CommandList>
+  </Command>
+</Preview>
+
+```tsx
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@cbrl/design'
+
+;<Command>
+  <CommandInput placeholder="Buscar ação…" />
+  <CommandList>
+    <CommandEmpty>Nada encontrado.</CommandEmpty>
+    <CommandGroup heading="Criar">
+      <CommandItem onSelect={newAppointment}>
+        <CalendarPlus />
+        Novo agendamento
+      </CommandItem>
+    </CommandGroup>
+  </CommandList>
+</Command>
+```
+
+Construído sobre `cmdk`: digitar filtra os itens, e as setas movem a seleção.
+
+## Paleta ⌘K
+
+`CommandDialog` coloca o Command num diálogo central. `useCommandShortcut()` liga ⌘K / Ctrl+K e
+devolve `[open, setOpen]`.
+
+<Preview>
+  <CommandDialogExample />
+</Preview>
+
+```tsx
+'use client'
+import { CommandDialog, CommandFooter, useCommandShortcut } from '@cbrl/design'
+
+export function Palette() {
+  const [open, setOpen] = useCommandShortcut()
+  return (
+    <CommandDialog open={open} onOpenChange={setOpen}>
+      <CommandInput placeholder="Buscar ação ou página…" />
+      <CommandList>…</CommandList>
+      <CommandFooter>↑↓ navegar · ↵ abrir · Esc fechar</CommandFooter>
+    </CommandDialog>
+  )
+}
+```
+
+- `title` e `description` nomeiam o diálogo para leitores de tela (padrão "Paleta de comandos" /
+  "Busque uma ação ou página").
+- `commandProps` repassa props ao Command interno (ex.: `filter`, `shouldFilter` para busca no
+  servidor).
+- `useCommandShortcut('j')` troca a tecla.
+
+## Estados
+
+- **Selecionado:** o item ativo ganha fundo `--accent` (`data-selected`).
+- **Vazio:** `CommandEmpty` aparece quando nenhum item casa com a busca.
+- **Desabilitado:** `disabled` no `CommandItem` o tira da seleção.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Uma paleta global no layout, com ações e páginas agrupadas por `heading`.</Do>
+  <Dont>Usar Command como select de formulário — para isso há `Select`.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- A navegação usa `aria-activedescendant`: o foco fica no input enquanto as setas movem a seleção.
+- `CommandShortcut` e `CommandFooter` são dicas visuais; os atalhos precisam funcionar de fato.

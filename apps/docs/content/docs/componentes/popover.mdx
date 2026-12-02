@@ -1,0 +1,82 @@
+---
+title: Popover
+description: Painel flutuante ancorado num trigger, para conteúdo interativo leve.
+---
+
+import { Button, Input, Label, Popover, PopoverContent, PopoverTrigger } from '@cbrl/design'
+import { SlidersHorizontal } from 'lucide-react'
+
+<Preview>
+  <Popover>
+    <PopoverTrigger asChild>
+      <Button variant="outline">
+        <SlidersHorizontal data-icon="inline-start" />
+        Intervalo
+      </Button>
+    </PopoverTrigger>
+    <PopoverContent className="w-72">
+      <div className="grid gap-3">
+        <div className="grid gap-1.5">
+          <Label htmlFor="pop-min">Mínimo</Label>
+          <Input id="pop-min" defaultValue="R$ 0" />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="pop-max">Máximo</Label>
+          <Input id="pop-max" defaultValue="R$ 500" />
+        </div>
+      </div>
+    </PopoverContent>
+  </Popover>
+</Preview>
+
+```tsx
+import { Popover, PopoverContent, PopoverTrigger } from '@cbrl/design'
+
+;<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline">Intervalo</Button>
+  </PopoverTrigger>
+  <PopoverContent>…</PopoverContent>
+</Popover>
+```
+
+Clique no botão para abrir. O conteúdo é renderizado num portal, acima do resto da página.
+
+## Posição
+
+`PopoverContent` alinha ao **fim** do trigger por padrão (`align="end"`) com `sideOffset={4}`.
+Ajuste com `side` e `align` do Radix:
+
+```tsx
+<PopoverContent side="top" align="start">
+  …
+</PopoverContent>
+```
+
+## Estados
+
+- **Aberto:** o trigger recebe `aria-expanded`, e o [Button](/docs/componentes/button) mantém o
+  fundo de hover enquanto o painel está visível.
+- **Fechado:** clicar fora, `Esc` ou o trigger de novo fecham e devolvem o foco ao trigger.
+- **Controlado:** use `open` + `onOpenChange` em `Popover` para fechar depois de uma ação.
+
+## Popover, Dropdown ou Dialog?
+
+| Use                                             | Quando                                                    |
+| ----------------------------------------------- | --------------------------------------------------------- |
+| Popover                                         | Conteúdo livre e leve: um filtro, um seletor, uma prévia. |
+| [DropdownMenu](/docs/componentes/dropdown-menu) | Lista de ações ou opções com navegação por teclado.       |
+| [Dialog](/docs/componentes/dialog)              | Tarefa que exige foco total ou várias etapas.             |
+
+## Faça e evite
+
+<DoDont>
+  <Do>Conteúdo curto que se resolve ali mesmo, sem rolagem.</Do>
+  <Dont>Formulários longos ou fluxos inteiros dentro de um popover.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O foco entra no painel ao abrir e volta ao trigger ao fechar.
+- `Esc` fecha. O trigger expõe `aria-expanded` e `aria-controls`.
+- Se o trigger é só ícone, ele precisa de `aria-label`.

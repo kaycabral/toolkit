@@ -1,0 +1,137 @@
+---
+title: SettingsDialog
+description: O modal de configurações no layout do app Claude — busca, navegação por seções e conteúdo.
+---
+
+import { SettingsDialogExample } from '@/components/examples/settings-dialog'
+
+<Preview center>
+  <SettingsDialogExample />
+</Preview>
+
+```tsx
+'use client'
+
+import {
+  AccountSettings,
+  SettingsDialog,
+  SettingsGroup,
+  SettingsItem,
+  ThemeSetting,
+  useHashSection,
+  type SettingsDialogSection,
+} from '@cbrl/design'
+
+type Key = 'conta' | 'aparencia'
+const SECTIONS: readonly SettingsDialogSection<Key>[] = [
+  { key: 'conta', label: 'Conta', icon: CircleUser, group: 'conta', keywords: ['perfil'] },
+  { key: 'aparencia', label: 'Aparência', icon: Palette, group: 'app', keywords: ['tema'] },
+]
+
+export function SettingsModal({ account }: { account: SettingsAccount }) {
+  const { section, open, close } = useHashSection<Key>('configuracoes', ['conta', 'aparencia'])
+  return (
+    <SettingsDialog
+      open={section !== null}
+      onOpenChange={(next) => !next && close()}
+      sections={SECTIONS}
+      value={section ?? 'conta'}
+      onValueChange={open}
+    >
+      {section === 'conta' && <AccountSettings account={account} />}
+      {section === 'aparencia' && (
+        <SettingsGroup title="Geral">
+          <SettingsItem label="Tema">
+            <ThemeSetting />
+          </SettingsItem>
+        </SettingsGroup>
+      )}
+    </SettingsDialog>
+  )
+}
+// Em qualquer lugar: <a href="#configuracoes/aparencia">Aparência</a>
+```
+
+## Como funciona
+
+O app decide quais seções o usuário vê e carrega os dados; o diálogo renderiza `children` para a
+seção ativa. A busca casa rótulo e `keywords` ignorando maiúsculas, acentos e plurais; Enter abre o
+primeiro resultado e Esc limpa a busca antes de fechar. Seções com o mesmo `group` ficam juntas, com
+divisor entre grupos. Para rotear pelo hash, use [`useHashSection`](/docs/componentes/hooks).
+
+| Prop                                                                     | Uso                                                                                    |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `sections`                                                               | `{ key, label, icon?, group?, keywords?, description?, mobileLabel? }[]`.              |
+| `value`/`onValueChange`, `defaultValue`                                  | Seção ativa (controlada ou não).                                                       |
+| `open`/`onOpenChange`, `defaultOpen`                                     | Controle do diálogo.                                                                   |
+| `labels`                                                                 | Textos (`title`, `nav`, `search`, `searchPlaceholder`, `clearSearch`, `noResults`, …). |
+| `account`, `about`, `workspaces`, `appearance`, `signOut`, `groupLabels` | Só no celular: a home da sheet (veja abaixo).                                          |
+
+## Peças do conteúdo
+
+- **`SettingsGroup`** — bloco titulado (`title`, `action` para ações pequenas). Com `listLabel`, as
+  linhas viram uma lista: renderize `SettingsItem as="li"`.
+- **`SettingsItem`** — rótulo (e `description`) à esquerda, controle à direita; `htmlFor` torna o
+  rótulo um `<label>`; `leading` põe ícone/avatar antes; `layout="stacked"` coloca um controle grande
+  (textarea) embaixo.
+- **`SettingsEmpty`** — texto discreto de grupo vazio ("Nenhuma regra ainda.").
+- Prontos do DS: [`AccountSettings`](/docs/componentes/account-settings) e
+  [`ThemeSetting`](/docs/componentes/theme-setting).
+
+## No celular
+
+O diálogo vira uma sheet de tela cheia: a home lista as seções em cartões por `group`, e cada linha
+empurra a seção com botão de voltar. Props só do celular:
+
+```tsx
+<SettingsDialog
+  sections={SECTIONS}
+  account={{ name, secondary: `${email} · Free`, avatarUrl, section: 'conta' }}
+  about={{
+    version: `App v${version}`,
+    links: [{ label: 'Termos de uso', href: '/termos' }],
+    support: [{ label: 'Ajuda e suporte', href: 'https://…' }],
+  }}
+  workspaces={{ items, current, onSelect, onAdd }}
+  appearance="aparencia"
+  signOut={{ onSelect: signOut }}
+/>
+```
+
+`SettingsGroup` vira cartão e `SettingsItem` uma linha de 56px automaticamente — o conteúdo da seção
+não precisa de código específico para celular.
+
+## matchSettingsSections
+
+A função de busca do diálogo, exportada para reutilizar a mesma regra (por exemplo, num
+`CommandDialog`):
+
+```ts
+import { matchSettingsSections } from '@cbrl/design'
+
+matchSettingsSections(SECTIONS, 'aparencia') // → [{ key: 'aparencia', … }]
+matchSettingsSections(SECTIONS, 'conexao') // casa "Conexões" (acento e plural ignorados)
+```
+
+Cada palavra da busca precisa iniciar alguma palavra do rótulo ou das `keywords`; busca vazia
+devolve todas as seções.
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Passar só seções e conteúdo; montar as seções com `SettingsGroup`/`SettingsItem` e usar os
+    prontos do DS para conta e tema.
+  </Do>
+  <Dont>
+    Montar outro modal de configurações, estilizar a navegação ou colocar botões grandes de "Salvar"
+    no fim. Campos que se salvam sozinhos usam [`useAutosaveForm`](/docs/componentes/hooks).
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- A navegação é nomeada (`labels.nav`) e a busca tem rótulo próprio e botão de limpar.
+- `SettingsItem` com `htmlFor` gera um `<label>` real, ligado ao controle.
+- Slots para testes: `settings-dialog`, `settings-dialog-nav`, `settings-dialog-content`,
+  `settings-group`, `settings-item`.

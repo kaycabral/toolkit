@@ -1,0 +1,57 @@
+---
+title: CodeBlock
+description: Bloco de código com rótulo da linguagem e botão de copiar.
+---
+
+import { CodeBlock } from '@cbrl/design'
+
+<Preview stack>
+  <CodeBlock language="bash" code="pnpm add @cbrl/design" />
+</Preview>
+
+```tsx
+import { CodeBlock } from '@cbrl/design'
+
+;<CodeBlock language="bash" code="pnpm add @cbrl/design" />
+```
+
+`code` é uma string; o componente não faz syntax highlighting — mostra o texto em monoespaçada,
+como nas respostas do Claude.
+
+## Várias linhas
+
+<Preview stack>
+  <CodeBlock
+    language="tsx"
+    code={`import { Button } from '@cbrl/design'
+
+export function Save() {
+  return <Button>Salvar</Button>
+}`}
+  />
+</Preview>
+
+Linhas longas rolam na horizontal; o bloco nunca quebra o código.
+
+## Estados
+
+Ao clicar em **Copiar**, o texto vai para a área de transferência e o botão mostra **Copiado** com
+um ✓ por 2 segundos. Traduza os rótulos com `copyLabel` e `copiedLabel` (padrão em português).
+
+```tsx
+<CodeBlock code={snippet} language="json" copyLabel="Copy" copiedLabel="Copied" />
+```
+
+## Faça e evite
+
+<DoDont>
+  <Do>Sempre informar `language` para o leitor saber onde colar.</Do>
+  <Dont>
+    Usar CodeBlock para um termo curto no meio do texto — use `code` inline ou Typography `code`.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O botão de copiar tem texto visível, não só ícone.
+- A cópia usa `navigator.clipboard`, que exige contexto seguro (HTTPS ou localhost).

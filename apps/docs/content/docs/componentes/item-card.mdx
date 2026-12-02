@@ -1,0 +1,91 @@
+---
+title: ItemCard
+description: Card de coleção com ícone ou miniatura, título, metadado e ações.
+---
+
+import { Button, ItemCard } from '@cbrl/design'
+import { FileText, MoreHorizontal, Pin } from 'lucide-react'
+
+<Preview>
+  <div className="grid w-full max-w-lg grid-cols-2 gap-3">
+    <ItemCard
+      icon={<FileText />}
+      title="Tabela de preços"
+      meta="Editado há 2 dias"
+      actions={
+        <Button variant="ghost" size="icon-sm" aria-label="Mais opções">
+          <MoreHorizontal />
+        </Button>
+      }
+      overlay={<a href="#" aria-label="Abrir Tabela de preços" className="absolute inset-0" />}
+    />
+    <ItemCard
+      icon={<FileText />}
+      title="Contrato de parceria"
+      meta="Editado ontem"
+      overlay={<a href="#" aria-label="Abrir Contrato de parceria" className="absolute inset-0" />}
+    />
+  </div>
+</Preview>
+
+```tsx
+import { ItemCard } from '@cbrl/design'
+
+;<ItemCard
+  icon={<FileText />}
+  title="Tabela de preços"
+  meta="Editado há 2 dias"
+  actions={<MoreMenu />}
+  overlay={<Link href="/docs/1" aria-label="Abrir Tabela de preços" className="absolute inset-0" />}
+/>
+```
+
+## Variantes
+
+Com `thumbnail` o card ganha uma área de prévia no topo (16:10), como uma galeria.
+
+<Preview>
+  <div className="grid w-full max-w-lg grid-cols-2 gap-3">
+    <ItemCard
+      thumbnail={<div className="bg-muted size-full" />}
+      title="Fachada"
+      meta="foto · 1,2 MB"
+    />
+    <ItemCard
+      thumbnail={<div className="bg-accent size-full" />}
+      title="Interior"
+      meta="foto · 980 KB"
+      actions={
+        <Button variant="ghost" size="icon-sm" aria-label="Fixar">
+          <Pin />
+        </Button>
+      }
+    />
+  </div>
+</Preview>
+
+| Prop        | Papel                                                          |
+| ----------- | -------------------------------------------------------------- |
+| `icon`      | Ícone pequeno à esquerda do título.                            |
+| `thumbnail` | Prévia no topo; vence o visual "ícone" quando presente.        |
+| `title`     | Título (obrigatório), truncado em uma linha.                   |
+| `meta`      | Linha secundária em `muted-foreground`.                        |
+| `actions`   | Botões à direita (fixar, ⋯), renderizados acima do overlay.    |
+| `overlay`   | Elemento `absolute inset-0` que torna o card inteiro clicável. |
+
+## Estados
+
+O hover troca a borda para `--input`; quando o link do overlay recebe foco, o card inteiro mostra o
+anel `--ring`. As `actions` continuam clicáveis por cima do overlay.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Usar `overlay` com um `Link`/`<a>` de verdade para o card inteiro navegar.</Do>
+  <Dont>Envolver o `ItemCard` num `<a>` — isso aninha os botões de `actions` dentro do link.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O elemento do `overlay` não tem texto visível: dê a ele um `aria-label` com o nome do item.
+- Cada botão em `actions` só com ícone precisa de `aria-label`.

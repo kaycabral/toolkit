@@ -1,0 +1,83 @@
+---
+title: Prose
+description: Contêiner de texto longo que estiliza markdown renderizado com os tokens do DS.
+---
+
+import { Prose } from '@cbrl/design'
+
+<Preview>
+  <Prose className="max-w-lg">
+    <h2>Política de cancelamento</h2>
+    <p>
+      Cancelamentos com até <strong>2 horas</strong> de antecedência não têm custo. Veja os{' '}
+      <a href="#">termos completos</a>.
+    </p>
+    <ul>
+      <li>Reagende pelo app ou pelo WhatsApp.</li>
+      <li>
+        Use o código <code>REAGENDA</code> no checkout.
+      </li>
+    </ul>
+    <blockquote>Faltas sem aviso contam como atendimento.</blockquote>
+  </Prose>
+</Preview>
+
+```tsx
+import { Prose } from '@cbrl/design'
+
+;<Prose>
+  <ReactMarkdown>{article.body}</ReactMarkdown>
+</Prose>
+```
+
+## O que é estilizado
+
+Headings (`h1`–`h4`), parágrafos, listas, links (em `--interactive`), `strong`, código inline e
+`pre`, blockquote, `hr`, tabelas e imagens — tudo com a escala de texto do DS (`text-body`,
+`text-title`, `text-display`).
+
+<Preview>
+  <Prose className="max-w-lg">
+    <h3>Horários</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Dia</th>
+          <th>Abre</th>
+          <th>Fecha</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Seg–Sex</td>
+          <td>9h</td>
+          <td>20h</td>
+        </tr>
+        <tr>
+          <td>Sábado</td>
+          <td>8h</td>
+          <td>14h</td>
+        </tr>
+      </tbody>
+    </table>
+    <hr />
+    <p>Feriados seguem o horário de sábado.</p>
+  </Prose>
+</Preview>
+
+## Estados
+
+Prose não tem estados próprios. A largura é livre (`max-w-none`); limite a medida de leitura no
+contêiner pai (ex.: `max-w-prose`).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Envolver conteúdo vindo de markdown/CMS, páginas de ajuda e termos.</Do>
+  <Dont>Usar Prose em telas de app (listas, formulários) — lá cada componente tem seu estilo.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Prose só estiliza: a estrutura semântica (ordem de headings, `th` em tabelas) vem do conteúdo.
+- Links mantêm sublinhado, então não dependem só da cor para serem percebidos.

@@ -1,0 +1,68 @@
+---
+title: DetailHeader
+description: Barra de topo da página de detalhe — trilha, título com menu e ações.
+---
+
+import { Button, DetailHeader, DropdownMenuItem, DropdownMenuSeparator } from '@cbrl/design'
+import { Pin, Share } from 'lucide-react'
+
+<Preview stack className="p-0">
+  <DetailHeader
+    parents={[{ label: 'Projetos', href: '#' }]}
+    title="Reforma da cozinha"
+    menu={
+      <>
+        <DropdownMenuItem>Renomear</DropdownMenuItem>
+        <DropdownMenuItem>Fixar</DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive">Excluir</DropdownMenuItem>
+      </>
+    }
+    actions={
+      <>
+        <Button variant="ghost" size="icon-sm" aria-label="Fixar">
+          <Pin />
+        </Button>
+        <Button variant="ghost" size="sm">
+          <Share data-icon="inline-start" />
+          Compartilhar
+        </Button>
+      </>
+    }
+  />
+</Preview>
+
+```tsx
+import { DetailHeader, DropdownMenuItem } from '@cbrl/design'
+
+;<DetailHeader
+  parents={[{ label: 'Projetos', render: (c) => <Link href="/projetos">{c}</Link> }]}
+  title={project.name}
+  menu={<DropdownMenuItem onSelect={rename}>Renomear</DropdownMenuItem>}
+  actions={<Button variant="ghost">Compartilhar</Button>}
+/>
+```
+
+## Props
+
+| Prop        | Uso                                                                                           |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| `title`     | Nome do item atual (último elo da trilha).                                                    |
+| `parents`   | Níveis anteriores: `{ label, href? , render? }`. `render` envolve o rótulo no link do router. |
+| `menu`      | `DropdownMenuItem`s abertos pelo ▾ ao lado do título. Sem `menu`, o título é texto simples.   |
+| `menuLabel` | Nome acessível do gatilho quando o título não é texto puro.                                   |
+| `actions`   | Ações no fim da barra (busca, fixar, compartilhar).                                           |
+
+## Faça e evite
+
+<DoDont>
+  <Do>Ações destrutivas e de gestão no menu do título; só as frequentes ficam em `actions`.</Do>
+  <Dont>
+    Montar a trilha à mão com `Breadcrumb` e outra altura de barra em cada página de detalhe.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- A trilha usa `Breadcrumb` (`<nav aria-label="breadcrumb">`) e o título é a página atual.
+- O ▾ é um gatilho de menu com `aria-expanded`; ao abrir, o foco vai para o primeiro item.

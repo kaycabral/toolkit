@@ -1,0 +1,42 @@
+---
+title: Espaçamento
+description: A escala de 4px do Tailwind e os ritmos usados nas telas.
+---
+
+O DS usa a escala padrão do Tailwind v4: **cada passo é 0.25rem (4px)**. `p-4` = 16px, `gap-6` =
+24px. Não há tokens de espaçamento próprios — o que padroniza é o **ritmo** abaixo.
+
+<Preview stack>
+  {[1, 2, 3, 4, 6, 8, 10, 12, 16].map((n) => (
+    <div key={n} className="flex items-center gap-4">
+      <code className="text-muted-foreground w-16 text-xs">
+        {n} · {n * 4}px
+      </code>
+      <div className="bg-interactive h-3 rounded-sm" style={{ width: `${n * 4}px` }} />
+    </div>
+  ))}
+</Preview>
+
+## Ritmos recomendados
+
+| Contexto                           | Valor                       |
+| ---------------------------------- | --------------------------- |
+| Ícone ↔ texto em botão / item      | `gap-1.5` a `gap-2` (6–8px) |
+| Controles lado a lado numa toolbar | `gap-2` (8px)               |
+| Campos de um formulário            | `gap-4` a `gap-6` (16–24px) |
+| Padding de card                    | `p-4` a `p-6` (16–24px)     |
+| Gutter de página                   | `Container gutter="md"`     |
+| Header da página → conteúdo        | `mb-6 md:mb-8`              |
+| Grid de `ItemCard`                 | `gap-3` a `gap-4`           |
+
+## Layout de página
+
+Largura e gutter vêm do [Container](/docs/componentes/container) (`size` + `gutter`), não de
+`max-w-*` e `px-*` soltos em cada tela.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Preferir `gap-*` em flex/grid a margens entre irmãos.</Do>
+  <Dont>Valores arbitrários (`mt-[13px]`) para "acertar no olho" — use o passo mais próximo.</Dont>
+</DoDont>

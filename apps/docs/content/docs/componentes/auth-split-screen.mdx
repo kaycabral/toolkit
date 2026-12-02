@@ -1,0 +1,60 @@
+---
+title: AuthSplitScreen
+description: Layout de autenticação em tela cheia — coluna de entrada ao lado de um painel decorativo.
+---
+
+import { AuthSplitScreen, GoogleIcon, SocialButton } from '@cbrl/design'
+
+<div className="not-prose border-border-subtle bg-background relative my-6 h-[520px] overflow-hidden rounded-xl border">
+  <AuthSplitScreen
+    visual={<span className="text-muted-foreground text-3xl font-semibold">Acme</span>}
+  >
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold">Entrar</h1>
+        <p className="text-ui text-muted-foreground">Use sua conta para continuar.</p>
+      </div>
+      <SocialButton icon={<GoogleIcon />}>Continuar com Google</SocialButton>
+    </div>
+  </AuthSplitScreen>
+</div>
+
+O exemplo fica numa moldura recortada; no app, o layout ocupa a viewport (`min-h-dvh`). O painel
+aparece a partir de `md` da **viewport**.
+
+```tsx
+import { AuthSplitScreen, GoogleIcon, SocialButton } from '@cbrl/design'
+
+export default function LoginPage() {
+  return (
+    <AuthSplitScreen visual={<BrandArt />}>
+      <h1>Entrar</h1>
+      <SocialButton icon={<GoogleIcon />} onClick={signIn}>
+        Continuar com Google
+      </SocialButton>
+    </AuthSplitScreen>
+  )
+}
+```
+
+## Comportamento
+
+- `children` vão numa coluna de até `max-w-sm`, centralizada nos dois eixos.
+- `visual` é o painel decorativo (`aria-hidden`), ligado por CSS a partir de `md` (768px). Sem
+  `visual`, é uma coluna única em qualquer largura.
+- É um componente de servidor: sem `'use client'` e sem _flash_ do painel após a hidratação.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Usar o painel só para marca e arte; tudo que a pessoa precisa fica na coluna de entrada.</Do>
+  <Dont>
+    Colocar informação essencial no `visual` (é escondido de leitores de tela) ou forçar `md:hidden`
+    nele.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- A coluna é o `<main>` da página; comece com um `<h1>`.
+- O painel é `aria-hidden="true"`: nada nele pode ser necessário para concluir o fluxo.

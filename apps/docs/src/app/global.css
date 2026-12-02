@@ -1,0 +1,29 @@
+/*
+ * The DS owns the tokens; Fumadocs' shadcn preset maps its `--color-fd-*`
+ * variables onto the same shadcn names (`--background`, `--primary`, …), so
+ * the docs chrome renders with @cbrl/design colors in light and dark.
+ */
+@import '@cbrl/design/globals.css';
+@import 'fumadocs-ui/css/shadcn.css';
+@import 'fumadocs-ui/css/preset.css';
+
+@source '../../content/**/*.mdx';
+
+:root,
+.dark {
+  /* Fumadocs links and active items use primary; the DS reserves the
+   * interaction blue for selection and focus. */
+  --color-fd-primary: var(--interactive);
+  --color-fd-primary-foreground: var(--interactive-foreground);
+  --color-fd-ring: var(--ring);
+  --color-fd-card: var(--card);
+  --color-fd-border: var(--border);
+}
+
+#nd-sidebar {
+  --color-fd-primary: var(--foreground);
+}
+
+body {
+  font-family: var(--font-sans);
+}

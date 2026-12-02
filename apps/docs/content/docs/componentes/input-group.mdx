@@ -1,0 +1,77 @@
+---
+title: InputGroup
+description: Input com ícone, prefixo ou sufixo dentro da mesma moldura.
+---
+
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@cbrl/design'
+import { AtSign, Search } from 'lucide-react'
+
+<Preview>
+  <InputGroup className="w-72">
+    <InputGroupAddon>
+      <Search />
+    </InputGroupAddon>
+    <InputGroupInput placeholder="Buscar" aria-label="Buscar" />
+  </InputGroup>
+</Preview>
+
+```tsx
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@cbrl/design'
+
+;<InputGroup>
+  <InputGroupAddon>
+    <Search />
+  </InputGroupAddon>
+  <InputGroupInput placeholder="Buscar" />
+</InputGroup>
+```
+
+| Parte             | Papel                                                              |
+| ----------------- | ------------------------------------------------------------------ |
+| `InputGroup`      | A moldura: borda, foco e estado inválido ficam aqui.               |
+| `InputGroupInput` | O `Input` sem borda própria; aceita todas as props de `<input>`.   |
+| `InputGroupAddon` | Ícone ou texto; `align="inline-start"` (padrão) ou `"inline-end"`. |
+
+## Alinhamento
+
+<Preview stack>
+  <InputGroup className="w-72">
+    <InputGroupAddon>
+      <AtSign />
+    </InputGroupAddon>
+    <InputGroupInput placeholder="usuario" aria-label="Usuário" />
+  </InputGroup>
+  <InputGroup className="w-72">
+    <InputGroupInput placeholder="0,00" aria-label="Valor" />
+    <InputGroupAddon align="inline-end">BRL</InputGroupAddon>
+  </InputGroup>
+</Preview>
+
+## Estados
+
+<Preview stack>
+  <InputGroup className="w-72">
+    <InputGroupAddon>
+      <Search />
+    </InputGroupAddon>
+    <InputGroupInput placeholder="Desabilitado" disabled aria-label="Desabilitado" />
+  </InputGroup>
+  <InputGroup className="w-72">
+    <InputGroupInput defaultValue="abc" aria-invalid aria-label="Valor inválido" />
+    <InputGroupAddon align="inline-end">BRL</InputGroupAddon>
+  </InputGroup>
+</Preview>
+
+O foco e o `aria-invalid` do input refletem na moldura inteira.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Use addons para contexto curto: ícone de busca, unidade, moeda, domínio.</Do>
+  <Dont>Colocar ações complexas ou vários botões dentro do addon.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O addon é decorativo: o input ainda precisa de label ou `aria-label`.
+- Se a unidade (ex.: `BRL`) é essencial, inclua-a também no label.

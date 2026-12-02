@@ -1,0 +1,65 @@
+---
+title: PageToolbar
+description: A linha sob o título — abas em pílula no início, busca, filtro, ordenação e ação no fim.
+---
+
+import { Button, PageToolbar, Tabs, TabsList, TabsTrigger } from '@cbrl/design'
+import { ListFilter, Plus, Search } from 'lucide-react'
+
+<Preview stack>
+  <PageToolbar
+    start={
+      <Tabs defaultValue="all">
+        <TabsList>
+          <TabsTrigger value="all">Todos</TabsTrigger>
+          <TabsTrigger value="mine">Meus</TabsTrigger>
+          <TabsTrigger value="shared">Compartilhados</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    }
+  >
+    <Button variant="ghost" size="icon-sm" aria-label="Buscar">
+      <Search />
+    </Button>
+    <Button variant="ghost" size="icon-sm" aria-label="Filtrar">
+      <ListFilter />
+    </Button>
+    <Button size="sm">
+      <Plus data-icon="inline-start" />
+      Novo
+    </Button>
+  </PageToolbar>
+</Preview>
+
+```tsx
+import { PageToolbar } from '@cbrl/design'
+
+<PageToolbar start={tabs}>
+  {searchButton}
+  {filterMenu}
+  <SortMenu … />
+  <ViewToggle … />
+</PageToolbar>
+```
+
+## Composição
+
+- `start`: normalmente `Tabs` em pílula.
+- `children`: o lado final — busca, [`FilterMenu`](/docs/componentes/filter-menu),
+  [`SortMenu` e `ViewToggle`](/docs/componentes/view-options), botão em pílula.
+
+A linha quebra quando falta espaço e o lado final se alinha à direita. O
+[`PageHeader`](/docs/componentes/page-header) monta a mesma linha com `tabs` e `toolbar`; use o
+`PageToolbar` sozinho quando o título vive em outro lugar.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Ações de toolbar em `ghost` (`size="icon-sm"`) e no máximo uma ação preenchida.</Do>
+  <Dont>Recriar a linha com `flex justify-between` próprio ou mudar o gap entre os controles.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Botões só com ícone precisam de `aria-label`.
+- A ordem do DOM segue a visual: abas antes das ações, então a tabulação faz sentido.

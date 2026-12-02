@@ -1,0 +1,72 @@
+---
+title: StatusDot
+description: Ponto colorido que sinaliza o estado de algo ao lado de um texto.
+---
+
+import { StatusDot } from '@cbrl/design'
+
+<Preview>
+  <span className="flex items-center gap-2 text-sm">
+    <StatusDot tone="success" />
+    Online
+  </span>
+  <span className="flex items-center gap-2 text-sm">
+    <StatusDot tone="warning" />
+    Sincronizando
+  </span>
+</Preview>
+
+```tsx
+import { StatusDot } from '@cbrl/design'
+
+;<span className="flex items-center gap-2">
+  <StatusDot tone="success" />
+  Online
+</span>
+```
+
+## Tons
+
+<Preview>
+  <StatusDot tone="neutral" label="Neutro" />
+  <StatusDot tone="info" label="Informação" />
+  <StatusDot tone="success" label="Sucesso" />
+  <StatusDot tone="warning" label="Atenção" />
+  <StatusDot tone="destructive" label="Erro" />
+</Preview>
+
+Os tons são os mesmos do `tone` de [Badge](/docs/componentes/badge). `muted` é alias de `neutral`
+e segue existindo por compatibilidade.
+
+## Tamanhos
+
+<Preview>
+  <StatusDot tone="success" size="sm" label="Pequeno" />
+  <StatusDot tone="success" label="Padrão" />
+  <StatusDot tone="success" size="lg" label="Grande" />
+</Preview>
+
+## Estados
+
+`pulse` adiciona um anel pulsante para chamar atenção (ex.: algo acontecendo agora). É omitido
+com `prefers-reduced-motion`.
+
+<Preview>
+  <span className="flex items-center gap-2 text-sm">
+    <StatusDot tone="destructive" pulse />
+    Ao vivo
+  </span>
+</Preview>
+
+## Faça e evite
+
+<DoDont>
+  <Do>Ponto + texto visível dizendo o mesmo status.</Do>
+  <Dont>`pulse` em vários itens ao mesmo tempo — reserve para um evento em andamento.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Sem `label`, o ponto é decorativo (`aria-hidden`): ele precisa de um texto visível ao lado.
+- Quando o ponto aparece sozinho, passe `label` ("Online", "Falha na sincronização"); ele vira
+  `role="img"` com esse nome.

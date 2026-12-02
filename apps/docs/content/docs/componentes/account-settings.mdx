@@ -1,0 +1,57 @@
+---
+title: AccountSettings
+description: Seção de conta pronta — foto, nome, e-mail e exclusão de conta.
+---
+
+import { AccountSettings } from '@cbrl/design'
+
+<Preview stack>
+  <div className="w-full">
+    <AccountSettings
+      account={{ name: 'Ada Lovelace', email: 'ada@exemplo.com', avatarUrl: null }}
+    />
+  </div>
+</Preview>
+
+```tsx
+import { AccountSettings, SettingsItem } from '@cbrl/design'
+
+;<AccountSettings
+  account={{ name, email, avatarUrl }}
+  profileRows={
+    <SettingsItem label="Telefone" htmlFor="phone">
+      <Input id="phone" name="phone" defaultValue={phone} />
+    </SettingsItem>
+  }
+  onDeleteAccount={deleteAccount}
+  onEditPhoto={openPhotoPicker}
+/>
+```
+
+## Props
+
+| Prop              | Uso                                                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `account`         | `{ name, email, avatarUrl }` (`SettingsAccount`).                                                                                   |
+| `profileRows`     | Linhas editáveis do app dentro do grupo Perfil; com elas, a linha só-leitura de Nome sai.                                           |
+| `children`        | Grupos próprios do app, depois do perfil.                                                                                           |
+| `onDeleteAccount` | Server action que exclui a conta (`() => Promise<{ ok: true } \| { ok: false, error }>`); adiciona "Excluir conta" com confirmação. |
+| `onEditPhoto`     | Celular: botão "Editar foto" sob a foto grande.                                                                                     |
+| `labels`          | Textos (`profile`, `photo`, `name`, `email`, `deleteAccount`, …), em pt-BR por padrão.                                              |
+
+Sair da conta **não** fica aqui: está no [`UserMenu`](/docs/componentes/user-menu) (e, no celular,
+em `signOut` do [`SettingsDialog`](/docs/componentes/settings-dialog)).
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Sempre passar `onDeleteAccount`: todo app precisa permitir que a pessoa apague a conta (LGPD).
+  </Do>
+  <Dont>Escrever outra seção de perfil no app ou reestilizar o avatar e as linhas.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- A foto tem `alt` com o nome (ou e-mail) e cai para as iniciais.
+- A exclusão passa por um `AlertDialog` com título, descrição e foco no cancelar.

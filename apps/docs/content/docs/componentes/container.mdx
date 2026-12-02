@@ -1,0 +1,56 @@
+---
+title: Container
+description: Centraliza o conteúdo e limita a largura; o gutter horizontal é opcional.
+---
+
+import { Container } from '@cbrl/design'
+
+<Preview stack>
+  <Container size="prose" className="bg-sunken rounded-lg py-4 text-center">
+    <span className="text-ui text-muted-foreground">size="prose" · 840px</span>
+  </Container>
+  <Container size="md" gutter="md" className="bg-sunken rounded-lg py-4 text-center">
+    <span className="text-ui text-muted-foreground">size="md" gutter="md" · 1200px</span>
+  </Container>
+</Preview>
+
+```tsx
+import { Container } from '@cbrl/design'
+
+;<Container asChild size="xl" gutter="md">
+  <section>…</section>
+</Container>
+```
+
+## Variantes
+
+| `size`  | Largura máxima  |     | `gutter`    | Padding                            |
+| ------- | --------------- | --- | ----------- | ---------------------------------- |
+| `prose` | 840px           |     | `none`      | — (padrão)                         |
+| `sm`    | 1120px          |     | `sm` / `md` | `px-4 md:px-6` (o mesmo do `Main`) |
+| `md`    | 1200px (padrão) |     |             |                                    |
+| `lg`    | 1280px          |     |             |                                    |
+| `xl`    | 1600px          |     |             |                                    |
+
+O espaçamento vertical fica com quem chama. `asChild` aplica as classes no filho único (`<main>`,
+`<section>`) para manter a semântica. `containerVariants` está exportado para casos raros.
+
+## Container ou Main?
+
+Dentro do [`AppShell`](/docs/componentes/app-shell), a página usa [`Main`](/docs/componentes/main),
+que já traz o frame, o gutter e o ritmo vertical. `Container` é para páginas fora do shell (landing,
+termos, autenticação).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Escolher um `size` e um `gutter` do DS; o espaçamento vertical vai no `className`.</Do>
+  <Dont>
+    Passar `max-w-[1000px]` ou `px-8` para inventar outra largura ou outro gutter por app.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- `Container` é só layout; use `asChild` com o elemento semântico certo (`main`, `section`, `article`).
+- Para texto corrido, prefira `size="prose"`: linhas longas cansam a leitura.
