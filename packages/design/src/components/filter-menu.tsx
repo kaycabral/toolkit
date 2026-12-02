@@ -136,7 +136,8 @@ const keepOpen = (event: Event) => event.preventDefault()
 function multiLabel(filter: FilterMenuMulti, labels: FilterMenuLabels): string {
   if (filter.values.length === 0) return labels.any
   if (filter.values.length > 1) return labels.selected(filter.values.length)
-  const only = filter.values.join('') // exactly one value here
+  // Exactly one value here.
+  const only = filter.values.join('')
   return filter.options.find((o) => o.value === only)?.label ?? only
 }
 
