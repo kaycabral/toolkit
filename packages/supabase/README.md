@@ -26,7 +26,7 @@ Peers: `next` ^16, `react` ^19, `@supabase/ssr` ^0.12, `@supabase/supabase-js` ^
 | `@cbrl/supabase/server` | server (`server-only`)             | `createSupabaseServerClient()`                                                                                          |
 | `@cbrl/supabase/proxy`  | `proxy.ts`                         | `updateSession(request, options?)`, `SESSION_REFRESH_TIMEOUT_MS`                                                        |
 | `@cbrl/supabase/routes` | Route Handlers (`server-only`)     | `authCallbackRoute(options)`, `testSignInRoute(options?)`                                                               |
-| `@cbrl/supabase/react`  | Client Components (`'use client'`) | `useGoogleSignIn(options)`                                                                                              |
+| `@cbrl/supabase/react`  | Client Components (`'use client'`) | `useGoogleSignIn`, `useMicrosoftSignIn`                                                                                 |
 | `@cbrl/supabase/local`  | Node scripts, Playwright config    | `findSupabaseAppDir(cwd?, options?)`, `readLocalSupabase(options?)`, `withRole(dbUrl, user, password)`, `writeEnvLocal` |
 
 Environment: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
@@ -173,6 +173,10 @@ Redirects to Google (`prompt=select_account`) and back through
 `/auth/callback?next=…` (`callbackPath` overrides it). Repeated clicks while
 pending are ignored; `pending` stays `true` on success because the page navigates
 away. An off-site `next` becomes `/`.
+
+`useMicrosoftSignIn` has the same options and state; it uses the Supabase
+`azure` provider with the `email` scope (needed for the e-mail claim).
+`useOAuthSignIn({ provider, ... })` is the shared implementation.
 
 ## `/local`
 

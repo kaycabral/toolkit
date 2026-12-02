@@ -3,11 +3,13 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { GoogleIcon } from './google-icon'
+import { MicrosoftIcon } from './microsoft-icon'
 import { WhatsappIcon } from './whatsapp-icon'
 
 describe.each([
   ['WhatsappIcon', WhatsappIcon, 'whatsapp-icon'],
   ['GoogleIcon', GoogleIcon, 'google-icon'],
+  ['MicrosoftIcon', MicrosoftIcon, 'microsoft-icon'],
 ] as const)('%s', (name, Icon, slot) => {
   it('is decorative by default', () => {
     render(

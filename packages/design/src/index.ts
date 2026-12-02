@@ -175,6 +175,7 @@ export {
 export { HighlightedTextarea } from './components/highlighted-textarea'
 export type { BrandIconProps } from './components/icons/brand-icon'
 export { GoogleIcon } from './components/icons/google-icon'
+export { MicrosoftIcon } from './components/icons/microsoft-icon'
 export { WhatsappIcon } from './components/icons/whatsapp-icon'
 export { Input } from './components/input'
 export { InputGroup, InputGroupAddon, InputGroupInput } from './components/input-group'
