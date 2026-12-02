@@ -1,0 +1,40 @@
+---
+title: Motion
+description: Uma curva de easing para entrar e expandir, e durações curtas.
+---
+
+O DS tem **uma** curva: `--ease-standard` = `cubic-bezier(0.165, 0.84, 0.44, 1)`, a desaceleração
+rápida do Claude. Use para tudo que entra, abre ou expande. Utility: `ease-standard`.
+
+<Preview>
+  <div className="group flex w-full max-w-md flex-col gap-3">
+    <span className="text-muted-foreground text-ui">Passe o mouse sobre a faixa</span>
+    <div className="bg-muted relative h-10 overflow-hidden rounded-lg">
+      <div className="bg-interactive absolute inset-y-1 left-1 w-8 rounded-md transition-[left] duration-300 ease-standard group-hover:left-[calc(100%-2.25rem)]" />
+    </div>
+    <div className="bg-muted relative h-10 overflow-hidden rounded-lg">
+      <div className="bg-muted-foreground absolute inset-y-1 left-1 w-8 rounded-md transition-[left] duration-300 ease-linear group-hover:left-[calc(100%-2.25rem)]" />
+    </div>
+    <span className="text-muted-foreground text-xs">Azul: ease-standard · cinza: linear</span>
+  </div>
+</Preview>
+
+## Durações
+
+| Duração        | Uso                                 |
+| -------------- | ----------------------------------- |
+| `duration-150` | Hover, cor, opacidade.              |
+| `duration-200` | Menus, tooltips, popovers.          |
+| `duration-300` | Sheets, painéis, expandir/colapsar. |
+
+As animações de entrada/saída dos overlays (Dialog, Sheet, Popover) já vêm do DS via
+`tw-animate-css` — não as reescreva no app.
+
+## Acessibilidade
+
+Respeite `prefers-reduced-motion`: use `motion-safe:` / `motion-reduce:` em animações próprias que
+movem elementos grandes.
+
+```tsx
+<div className="motion-safe:transition-transform motion-safe:ease-standard" />
+```

@@ -1,0 +1,54 @@
+---
+title: Separator
+description: Linha fina que separa conteúdos, na horizontal ou na vertical.
+---
+
+import { Separator } from '@cbrl/design'
+
+<Preview>
+  <div className="w-72 text-sm">
+    <p className="font-medium">Barbearia Centro</p>
+    <p className="text-muted-foreground">Rua das Flores, 120</p>
+    <Separator className="my-3" />
+    <div className="flex h-5 items-center gap-3">
+      <span>Agenda</span>
+      <Separator orientation="vertical" />
+      <span>Clientes</span>
+      <Separator orientation="vertical" />
+      <span>Financeiro</span>
+    </div>
+  </div>
+</Preview>
+
+```tsx
+import { Separator } from '@cbrl/design'
+
+<Separator className="my-3" />
+<Separator orientation="vertical" />
+```
+
+## Variantes
+
+| `orientation` | Visual                                                    |
+| ------------- | --------------------------------------------------------- |
+| `horizontal`  | 1px de altura, largura total (padrão).                    |
+| `vertical`    | 1px de largura, estica na altura do pai (`self-stretch`). |
+
+O espaçamento em volta é do contexto: passe margens como `my-3` ou `mx-2` em `className`.
+
+## Estados
+
+Separator é estático. Para uma linha com rótulo no meio, use [Divider](/docs/componentes/divider).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Separar grupos de ações numa toolbar ou blocos de um card.</Do>
+  <Dont>Colocar separador entre cada item de uma lista — `List` já desenha os divisores.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Por padrão é `decorative`: some da árvore de acessibilidade.
+- Passe `decorative={false}` quando a separação tem significado (ex.: entre grupos de um menu
+  customizado); aí ele vira `role="separator"`.

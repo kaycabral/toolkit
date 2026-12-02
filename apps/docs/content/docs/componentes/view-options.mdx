@@ -1,0 +1,60 @@
+---
+title: SortMenu e ViewToggle
+description: Ordenação e alternância grade/lista das páginas de coleção.
+---
+
+import { ViewOptionsExample } from '@/components/examples/view-options'
+
+<Preview>
+  <ViewOptionsExample />
+</Preview>
+
+```tsx
+import { SortMenu, ViewToggle, type ViewMode } from '@cbrl/design'
+
+const [sort, setSort] = useState('recent')
+const [view, setView] = useState<ViewMode>('grid')
+
+<SortMenu
+  options={[
+    { value: 'recent', label: 'Atividade recente' },
+    { value: 'name', label: 'Nome' },
+  ]}
+  value={sort}
+  onValueChange={setSort}
+  group={{ label: 'Agrupar por tipo', checked: grouped, onCheckedChange: setGrouped }}
+/>
+<ViewToggle value={view} onValueChange={setView} />
+```
+
+## SortMenu
+
+Botão `ghost` com o rótulo da opção atual que abre um menu de opções exclusivas (com check).
+
+| Prop                      | Uso                                                                     |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `options`                 | `{ value, label }[]`.                                                   |
+| `value` / `onValueChange` | Opção atual, controlada.                                                |
+| `label`                   | Título do menu e texto do botão sem seleção (padrão `Ordenar`).         |
+| `group`                   | _Toggle_ opcional sob as opções: `{ label, checked, onCheckedChange }`. |
+
+## ViewToggle
+
+`SegmentedControl` com os ícones de grade e lista. `value`/`onValueChange` recebem `ViewMode`
+(`'grid' | 'list'`); `labels` localiza os nomes acessíveis (padrão `Grade` e `Lista`). As demais
+props vão para o `SegmentedControl`.
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Colocar os dois no fim do [`PageToolbar`](/docs/componentes/page-toolbar) e persistir a escolha
+    no app.
+  </Do>
+  <Dont>Montar outro dropdown de ordenação ou trocar os ícones por `className`.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O `ViewToggle` é nomeado `Visualização` e cada item tem `aria-label`.
+- As opções do `SortMenu` são `menuitemradio`: o leitor anuncia qual está marcada.

@@ -1,0 +1,65 @@
+---
+title: Página de detalhe
+description: DetailHeader com trilha, título com menu e ações; painel lateral opcional.
+---
+
+Ref: `web-desktop/10`, `web-desktop/23`, `web-desktop/24`, `web-desktop/25`, `web-desktop/32`.
+
+A página de um objeto tem uma barra superior compacta — trilha até a coleção, título com menu `▾`
+(renomear, arquivar, excluir) e ações à direita — e, quando precisa, um painel lateral
+redimensionável.
+
+```tsx
+import {
+  Button,
+  DetailHeader,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  SidePanel,
+  SplitView,
+} from '@cbrl/design'
+import Link from 'next/link'
+
+export function ProjectPage({ project }) {
+  const [panelOpen, setPanelOpen] = useState(false)
+  return (
+    <>
+      <DetailHeader
+        parents={[{ label: 'Projetos', render: (c) => <Link href="/projetos">{c}</Link> }]}
+        title={project.name}
+        menu={
+          <>
+            <DropdownMenuItem>Renomear</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive">Excluir</DropdownMenuItem>
+          </>
+        }
+        actions={<Button variant="ghost">Compartilhar</Button>}
+      />
+      <SplitView
+        open={panelOpen}
+        defaultPanelSize="35"
+        panel={
+          <SidePanel title="Índice" onClose={() => setPanelOpen(false)}>
+            …
+          </SidePanel>
+        }
+      >
+        <ProjectContent project={project} />
+      </SplitView>
+    </>
+  )
+}
+```
+
+## Regras
+
+- Ações destrutivas ficam no menu do título e confirmam com [AlertDialog](/docs/componentes/alert-dialog)
+  (ref: `web-desktop/26`).
+- Edição inline com autosave: `useAutosaveForm` (veja [Hooks](/docs/componentes/hooks)).
+- Sub-seções com [Tabs](/docs/componentes/tabs) abaixo do header, não no header.
+
+<DoDont>
+  <Do>Trilha curta (um ou dois níveis) com links reais para voltar.</Do>
+  <Dont>Repetir o título da página num `h1` grande abaixo do `DetailHeader`.</Dont>
+</DoDont>

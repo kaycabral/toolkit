@@ -1,0 +1,48 @@
+---
+title: HighlightedTextarea
+description: Textarea que destaca tokens (variáveis de template) enquanto o usuário digita.
+---
+
+import { HighlightedTextareaExample } from '@/components/examples/highlighted-textarea'
+
+<Preview>
+  <HighlightedTextareaExample />
+</Preview>
+
+```tsx
+import { HighlightedTextarea } from '@cbrl/design'
+
+const [value, setValue] = useState('Olá {nome}, seu horário é às {horario}.')
+
+<HighlightedTextarea
+  value={value}
+  tokens={['{nome}', '{horario}']}
+  onChange={(e) => setValue(e.target.value)}
+/>
+```
+
+## API
+
+| Prop     | Tipo                | Descrição                                                   |
+| -------- | ------------------- | ----------------------------------------------------------- |
+| `value`  | `string`            | Obrigatória — o componente é sempre controlado.             |
+| `tokens` | `readonly string[]` | Trechos literais a destacar. Os mais longos têm prioridade. |
+
+Demais props são as de `<textarea>`. Por baixo há um espelho atrás do textarea, com a mesma
+geometria, que pinta os tokens; o scroll dos dois fica sincronizado.
+
+## Estados
+
+Os estados (`disabled`, `aria-invalid`, foco) são os mesmos do [Textarea](/docs/componentes/textarea).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Use em templates de mensagem com variáveis conhecidas, ao lado de uma lista dos tokens.</Do>
+  <Dont>Usar como editor rich text ou para destacar erros de ortografia.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O destaque é só visual: explique os tokens disponíveis em `FieldDescription`.
+- Precisa de label como qualquer textarea.

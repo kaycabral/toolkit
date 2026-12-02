@@ -1,0 +1,110 @@
+---
+title: Button
+description: Ação primária, secundária ou destrutiva disparada por clique.
+---
+
+import { Button } from '@cbrl/design'
+import { Download, Plus, Trash2 } from 'lucide-react'
+
+<Preview>
+  <Button>Salvar</Button>
+  <Button variant="outline">Cancelar</Button>
+</Preview>
+
+```tsx
+import { Button } from '@cbrl/design'
+
+<Button>Salvar</Button>
+<Button variant="outline">Cancelar</Button>
+```
+
+## Variantes
+
+<Preview>
+  <Button>Default</Button>
+  <Button variant="secondary">Secondary</Button>
+  <Button variant="outline">Outline</Button>
+  <Button variant="ghost">Ghost</Button>
+  <Button variant="destructive">Destructive</Button>
+  <Button variant="link">Link</Button>
+</Preview>
+
+| Variante      | Quando usar                                                  |
+| ------------- | ------------------------------------------------------------ |
+| `default`     | A ação principal da tela ou do diálogo. Uma por contexto.    |
+| `secondary`   | Ações de apoio com peso visual médio.                        |
+| `outline`     | Ação alternativa ao lado da primária (ex.: Cancelar).        |
+| `ghost`       | Ações em toolbars, listas e barras de app — sem moldura.     |
+| `destructive` | Excluir, remover, sair. Tinta suave, nunca vermelho chapado. |
+| `link`        | Ação inline em texto; usa `--interactive`.                   |
+
+## Tamanhos
+
+<Preview>
+  <Button size="xs">xs</Button>
+  <Button size="sm">sm</Button>
+  <Button>default</Button>
+  <Button size="lg">lg</Button>
+  <Button size="icon" aria-label="Adicionar">
+    <Plus />
+  </Button>
+  <Button size="icon-sm" variant="ghost" aria-label="Baixar">
+    <Download />
+  </Button>
+</Preview>
+
+## Com ícone
+
+<Preview>
+  <Button>
+    <Plus data-icon="inline-start" />
+    Novo item
+  </Button>
+  <Button variant="destructive">
+    <Trash2 data-icon="inline-start" />
+    Excluir
+  </Button>
+</Preview>
+
+Marque o ícone com `data-icon="inline-start"` ou `inline-end` para o padding se ajustar.
+
+## Estados
+
+<Preview>
+  <Button disabled>Desabilitado</Button>
+  <Button variant="outline" aria-invalid>
+    Inválido
+  </Button>
+  <Button variant="outline" aria-expanded>
+    Aberto
+  </Button>
+</Preview>
+
+Foco por teclado mostra o anel `--ring`; `aria-invalid` pinta a borda de `--destructive`;
+`aria-expanded` mantém o fundo de hover enquanto o menu que o botão abriu está visível.
+
+## Como link
+
+Use `asChild` para renderizar outro elemento (ex.: `next/link`) com a aparência de botão:
+
+```tsx
+<Button asChild>
+  <Link href="/novo">Criar</Link>
+</Button>
+```
+
+## Faça e evite
+
+<DoDont>
+  <Do>Uma única ação `default` por tela ou diálogo; as demais em `outline` ou `ghost`.</Do>
+  <Dont>
+    Sobrescrever cor no app (`className="bg-blue-600"`). Se faltar uma variante, ela entra no DS.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Botões só com ícone **precisam** de `aria-label`.
+- Use `<button>` para ações e `asChild` + `<a>`/`Link` para navegação.
+- `disabled` tira o botão da ordem de tabulação; para manter o foco e explicar o motivo, prefira
+  `aria-disabled` com um tooltip.

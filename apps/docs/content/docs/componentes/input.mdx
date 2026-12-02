@@ -1,0 +1,64 @@
+---
+title: Input
+description: Campo de texto de uma linha para nomes, e-mails, valores e buscas curtas.
+---
+
+import { Input, Label } from '@cbrl/design'
+
+<Preview>
+  <Input className="w-72" placeholder="seu@email.com" type="email" aria-label="E-mail" />
+</Preview>
+
+```tsx
+import { Input } from '@cbrl/design'
+
+;<Input type="email" placeholder="seu@email.com" />
+```
+
+`Input` repassa todas as props nativas de `<input>` (`type`, `name`, `value`, `onChange`…). Não há
+variantes: a aparência é única e compacta (altura `h-8`).
+
+## Tipos
+
+<Preview stack>
+  <Input className="w-72" type="text" placeholder="Nome completo" aria-label="Nome" />
+  <Input className="w-72" type="password" placeholder="Senha" aria-label="Senha" />
+  <Input className="w-72" type="number" placeholder="0" aria-label="Quantidade" />
+  <Input className="w-72" type="file" aria-label="Arquivo" />
+</Preview>
+
+## Estados
+
+<Preview stack>
+  <Input className="w-72" placeholder="Desabilitado" disabled aria-label="Desabilitado" />
+  <Input className="w-72" defaultValue="email-invalido" aria-invalid aria-label="Inválido" />
+  <Input className="w-72" defaultValue="Somente leitura" readOnly aria-label="Somente leitura" />
+</Preview>
+
+Foco mostra o anel `--ring`; `aria-invalid` pinta borda e anel de `--destructive`; `disabled` reduz a
+opacidade e bloqueia o cursor.
+
+## Com label
+
+<Preview stack>
+  <div className="grid w-72 gap-2">
+    <Label htmlFor="input-nome">Nome</Label>
+    <Input id="input-nome" placeholder="Maria Silva" />
+  </div>
+</Preview>
+
+Para label, descrição e erro juntos, use a família [Field](/docs/componentes/field).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Use o `type` certo (`email`, `tel`, `number`) para o teclado móvel adequado.</Do>
+  <Dont>Usar `placeholder` como substituto do label — ele some ao digitar.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Todo input precisa de um nome acessível: `<Label htmlFor>` ou `aria-label`.
+- Marque erros com `aria-invalid` e ligue a mensagem com `aria-describedby` apontando para o
+  `id` do `FieldError`.
+- Use `autoComplete` (`email`, `name`, `current-password`) para preenchimento automático.

@@ -1,0 +1,87 @@
+---
+title: Banner
+description: Aviso inline com ícone, texto, ação opcional e botão de dispensar.
+---
+
+import { Banner, BannerDescription, BannerTitle, Button } from '@cbrl/design'
+import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react'
+import { BannerDismissExample } from '@/components/examples/banner-dismiss'
+
+<Preview>
+  <BannerDismissExample />
+</Preview>
+
+```tsx
+import { Banner, BannerDescription, BannerTitle } from '@cbrl/design'
+
+;<Banner
+  tone="info"
+  action={
+    <Button size="sm" variant="outline">
+      Conectar
+    </Button>
+  }
+  onDismiss={() => setVisible(false)}
+>
+  <Info />
+  <BannerTitle>Conecte sua agenda</BannerTitle>
+  <BannerDescription>Os horários ocupados aparecem automaticamente.</BannerDescription>
+</Banner>
+```
+
+O ícone vai como primeiro filho; título e descrição empilham à direita dele.
+
+## Tons
+
+<Preview stack>
+  <Banner>
+    <Info />
+    <BannerTitle>Neutro: dica ou contexto sem urgência.</BannerTitle>
+  </Banner>
+  <Banner tone="info">
+    <Info />
+    <BannerTitle>Nova versão disponível.</BannerTitle>
+  </Banner>
+  <Banner tone="success">
+    <CheckCircle2 />
+    <BannerTitle>Pagamento confirmado.</BannerTitle>
+  </Banner>
+  <Banner tone="warning">
+    <AlertTriangle />
+    <BannerTitle>Seu plano vence em 3 dias.</BannerTitle>
+  </Banner>
+  <Banner tone="destructive">
+    <XCircle />
+    <BannerTitle>Não foi possível sincronizar.</BannerTitle>
+    <BannerDescription>Verifique a conexão e tente de novo.</BannerDescription>
+  </Banner>
+</Preview>
+
+## Estados
+
+- **Com ação:** `action` recebe um botão pequeno, alinhado à direita.
+- **Dispensável:** `onDismiss` mostra o ✕ e é chamado no clique. Mude o texto acessível com
+  `dismissLabel` (padrão "Dispensar"). Quem guarda se o banner foi dispensado é o app.
+
+<Preview stack>
+  <Banner tone="warning" action={<Button size="sm">Renovar</Button>}>
+    <AlertTriangle />
+    <BannerTitle>Seu plano vence em 3 dias.</BannerTitle>
+  </Banner>
+</Preview>
+
+## Faça e evite
+
+<DoDont>
+  <Do>Um banner por contexto, no topo da área a que ele se refere.</Do>
+  <Dont>
+    Usar banner para confirmar uma ação pontual — isso é um [toast](/docs/componentes/toaster).
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O banner anuncia como `role="status"` (leitores de tela leem ao aparecer).
+- Quando ele envolve um formulário ou conteúdo estático que não deve ser anunciado, passe
+  `role="group"` com `aria-label`.
+- O ícone é decorativo; o título precisa carregar a mensagem.

@@ -1,0 +1,62 @@
+---
+title: Introdução
+description: O design system dos apps cbrl — tokens, componentes e padrões de tela.
+---
+
+`@cbrl/design` é o design system compartilhado por todos os apps da cbrl. Ele é construído sobre
+Radix + Tailwind v4 no estilo shadcn, com tokens próprios e uma regra simples: **o app passa dados,
+o DS desenha**.
+
+## Instalação
+
+```bash
+pnpm add @cbrl/design next-themes
+```
+
+```css title="app/globals.css"
+@import '@cbrl/design/globals.css';
+```
+
+```tsx title="app/layout.tsx"
+import { ThemeProvider } from '@cbrl/design'
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="pt-BR" suppressHydrationWarning>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+Para trocar a cor de marca, redefina só `--brand` (e, se o app quiser, `--primary`) no CSS do app.
+Nada além disso: o resto vem do DS.
+
+```css
+@import '@cbrl/design/globals.css';
+
+:root {
+  --brand: oklch(0.48 0.092 208);
+}
+```
+
+## Como este guia está organizado
+
+- **Fundamentos** — os tokens: cores, tipografia, espaçamento, raio, sombras, motion e z-index.
+- **Componentes** — uma página por componente exportado, com exemplos renderizados pelo próprio
+  `@cbrl/design`.
+- **Padrões** — como compor telas inteiras: app shell, coleções, detalhe, diálogos, configurações,
+  estados vazios, login e command palette.
+- **Guias** — migração entre versões do DS, contribuição e a referência visual.
+
+## Princípios
+
+1. **O app passa dados, o DS desenha.** Shell, configurações, menu da conta e padrões de página vêm
+   prontos; o app não recria chrome.
+2. **Tokens semânticos, nunca paleta.** `bg-card`, `text-muted-foreground`, `bg-interactive` — nunca
+   `bg-blue-500` nem `text-[13px]`. O lint `cbrl/no-design-drift` garante isso.
+3. **Corrigir na fonte.** Bug ou lacuna de um primitivo vira PR no toolkit, release e bump — nunca
+   override de classe no app.
+4. **Uma fonte, a do sistema.** Hierarquia vem de tamanho e peso, não de família tipográfica.

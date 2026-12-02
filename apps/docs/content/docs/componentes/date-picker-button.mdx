@@ -1,0 +1,54 @@
+---
+title: DatePickerButton
+description: Botão que abre um calendário em popover para pular para uma data.
+---
+
+import { DatePickerButtonExample } from '@/components/examples/date-picker-button'
+
+<Preview>
+  <DatePickerButtonExample />
+  <DatePickerButtonExample withLabel />
+</Preview>
+
+```tsx
+import { DatePickerButton } from '@cbrl/design'
+
+<DatePickerButton value={date} onValueChange={setDate} />
+
+<DatePickerButton value={date} onValueChange={setDate} variant="outline">
+  {format(date)}
+</DatePickerButton>
+```
+
+Pensado para toolbars (agenda, relatórios): sem `children` vira um botão de ícone; com `children`,
+um botão com texto. O popover traz um atalho "Hoje".
+
+## API
+
+| Prop            | Tipo                   | Padrão            | Descrição                         |
+| --------------- | ---------------------- | ----------------- | --------------------------------- |
+| `value`         | `Date`                 | —                 | Data atual.                       |
+| `onValueChange` | `(date: Date) => void` | —                 | Obrigatória.                      |
+| `label`         | `string`               | `'Escolher data'` | Nome acessível do trigger.        |
+| `todayLabel`    | `string`               | `'Hoje'`          | Texto do atalho.                  |
+| `variant`       | variante de `Button`   | `'ghost'`         | Estilo do trigger.                |
+| `align`         | `start`/`center`/`end` | —                 | Alinhamento do popover.           |
+| `disabled`      | `boolean`              | —                 | Desabilita o trigger.             |
+| `today`         | `() => Date`           | —                 | Fonte de "hoje" (útil em testes). |
+
+## Estados
+
+`disabled` desabilita o trigger; enquanto o popover está aberto, o botão mantém o fundo de hover
+(`aria-expanded`).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Use para navegar uma visão por data. Para preencher um campo, `DateField`.</Do>
+  <Dont>Esquecer de traduzir `label`/`todayLabel` em apps fora de pt-BR.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O trigger usa `label` como nome acessível, mesmo quando só mostra o ícone.
+- O foco vai para o calendário ao abrir e volta ao botão ao escolher.

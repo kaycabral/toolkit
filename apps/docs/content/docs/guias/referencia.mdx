@@ -1,0 +1,60 @@
+---
+title: Referência visual
+description: O claude.ai como referência de UI, e como citar os prints de referência.
+---
+
+A referência de UI do DS é o **Claude (claude.ai)** — web desktop, web compacto e o app iOS.
+Superfícies, elevação, tipografia e o azul de interação foram medidos a partir dele.
+
+## Prints de referência
+
+Os prints ficam **apenas localmente**, numa pasta de referência fora do repositório. Eles vêm de
+uma conta Team de outra empresa e podem conter dados dessa organização. Por isso:
+
+<Callout type="error" title="Nunca versionar os prints">
+  Não copie prints de referência para o repositório, para `public/` nem para issues/PRs. Cite-os
+  apenas pelo nome do arquivo.
+</Callout>
+
+Formato da citação: `ref: <pasta>/<número>` — por exemplo `ref: web-desktop/09` (command palette).
+
+| Pasta         | Conteúdo                                                          |
+| ------------- | ----------------------------------------------------------------- |
+| `logged-out`  | Login, foco do campo, planos, login compacto (01–04).             |
+| `web-compact` | Home, drawer, projetos e artefatos em largura de celular (01–04). |
+| `web-desktop` | Shell, coleções, detalhe, diálogos, onboarding, chat (01–47).     |
+
+### Índice `web-desktop`
+
+| #     | Tela                                  | #     | Tela                                 |
+| ----- | ------------------------------------- | ----- | ------------------------------------ |
+| 01    | Onboarding (code)                     | 25    | Chat com painel dividido             |
+| 02    | Home com sidebar fechada              | 26    | Modal confirmar exclusão             |
+| 03    | Recentes vazio                        | 27–28 | Recentes compartilhadas / arquivadas |
+| 04    | Recentes com sidebar                  | 29    | Artefatos com filtros                |
+| 05    | Projetos                              | 30    | Artefatos — menu criar               |
+| 06    | Artefatos                             | 31    | Artefatos em lista                   |
+| 07    | Menu da conta                         | 32    | Artefato aberto                      |
+| 08    | Agendados — estado vazio              | 33    | Agendados — menu nova                |
+| 09    | Busca / command palette               | 34    | Modal nova tarefa                    |
+| 10    | Projeto — detalhe                     | 35–36 | Onboarding em etapas, dropdown       |
+| 11    | Modal de onboarding                   | 37    | Banner "finish setup"                |
+| 12    | Calendário                            | 38    | Visão dia                            |
+| 13    | Composer — menu mais                  | 39    | Seletor de data                      |
+| 14    | Seletor de modelo                     | 40    | Configurações                        |
+| 15    | Projetos — ordenar                    | 41    | Semana com fim de semana             |
+| 16    | Sidebar — menu do item                | 42    | Menu "new"                           |
+| 17    | Projetos (org) — estado vazio         | 43    | Modal adicionar                      |
+| 18    | Modal criar projeto                   | 44    | Itens passados                       |
+| 19–22 | Composer, streaming, markdown, código | 45    | Filtro de período                    |
+| 23    | Chat — menu do título                 | 46    | Busca                                |
+| 24    | Chat — painel de índice               | 47    | Composer com sugestões               |
+
+## O que copiar do Claude — e o que não
+
+<DoDont>
+  <Do>Estrutura, hierarquia, densidade, comportamento de teclado e de movimento.</Do>
+  <Dont>
+    Marca, ilustrações, textos ou ícones proprietários. A identidade de cada app vem de `--brand`.
+  </Dont>
+</DoDont>

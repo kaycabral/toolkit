@@ -1,0 +1,77 @@
+---
+title: Toaster
+description: Notificações temporárias (toasts) no canto da tela, via sonner.
+---
+
+```tsx
+// app/layout.tsx — uma vez, dentro do ThemeProvider
+import { Toaster } from '@cbrl/design'
+
+;<ThemeProvider>
+  {children}
+  <Toaster />
+</ThemeProvider>
+```
+
+```tsx
+'use client'
+import { toast } from 'sonner'
+
+toast.success('Agendamento confirmado')
+```
+
+`Toaster` é o `Toaster` do [sonner](https://sonner.emilkowal.ski) com o visual do DS: fundo
+`--popover`, borda `--border`, raio `--radius`, ícones do lucide e tema claro/escuro seguindo o
+`next-themes`. Os toasts em si são disparados com `toast()` importado de `sonner`.
+
+<Callout type="info">
+  Sem exemplo ao vivo: o site de docs não tem `sonner` como dependência direta, então não dá para
+  chamar `toast()` daqui. No app, adicione `sonner` às dependências para importar `toast`.
+</Callout>
+
+## Variantes
+
+```tsx
+toast('Lembrete salvo')
+toast.success('Pagamento confirmado')
+toast.info('Nova versão disponível')
+toast.warning('Seu plano vence em 3 dias')
+toast.error('Não foi possível salvar')
+toast.loading('Enviando…')
+```
+
+Cada tipo tem seu ícone (✓, i, ⚠, ⊗ e um spinner para `loading`).
+
+## Estados
+
+```tsx
+// Desfazer em vez de pedir confirmação
+toast('Cliente arquivado', {
+  action: { label: 'Desfazer', onClick: restore },
+})
+
+// Ciclo de uma promise
+toast.promise(save(), {
+  loading: 'Salvando…',
+  success: 'Salvo',
+  error: 'Não foi possível salvar',
+})
+```
+
+Repasse qualquer prop do sonner ao `Toaster` (ex.: `position="top-center"`, `richColors`).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Confirmar ações concluídas em poucas palavras, com "Desfazer" quando reversível.</Do>
+  <Dont>
+    Mostrar erros que exigem ação no toast — eles somem. Use [Banner](/docs/componentes/banner) ou o
+    erro do campo.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O sonner anuncia os toasts numa região `aria-live`, sem roubar o foco.
+- Toasts com ação ficam visíveis enquanto o ponteiro ou o foco estão sobre eles.
+- Não coloque informação que só existe no toast: ele some sozinho.

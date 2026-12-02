@@ -1,0 +1,14 @@
+{
+  "title": "Padrões",
+  "pages": [
+    "index",
+    "app-shell",
+    "colecao",
+    "detalhe",
+    "dialogos",
+    "configuracoes",
+    "estados-vazios",
+    "login",
+    "command-palette"
+  ]
+}

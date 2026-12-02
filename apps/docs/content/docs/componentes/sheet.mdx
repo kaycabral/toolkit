@@ -1,0 +1,122 @@
+---
+title: Sheet
+description: Painel que desliza de uma borda da tela para detalhes ou edição contextual.
+---
+
+import {
+  Button,
+  Input,
+  Label,
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@cbrl/design'
+
+<Preview>
+  <Sheet>
+    <SheetTrigger asChild>
+      <Button variant="outline">Abrir detalhes</Button>
+    </SheetTrigger>
+    <SheetContent closeLabel="Fechar">
+      <SheetHeader>
+        <SheetTitle>Ana Souza</SheetTitle>
+        <SheetDescription>Cliente desde março de 2025.</SheetDescription>
+      </SheetHeader>
+      <div className="grid gap-1.5 px-4">
+        <Label htmlFor="sheet-phone">Telefone</Label>
+        <Input id="sheet-phone" defaultValue="(81) 99999-0000" />
+      </div>
+      <SheetFooter>
+        <Button>Salvar</Button>
+        <SheetClose asChild>
+          <Button variant="outline">Cancelar</Button>
+        </SheetClose>
+      </SheetFooter>
+    </SheetContent>
+  </Sheet>
+</Preview>
+
+```tsx
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@cbrl/design'
+
+;<Sheet>
+  <SheetTrigger asChild>
+    <Button variant="outline">Abrir detalhes</Button>
+  </SheetTrigger>
+  <SheetContent closeLabel="Fechar">
+    <SheetHeader>
+      <SheetTitle>Ana Souza</SheetTitle>
+      <SheetDescription>Cliente desde março de 2025.</SheetDescription>
+    </SheetHeader>
+    {/* conteúdo */}
+    <SheetFooter>…</SheetFooter>
+  </SheetContent>
+</Sheet>
+```
+
+## Variantes
+
+`side` escolhe a borda: `right` (padrão), `left`, `top` ou `bottom`.
+
+<Preview>
+  <Sheet>
+    <SheetTrigger asChild>
+      <Button variant="outline">Esquerda</Button>
+    </SheetTrigger>
+    <SheetContent side="left" closeLabel="Fechar">
+      <SheetHeader>
+        <SheetTitle>Navegação</SheetTitle>
+        <SheetDescription>side="left"</SheetDescription>
+      </SheetHeader>
+    </SheetContent>
+  </Sheet>
+  <Sheet>
+    <SheetTrigger asChild>
+      <Button variant="outline">Embaixo</Button>
+    </SheetTrigger>
+    <SheetContent side="bottom" closeLabel="Fechar">
+      <SheetHeader>
+        <SheetTitle>Ações rápidas</SheetTitle>
+        <SheetDescription>side="bottom"</SheetDescription>
+      </SheetHeader>
+    </SheetContent>
+  </Sheet>
+</Preview>
+
+## Estados
+
+- O ✕ aparece por padrão (`showCloseButton`); traduza com `closeLabel` (padrão "Close").
+- `Esc`, clique no fundo ou `SheetClose` fecham. Para abrir por código, use `open` +
+  `onOpenChange` em `Sheet`.
+
+Para um diálogo que vira sheet de tela cheia no celular, veja
+[SheetDialogContent](/docs/componentes/sheet-dialog).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Detalhes ou edição de um item mantendo a lista visível atrás.</Do>
+  <Dont>
+    Empilhar sheets ou usar sheet para confirmações curtas — use
+    [AlertDialog](/docs/componentes/alert-dialog).
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Construído sobre Radix Dialog: foco preso, `Esc` fecha e o foco volta ao trigger.
+- `SheetTitle` é obrigatório; `SheetDescription` vira `aria-describedby`.

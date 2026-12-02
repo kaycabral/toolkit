@@ -1,0 +1,60 @@
+---
+title: ThemeToggle
+description: Alterna entre claro e escuro — botão de ícone ou rótulo em texto mono.
+---
+
+import { ThemeToggle } from '@cbrl/design'
+
+<Preview>
+  <ThemeToggle />
+  <ThemeToggle variant="text" />
+</Preview>
+
+```tsx
+import { ThemeToggle } from '@cbrl/design'
+
+<ThemeToggle />
+<ThemeToggle variant="text" />
+```
+
+## Variantes
+
+| Variante | Aparência                               | Quando usar                          |
+| -------- | --------------------------------------- | ------------------------------------ |
+| `icon`   | Botão `ghost` com sol/lua (padrão).     | Barras de app e cabeçalhos.          |
+| `text`   | Rótulo mono em caixa alta (`escuro ☾`). | Rodapés de sites e páginas públicas. |
+
+## Textos
+
+```tsx
+<ThemeToggle
+  variant="text"
+  labels={{
+    light: 'light',
+    dark: 'dark',
+    switchToLight: 'Switch to light theme',
+    switchToDark: 'Switch to dark theme',
+  }}
+/>
+```
+
+Padrões em pt-BR (`claro`, `escuro`, `Mudar para o tema claro/escuro`). Até hidratar, renderiza um
+placeholder neutro para o HTML do servidor nunca divergir. Requer o
+[`ThemeProvider`](/docs/componentes/theme-provider).
+
+<Callout>
+  Em apps com configurações, prefira o [`ThemeSetting`](/docs/componentes/theme-setting), que inclui
+  a opção "Sistema". O toggle só alterna entre claro e escuro.
+</Callout>
+
+## Faça e evite
+
+<DoDont>
+  <Do>Escolher uma das duas variantes e localizar via `labels`.</Do>
+  <Dont>Trocar o ícone ou a tipografia via `className`; uma terceira aparência entra no DS.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O `aria-label` descreve a ação ("Mudar para o tema escuro"), não o estado atual.
+- A variante `icon` herda o anel de foco do `Button`.

@@ -1,0 +1,120 @@
+---
+title: AlertDialog
+description: Confirmação modal para ações destrutivas ou irreversíveis.
+---
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  Button,
+} from '@cbrl/design'
+import { Trash2 } from 'lucide-react'
+
+<Preview>
+  <AlertDialog>
+    <AlertDialogTrigger asChild>
+      <Button variant="destructive">
+        <Trash2 data-icon="inline-start" />
+        Excluir cliente
+      </Button>
+    </AlertDialogTrigger>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Excluir Ana Souza?</AlertDialogTitle>
+        <AlertDialogDescription>
+          O histórico de atendimentos também será apagado. Essa ação não pode ser desfeita.
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel>Cancelar</AlertDialogCancel>
+        <AlertDialogAction>Excluir</AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
+</Preview>
+
+```tsx
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@cbrl/design'
+
+;<AlertDialog>
+  <AlertDialogTrigger asChild>
+    <Button variant="destructive">Excluir cliente</Button>
+  </AlertDialogTrigger>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>Excluir Ana Souza?</AlertDialogTitle>
+      <AlertDialogDescription>Essa ação não pode ser desfeita.</AlertDialogDescription>
+    </AlertDialogHeader>
+    <AlertDialogFooter>
+      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+      <AlertDialogAction onClick={remove}>Excluir</AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
+```
+
+## Variantes
+
+`AlertDialogAction` é `destructive` por padrão. Para uma confirmação que não destrói nada, passe
+outra `variant` de [Button](/docs/componentes/button):
+
+<Preview>
+  <AlertDialog>
+    <AlertDialogTrigger asChild>
+      <Button variant="outline">Publicar agenda</Button>
+    </AlertDialogTrigger>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Publicar agenda?</AlertDialogTitle>
+        <AlertDialogDescription>
+          Clientes poderão marcar horários a partir de agora.
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel>Agora não</AlertDialogCancel>
+        <AlertDialogAction variant="default">Publicar</AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
+</Preview>
+
+## Estados
+
+Diferente do [Dialog](/docs/componentes/dialog), o AlertDialog **não fecha** com clique fora: o
+usuário precisa escolher. `Esc` equivale a Cancelar. Para manter aberto enquanto a exclusão roda,
+controle com `open` + `onOpenChange` e feche só no sucesso.
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Título em forma de pergunta com o objeto ("Excluir Ana Souza?") e verbo no botão ("Excluir").
+  </Do>
+  <Dont>
+    Botões genéricos "Sim"/"Não" ou pedir confirmação para ações reversíveis — prefira desfazer via
+    toast.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Renderiza `role="alertdialog"`; título e descrição são anunciados ao abrir.
+- O foco inicial vai para `AlertDialogCancel`, a opção segura.
+- O foco fica preso no diálogo e volta ao trigger ao fechar.

@@ -1,0 +1,78 @@
+---
+title: Typography
+description: Estilos de texto centralizados — títulos, parágrafos, apoio e código.
+---
+
+import { Typography } from '@cbrl/design'
+
+<Preview stack>
+  <Typography variant="pageTitle">Clientes</Typography>
+  <Typography variant="muted">128 clientes ativos neste mês.</Typography>
+</Preview>
+
+```tsx
+import { Typography } from '@cbrl/design'
+
+<Typography variant="pageTitle">Clientes</Typography>
+<Typography variant="muted">128 clientes ativos neste mês.</Typography>
+```
+
+`variant` escolhe o visual; `as` escolhe o elemento semântico. Cada variante já tem uma tag padrão
+coerente (ex.: `pageTitle` → `<h1>`, `section` → `<h3>`).
+
+## Variantes do app
+
+As variantes que as telas usam no dia a dia, alinhadas à escala do DS.
+
+<Preview stack>
+  <Typography variant="hero">Boa tarde, Ana</Typography>
+  <Typography variant="pageTitle">Título de página</Typography>
+  <Typography variant="title">Título de card ou diálogo</Typography>
+  <Typography variant="section">Seção dentro de uma página</Typography>
+  <Typography variant="muted">Texto de apoio em muted-foreground.</Typography>
+</Preview>
+
+| Variante    | Tag padrão | Quando usar                                      |
+| ----------- | ---------- | ------------------------------------------------ |
+| `hero`      | `h1`       | Saudação de login, herói de estado vazio.        |
+| `pageTitle` | `h1`       | Título de página (convenção do app).             |
+| `title`     | `h2`       | Título compacto de card, diálogo ou painel.      |
+| `section`   | `h3`       | Cabeçalho de seção dentro de uma página ou card. |
+| `muted`     | `p`        | Texto de apoio.                                  |
+
+## Variantes editoriais
+
+As receitas do shadcn, para conteúdo mais longo.
+
+<Preview stack>
+  <Typography variant="h1">h1</Typography>
+  <Typography variant="h2">h2</Typography>
+  <Typography variant="h3">h3</Typography>
+  <Typography variant="h4">h4</Typography>
+  <Typography variant="lead">Lead: abertura de uma seção.</Typography>
+  <Typography>Parágrafo padrão (`p`), com entrelinha confortável.</Typography>
+  <Typography variant="blockquote">"Blockquote para citações."</Typography>
+  <Typography variant="large">Large</Typography>
+  <Typography variant="small">Small</Typography>
+  <Typography variant="code">npm install</Typography>
+</Preview>
+
+Para um bloco inteiro de markdown renderizado, use [Prose](/docs/componentes/prose) em vez de
+estilizar cada elemento.
+
+## Estados
+
+Typography não tem estados interativos. Para texto clicável use [Button](/docs/componentes/button)
+com `variant="link"`.
+
+## Faça e evite
+
+<DoDont>
+  <Do>`<Typography variant="title" as="h1">` quando o visual e o nível semântico divergem.</Do>
+  <Dont>Montar títulos com `text-2xl font-semibold` solto no app — a escala mora aqui.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Mantenha a ordem dos headings (`h1` → `h2` → `h3`) usando `as`, independente do visual.
+- Um único `h1` por página — em geral o `pageTitle`.

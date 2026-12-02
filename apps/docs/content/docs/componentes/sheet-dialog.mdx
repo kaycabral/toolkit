@@ -1,0 +1,109 @@
+---
+title: SheetDialogContent
+description: Diálogo que vira sheet de tela cheia no celular, e editores com rota própria.
+---
+
+import { Button, Dialog, DialogTrigger, Input, Label, SheetDialogContent } from '@cbrl/design'
+
+<Preview>
+  <Dialog>
+    <DialogTrigger asChild>
+      <Button>Convidar pessoa</Button>
+    </DialogTrigger>
+    <SheetDialogContent
+      title="Convidar pessoa"
+      description="Ela recebe um link para entrar na equipe."
+      submit={{ label: 'Enviar convite', form: 'invite-form' }}
+    >
+      <form id="invite-form" className="grid gap-1.5">
+        <Label htmlFor="invite-email">E-mail</Label>
+        <Input id="invite-email" type="email" placeholder="nome@exemplo.com" />
+      </form>
+    </SheetDialogContent>
+  </Dialog>
+</Preview>
+
+```tsx
+import { Dialog, DialogTrigger, SheetDialogContent } from '@cbrl/design'
+
+;<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTrigger asChild>
+    <Button>Convidar pessoa</Button>
+  </DialogTrigger>
+  <SheetDialogContent
+    title="Convidar pessoa"
+    description="Ela recebe um link para entrar na equipe."
+    submit={{ label: 'Enviar convite', form: 'invite-form' }}
+  >
+    <form id="invite-form" onSubmit={invite}>
+      …
+    </form>
+  </SheetDialogContent>
+</Dialog>
+```
+
+`SheetDialogContent` substitui `DialogContent` direto. Em telas maiores é o diálogo de sempre, com
+título e descrição. **No celular** vira um sheet de tela cheia com a barra ✕ / título / ✓, como no
+app do Claude. Reduza a janela (ou abra no celular) para ver a versão sheet.
+
+## Props
+
+| Prop          | Papel                                                                                    |
+| ------------- | ---------------------------------------------------------------------------------------- |
+| `title`       | Título do diálogo e da barra.                                                            |
+| `description` | Linha de apoio opcional.                                                                 |
+| `submit`      | ✓ da barra no celular: `label` (nome acessível), `form` (id do formulário) e `disabled`. |
+| `actions`     | Botões de ícone na barra do celular, antes do ✓.                                         |
+
+A barra fica fora do conteúdo, por isso o ✓ envia o formulário pelo atributo `form` — dê um `id` ao
+`<form>` e repita-o em `submit.form`. No desktop, coloque o seu próprio botão de enviar no
+formulário.
+
+## RoutedEditorSheet
+
+Para um editor com rota própria (`/planos/novo`, `/imoveis/[id]/editar`): no celular abre como
+sheet de tela cheia sobre a lista, com o ✕ chamando `onClose` (em geral o `router.back()`); no
+desktop renderiza a página como está. A rota continua compartilhável.
+
+```tsx
+'use client'
+import { RoutedEditorSheet } from '@cbrl/design'
+
+export function EditPlan({ plan }: { plan: Plan }) {
+  const router = useRouter()
+  return (
+    <RoutedEditorSheet
+      title="Editar plano"
+      onClose={() => router.back()}
+      submit={{ label: 'Salvar', form: 'plan-form' }}
+      closeLabel="Fechar"
+    >
+      <PlanForm id="plan-form" plan={plan} />
+    </RoutedEditorSheet>
+  )
+}
+```
+
+<Callout>
+  `RoutedEditorSheet` não tem exemplo ao vivo aqui: no desktop ele só renderiza os filhos, e no
+  celular depende de uma rota e de `onClose` ligado ao router.
+</Callout>
+
+## Estados
+
+- **Desktop:** diálogo com ✕ no canto, título e descrição.
+- **Celular:** sheet sob a barra de status; `submit.disabled` desabilita o ✓ (ex.: formulário
+  inválido ou salvando).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Usar para diálogos que não são um "criar" simples (convite com link, editor grande).</Do>
+  <Dont>Recriar a barra ✕ / ✓ à mão no app — ela vem pronta daqui e do `CreateDialog`.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- `submit.label` é o nome acessível do ✓, que só tem ícone.
+- Traduza o ✕ de `RoutedEditorSheet` com `closeLabel` (padrão "Fechar").
+- Herda do [Dialog](/docs/componentes/dialog): foco preso, `Esc` fecha, foco volta ao trigger.

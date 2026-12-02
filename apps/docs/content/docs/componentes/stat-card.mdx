@@ -1,0 +1,77 @@
+---
+title: StatCard
+description: Métrica de painel com rótulo, valor, tendência e uma linha de contexto.
+---
+
+import { StatCard } from '@cbrl/design'
+import { CalendarCheck, Wallet } from 'lucide-react'
+
+<Preview>
+  <div className="grid w-full max-w-xl grid-cols-2 gap-3">
+    <StatCard
+      icon={Wallet}
+      label="Faturamento"
+      value="R$ 12.480"
+      trend={{ direction: 'up', label: '+12% vs. mês passado', tone: 'positive' }}
+    />
+    <StatCard icon={CalendarCheck} label="Agendamentos" value="184" hint="Últimos 30 dias" />
+  </div>
+</Preview>
+
+```tsx
+import { StatCard } from '@cbrl/design'
+
+;<StatCard
+  icon={Wallet}
+  label="Faturamento"
+  value="R$ 12.480"
+  trend={{ direction: 'up', label: '+12% vs. mês passado', tone: 'positive' }}
+/>
+```
+
+`icon` recebe o **componente** (`Wallet`), não o elemento (`<Wallet />`).
+
+## Tendência
+
+`direction` escolhe a seta; `tone` diz se o movimento é bom ou ruim. Um custo que sobe é
+`direction="up"` com `tone="negative"`.
+
+<Preview>
+  <div className="grid w-full max-w-2xl grid-cols-3 gap-3">
+    <StatCard
+      label="Receita"
+      value="R$ 8.200"
+      trend={{ direction: 'up', label: '+8%', tone: 'positive' }}
+    />
+    <StatCard
+      label="Custos"
+      value="R$ 3.100"
+      trend={{ direction: 'up', label: '+15%', tone: 'negative' }}
+    />
+    <StatCard label="Ticket médio" value="R$ 67" trend={{ direction: 'flat', label: 'Estável' }} />
+  </div>
+</Preview>
+
+| `tone`     | Cor                         |
+| ---------- | --------------------------- |
+| `positive` | `--positive`                |
+| `negative` | `--negative`                |
+| `neutral`  | `muted-foreground` (padrão) |
+
+## Estados
+
+Enquanto carrega, mostre um [Skeleton](/docs/componentes/skeleton) no lugar do card com a mesma
+altura, para a grade não pular.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Rótulo curto, valor formatado e o período na `label` da tendência ou no `hint`.</Do>
+  <Dont>Usar a direção da seta para indicar se é bom — isso é papel do `tone`.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Ícone e seta são `aria-hidden`; o texto da tendência precisa se explicar sozinho ("+12% vs. mês
+  passado", não só "+12").
+- O valor usa `tabular-nums`, então números alinhados numa grade não tremem ao atualizar.

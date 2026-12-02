@@ -1,0 +1,38 @@
+---
+title: Sombras
+description: Escala de elevação sm/md/lg no estilo claude.ai, mais a sombra de popup.
+---
+
+Cada sombra combina uma **sombra-chave** curta com uma **sombra ambiente** suave, cuja força segue
+o tema (`--shadow-ambient`: 8% no light, 24% no dark). No dark a separação vem principalmente do
+tom mais claro das superfícies flutuantes (`--popover`).
+
+<Preview className="gap-8 p-10">
+  {[
+    ['shadow-sm', 'Cards, composer'],
+    ['shadow-md', 'Menus, popovers'],
+    ['shadow-lg', 'Diálogos'],
+    ['shadow-popup', 'Popups sobre conteúdo'],
+  ].map(([cls, note]) => (
+    <div key={cls} className={`bg-card flex size-32 flex-col justify-end rounded-xl p-3 ${cls}`}>
+      <code className="text-xs">{cls}</code>
+      <span className="text-muted-foreground text-xs">{note}</span>
+    </div>
+  ))}
+</Preview>
+
+| Token          | Composição                                      |
+| -------------- | ----------------------------------------------- |
+| `shadow-sm`    | `0 1px 2px` chave + `0 2px 8px` ambiente        |
+| `shadow-md`    | `0 2px 4px` chave + `0 6px 16px` ambiente       |
+| `shadow-lg`    | `0 4px 8px` chave + `0 12px 28px -2px` ambiente |
+| `shadow-popup` | Três camadas fixas (estilo Google Calendar)     |
+
+## Faça e evite
+
+<DoDont>
+  <Do>Elevação comunica camada: quanto mais alto o z-index, maior a sombra.</Do>
+  <Dont>
+    Sombras arbitrárias (`shadow-[0_0_20px_…]`) ou sombra em todo card de uma lista densa.
+  </Dont>
+</DoDont>

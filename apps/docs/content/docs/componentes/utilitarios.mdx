@@ -1,0 +1,93 @@
+---
+title: Utilitários
+description: cn, initials, isNavItemActive, hasActiveNavChild e os tipos NavItem e NavSection.
+---
+
+import { Avatar, AvatarFallback, initials } from '@cbrl/design'
+
+## cn
+
+Junta classes com `clsx` e resolve conflitos do Tailwind com `tailwind-merge` — a última vence.
+
+```ts
+import { cn } from '@cbrl/design'
+
+cn('px-2 py-1', isActive && 'bg-muted', className)
+cn('px-2', 'px-4') // → 'px-4'
+```
+
+Use `cn` nos **seus** componentes. Passar `className` a um primitivo do DS para mudar a aparência
+dele não é o caminho: a variante que falta entra no DS.
+
+## initials
+
+Até duas letras maiúsculas para o _fallback_ de avatar, a partir do primeiro valor não vazio entre
+`primary` (nome) e `fallback` (e-mail, _handle_).
+
+<Preview>
+  <Avatar>
+    <AvatarFallback>{initials('Ada Lovelace')}</AvatarFallback>
+  </Avatar>
+  <Avatar>
+    <AvatarFallback>{initials(null, 'ada@exemplo.com')}</AvatarFallback>
+  </Avatar>
+  <Avatar>
+    <AvatarFallback>{initials('')}</AvatarFallback>
+  </Avatar>
+</Preview>
+
+```ts
+import { initials } from '@cbrl/design'
+
+initials('Ada Lovelace') // 'AL' — primeira letra das duas primeiras palavras
+initials(null, 'ada@exemplo.com') // 'AD' — uma palavra: dois primeiros caracteres
+initials('', null) // '?'
+```
+
+## Navegação
+
+Os tipos que alimentam o [`AppShell`](/docs/componentes/app-shell):
+
+```ts
+import type { NavItem, NavSection } from '@cbrl/design'
+
+type NavItem = {
+  href: string
+  label: string
+  icon: LucideIcon
+  match: 'exact' | 'prefix' // NavMatch
+  children?: NavItem[]
+}
+
+type NavSection = { label: string; items: NavItem[] }
+```
+
+`isNavItemActive(item, pathname)` diz se o item está ativo: `exact` exige o caminho igual; `prefix`
+aceita também sub-rotas (`/projetos/42`). A _query_ do `href` é ignorada, então
+`/pedidos?status=aberto` fica ativo em `/pedidos`. `hasActiveNavChild(item, pathname)` diz se algum
+filho está ativo — útil para expandir um grupo num shell sob medida.
+
+```ts
+import { hasActiveNavChild, isNavItemActive } from '@cbrl/design'
+
+const item = { href: '/projetos', label: 'Projetos', icon: Folder, match: 'prefix' } as const
+isNavItemActive(item, '/projetos/42') // true
+isNavItemActive({ ...item, match: 'exact' }, '/projetos/42') // false
+```
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Usar `initials` e `isNavItemActive` para que avatar e destaque de rota sejam iguais em todo app.
+  </Do>
+  <Dont>
+    Reimplementar a regra de rota ativa ou de iniciais no app, ou usar `cn` para sobrescrever
+    primitivos.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Iniciais são _fallback_ visual; o nome completo continua no `alt` da imagem ou no texto ao lado.
+- Ao marcar o item ativo, exponha `aria-current="page"` no link.

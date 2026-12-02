@@ -1,0 +1,55 @@
+---
+title: DateField
+description: Campo de data com máscara dd/mm/aaaa e calendário em popover.
+---
+
+import { DateField } from '@cbrl/design'
+
+<Preview>
+  <DateField className="w-56" aria-label="Data" defaultValue="2026-12-01" />
+</Preview>
+
+```tsx
+import { DateField } from '@cbrl/design'
+
+;<DateField name="data" value={iso} onValueChange={setIso} />
+```
+
+O valor é sempre ISO (`yyyy-mm-dd`); o usuário digita no formato brasileiro. `onValueChange`
+recebe `''` enquanto a data está incompleta ou inválida. Com `name`, um input oculto envia o ISO
+no submit.
+
+## Apresentação
+
+<Preview>
+  <DateField className="w-56" aria-label="Sem calendário" calendar={false} />
+  <DateField aria-label="Só botão" presentation="button" defaultValue="2026-12-01" />
+  <DateField className="w-56" aria-label="Nascimento" captionLayout="dropdown" />
+</Preview>
+
+| Prop            | Valores                    | Descrição                              |
+| --------------- | -------------------------- | -------------------------------------- |
+| `presentation`  | `input` (padrão), `button` | Campo com máscara ou só um trigger.    |
+| `calendar`      | `boolean` (padrão `true`)  | Mostra o botão de calendário no campo. |
+| `captionLayout` | igual ao `Calendar`        | `dropdown` para datas distantes.       |
+| `min` / `max`   | ISO                        | Limites do calendário.                 |
+
+## Estados
+
+<Preview>
+  <DateField className="w-56" aria-label="Desabilitado" disabled defaultValue="2026-12-01" />
+</Preview>
+
+Também aceita `required`, `placeholder` e `id` (para ligar a um `FieldLabel`).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Use em formulários; o usuário digita rápido ou abre o calendário.</Do>
+  <Dont>Guardar a data formatada (`01/12/2026`) — trabalhe sempre com o ISO.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Ligue com `FieldLabel htmlFor` + `id`, ou passe `aria-label`.
+- O botão de calendário tem nome próprio e o popover devolve o foco ao fechar.

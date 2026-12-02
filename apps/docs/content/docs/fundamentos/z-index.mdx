@@ -1,0 +1,28 @@
+---
+title: Z-index
+description: Escala nomeada de camadas, em vez de z-50 avulsos.
+---
+
+Camadas usam uma escala nomeada de custom properties. Em Tailwind v4, aplique com
+`z-(--z-modal)`.
+
+| Token          | Valor | Uso                                           |
+| -------------- | ----- | --------------------------------------------- |
+| `--z-sticky`   | 10    | Headers e toolbars `sticky`.                  |
+| `--z-dropdown` | 40    | Dropdowns ancorados.                          |
+| `--z-overlay`  | 50    | Backdrop de diálogos e sheets.                |
+| `--z-modal`    | 50    | Conteúdo de diálogos e sheets.                |
+| `--z-popover`  | 60    | Popovers e menus (inclusive dentro de modal). |
+| `--z-toast`    | 70    | Toasts (`Toaster`).                           |
+| `--z-tooltip`  | 80    | Tooltips — sempre por cima.                   |
+
+```tsx
+<header className="sticky top-0 z-(--z-sticky) bg-background">…</header>
+```
+
+<DoDont>
+  <Do>Usar o token da camada a que o elemento pertence.</Do>
+  <Dont>
+    `z-[999]` ou `z-50` para "ganhar" de outro elemento — isso quebra menus dentro de diálogos.
+  </Dont>
+</DoDont>

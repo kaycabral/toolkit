@@ -1,0 +1,39 @@
+---
+title: Login
+description: AuthSplitScreen com coluna de entrada e painel visual decorativo.
+---
+
+Ref: `logged-out/01`, `logged-out/02`, `logged-out/04`.
+
+O login usa [AuthSplitScreen](/docs/componentes/auth-split-screen): uma coluna de entrada (marca,
+título hero, provedores, e-mail) ao lado de um painel visual a partir de `md` (768px). Abaixo
+disso, a coluna fica sozinha e centralizada.
+
+```tsx title="src/app/login/page.tsx"
+import { AuthSplitScreen, Button, GoogleIcon, Input, SocialButton } from '@cbrl/design'
+
+export default function LoginPage() {
+  return (
+    <AuthSplitScreen visual={<LoginArt />}>
+      <h1 className="font-display text-hero font-semibold">Seu tempo, organizado</h1>
+      <SocialButton icon={<GoogleIcon />}>Continuar com Google</SocialButton>
+      <form className="flex flex-col gap-3">
+        <Input type="email" name="email" placeholder="Seu e-mail" autoComplete="email" />
+        <Button type="submit">Continuar com e-mail</Button>
+      </form>
+    </AuthSplitScreen>
+  )
+}
+```
+
+## Regras
+
+- O painel `visual` é `aria-hidden`: **nunca** coloque nele informação necessária para entrar.
+- Título em `font-display text-hero` — sans do sistema, sem serifa.
+- Erros de autenticação genéricos ("Não foi possível entrar"), sem revelar se o e-mail existe.
+- Links de termos e privacidade abaixo dos botões, em `text-xs text-muted-foreground`.
+
+<DoDont>
+  <Do>Um provedor social em destaque + e-mail como alternativa.</Do>
+  <Dont>Formulário de cadastro longo no login; colete o resto no onboarding.</Dont>
+</DoDont>

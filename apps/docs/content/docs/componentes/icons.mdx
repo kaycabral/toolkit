@@ -1,0 +1,57 @@
+---
+title: Ícones de marca
+description: GoogleIcon e WhatsappIcon — logos oficiais em SVG para logins e contatos.
+---
+
+import { GoogleIcon, WhatsappIcon } from '@cbrl/design'
+
+<Preview>
+  <GoogleIcon className="size-6" />
+  <WhatsappIcon className="size-6" />
+</Preview>
+
+```tsx
+import { GoogleIcon, WhatsappIcon } from '@cbrl/design'
+
+<GoogleIcon className="size-6" />
+<WhatsappIcon title="WhatsApp" />
+```
+
+Para ícones de interface use `lucide-react`; estes existem porque logos de marca não estão no
+lucide e precisam das cores oficiais.
+
+## API
+
+`BrandIconProps`: qualquer prop de `<svg>` (menos `children`) mais `title` opcional.
+
+| Prop        | Descrição                                                                 |
+| ----------- | ------------------------------------------------------------------------- |
+| `title`     | Torna o ícone significativo (`role="img"` + nome). Sem ele, é decorativo. |
+| `className` | Tamanho (`size-4`, `size-6`).                                             |
+
+## Tamanhos
+
+<Preview>
+  <GoogleIcon className="size-4" />
+  <GoogleIcon className="size-6" />
+  <GoogleIcon className="size-8" />
+  <WhatsappIcon className="size-4" />
+  <WhatsappIcon className="size-6" />
+  <WhatsappIcon className="size-8" />
+</Preview>
+
+## Estados
+
+Ícones não têm estados próprios; dentro de um botão desabilitado herdam a opacidade dele.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Use dentro de `SocialButton` ou ao lado de um link de contato.</Do>
+  <Dont>Recolorir o logo (`text-*`, `fill-*`) — as cores são da marca.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Sozinho (sem texto ao lado), passe `title` para o ícone ter nome.
+- Ao lado de texto que já nomeia a marca, deixe sem `title` para não repetir.

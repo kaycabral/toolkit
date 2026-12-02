@@ -1,0 +1,64 @@
+---
+title: Diálogos de criação e onboarding
+description: CreateDialog para criar objetos, OnboardingDialog para apresentar e configurar recursos.
+---
+
+Ref: `web-desktop/18` (criar projeto), `web-desktop/34` (nova tarefa), `web-desktop/11` e
+`web-desktop/35` (onboarding), `web-desktop/26` (confirmar exclusão).
+
+## Criar
+
+[CreateDialog](/docs/componentes/create-dialog) é um formulário curto num diálogo: título, campos,
+Cancelar e Criar. No celular vira um sheet com barra superior (`SheetBar`). O submit recebe um
+`FormData` — o app só valida e salva.
+
+```tsx
+<CreateDialog
+  open={open}
+  onOpenChange={setOpen}
+  title="Criar projeto"
+  submitLabel="Criar projeto"
+  canSubmit={name.trim().length > 0}
+  pending={isPending}
+  onSubmit={(data) => createProject(data)}
+>
+  <Field>
+    <FieldLabel htmlFor="name">Nome</FieldLabel>
+    <Input id="name" name="name" value={name} onChange={(e) => setName(e.target.value)} />
+  </Field>
+</CreateDialog>
+```
+
+Regras: no máximo 3–4 campos; o resto se edita depois na página de detalhe. O botão de enviar fica
+desabilitado até o formulário ser válido.
+
+## Onboarding
+
+[OnboardingDialog](/docs/componentes/onboarding-dialog) apresenta um recurso novo: arte no topo,
+título, descrição, passos (`steps`) e um CTA. `SetupRow` lista integrações a conectar.
+
+```tsx
+<OnboardingDialog
+  open={open}
+  onOpenChange={setOpen}
+  hero={<Art />}
+  title="Conecte sua agenda"
+  description="Assim o app sabe quando você está ocupado."
+  steps={{ count: 2, current: step }}
+  cta={{ label: 'Continuar', onSelect: next }}
+>
+  <SetupRow icon={<CalendarDays />} title="Google Calendar" action={<Button>Conectar</Button>} />
+</OnboardingDialog>
+```
+
+## Confirmar
+
+Ações destrutivas usam [AlertDialog](/docs/componentes/alert-dialog), com o objeto nomeado no
+título e o botão de ação em `destructive`.
+
+<DoDont>
+  <Do>"Excluir projeto “Site”?" + descrição do que se perde + Cancelar / Excluir.</Do>
+  <Dont>
+    "Tem certeza?" genérico, ou confirmação para ações reversíveis (prefira desfazer via toast).
+  </Dont>
+</DoDont>

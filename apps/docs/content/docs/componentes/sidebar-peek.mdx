@@ -1,0 +1,113 @@
+---
+title: Sidebar peek
+description: AppToolbar, PeekSidebar, SidebarPeekProvider e useSidebarPeek — o comportamento da barra do app Claude.
+---
+
+import {
+  AppToolbar,
+  PeekSidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarPeekProvider,
+  SidebarProvider,
+} from '@cbrl/design'
+import { FolderKanban, LayoutDashboard } from 'lucide-react'
+
+<div className="not-prose border-border-subtle relative my-6 h-[420px] transform-gpu overflow-hidden rounded-xl border">
+  <SidebarProvider defaultOpen={false}>
+    <SidebarPeekProvider>
+      <AppToolbar />
+      <PeekSidebar>
+        <SidebarHeader className="h-12" />
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton isActive>
+                  <LayoutDashboard />
+                  <span>Painel</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton>
+                  <FolderKanban />
+                  <span>Projetos</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+      </PeekSidebar>
+      <SidebarInset>
+        <p className="text-ui text-muted-foreground p-6 pt-14">
+          Passe o mouse no botão da barra (ou na borda esquerda) para espiar; clique para fixar.
+        </p>
+      </SidebarInset>
+    </SidebarPeekProvider>
+  </SidebarProvider>
+</div>
+
+A moldura usa `transform-gpu` só na documentação, para conter os elementos `fixed`. Visível a partir
+de `md`.
+
+```tsx
+import {
+  APP_TOOLBAR_HEIGHT,
+  AppToolbar,
+  PeekSidebar,
+  SidebarInset,
+  SidebarPeekProvider,
+  SidebarProvider,
+} from '@cbrl/design'
+
+;<SidebarProvider>
+  <SidebarPeekProvider>
+    <AppToolbar />
+    <PeekSidebar>
+      <SidebarHeader className={APP_TOOLBAR_HEIGHT} />
+      <SidebarContent>…</SidebarContent>
+    </PeekSidebar>
+    <SidebarInset>…</SidebarInset>
+  </SidebarPeekProvider>
+</SidebarProvider>
+```
+
+## Comportamento
+
+Recolhida, a barra fica totalmente fora da tela. Passar o mouse no botão da toolbar ou na borda
+esquerda da janela (o _rail_) faz a barra deslizar sobre o conteúdo até o ponteiro sair; clicar fixa.
+Com um menu aberto a partir da barra (o da conta), ela espera um clique fora antes de sumir.
+
+| Peça                  | Papel                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `SidebarPeekProvider` | Dentro do `SidebarProvider`, em volta de `PeekSidebar` e `AppToolbar`.                                                               |
+| `PeekSidebar`         | O `Sidebar` em modo `offcanvas` que espia por cima do conteúdo; já inclui o `SidebarRail`.                                           |
+| `AppToolbar`          | Toolbar fixa no topo esquerdo (`md+`): alternar, voltar e avançar. Props `labels`, `onBack`, `onForward`, `className` (ex.: `h-14`). |
+| `APP_TOOLBAR_HEIGHT`  | Classe da altura da toolbar (`h-12`); deixe esse espaço livre no topo da barra e do conteúdo.                                        |
+| `useSidebarPeek()`    | `{ peeking }` — se a barra está espiando agora.                                                                                      |
+
+Voltar/avançar usam a Navigation API do navegador e ficam desabilitados quando não há para onde ir;
+passar `onBack`/`onForward` substitui o histórico e mantém o botão habilitado.
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Usar o [`AppShell`](/docs/componentes/app-shell), que já liga tudo isto, sempre que possível.
+  </Do>
+  <Dont>
+    Reimplementar o _hover_ com timers próprios ou mover a toolbar com CSS do app. O comportamento é
+    do DS.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O botão de alternar expõe `aria-expanded` e um rótulo que muda entre "Mostrar" e "Ocultar barra lateral".
+- O atalho `Ctrl/⌘+B` aparece no tooltip; localize com `labels.shortcut`.
+- O _peek_ é um atalho de mouse: teclado e toque usam o clique, que fixa a barra.

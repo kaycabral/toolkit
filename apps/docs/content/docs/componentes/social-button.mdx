@@ -1,0 +1,46 @@
+---
+title: SocialButton
+description: Botão de login com provedor externo (Google, WhatsApp…).
+---
+
+import { GoogleIcon, SocialButton, WhatsappIcon } from '@cbrl/design'
+
+<Preview stack>
+  <div className="grid w-72 gap-2">
+    <SocialButton icon={<GoogleIcon />}>Continuar com Google</SocialButton>
+    <SocialButton icon={<WhatsappIcon />}>Continuar com WhatsApp</SocialButton>
+  </div>
+</Preview>
+
+```tsx
+import { GoogleIcon, SocialButton } from '@cbrl/design'
+
+;<SocialButton icon={<GoogleIcon />}>Continuar com Google</SocialButton>
+```
+
+Um `Button` `outline` tamanho `lg`, largura total, com o ícone da marca à esquerda. `variant` e
+`size` são fixos; o resto das props de `Button` (incluindo `asChild` e `onClick`) passa direto.
+
+## Estados
+
+<Preview stack>
+  <div className="grid w-72 gap-2">
+    <SocialButton icon={<GoogleIcon />} disabled>
+      Continuar com Google
+    </SocialButton>
+  </div>
+</Preview>
+
+## Faça e evite
+
+<DoDont>
+  <Do>Use os ícones de marca do DS (`GoogleIcon`, `WhatsappIcon`) em cores originais.</Do>
+  <Dont>
+    Pintar o botão com a cor da marca ou trocar a variante — todos os provedores têm o mesmo peso.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O texto do botão já nomeia o provedor; o ícone é decorativo.
+- Para OAuth com redirect, prefira `asChild` + `<a href>` para o link funcionar sem JS.
