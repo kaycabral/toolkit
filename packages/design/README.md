@@ -134,8 +134,25 @@ utilities (`bg-success`, `text-negative`, `border-warning`, ...):
 
 Every foreground pair and `positive`/`negative` on the page meet WCAG AA (4.5:1).
 
+### Categorical data palette
+
+For things told apart by color without a meaning (groups, labels,
+institutions, chart series), use `data-1` … `data-10` instead of Tailwind
+palette classes: `bg-data-3`, `text-data-7`, `border-data-1`. Ten hues at even
+lightness, with light and dark values; each reaches 4.5:1 on `card`, so they
+work as dots, icons and badge text. Assign in order (`data-1` first) and cycle
+with `index % 10`. `chart-1` … `chart-5` stay as the neutral chart ramp.
+
+```tsx
+const color = `bg-data-${(index % 10) + 1}` // list every class literally if Tailwind must see it
+<span className="bg-data-2 size-2 rounded-full" aria-hidden />
+```
+
+Brand colors of third parties (WhatsApp green, bank logos) are not tokens:
+keep them in the app's data module. The old `--wa` / `bg-wa` token was removed.
+
 For places CSS variables do not reach (OG images, emails), the light-theme
-values are exported as plain strings:
+values are exported as plain strings (`tokens.data1` … `tokens.data10` too):
 
 ```ts
 import { tokens } from '@cbrl/design/tokens'
@@ -288,6 +305,33 @@ import {
 `AppShell` takes `search={{ label: 'Procurar', shortcut: '⌘K', onSelect: () => setOpen(true) }}`:
 a row under the primary action (shortcut hint on md+) that opens your `CommandDialog`.
 `ResizablePanelGroup` / `ResizablePanel` / `ResizableHandle` are exported as in shadcn.
+
+### File upload (Dropzone)
+
+`Dropzone` is a dashed drop area that also opens the file picker on click,
+Enter or Space (it is a button; the file input stays hidden). Files are
+filtered before `onFiles(files, rejected)`: `accept` (same syntax as
+`<input accept>`), `maxSize` in bytes and `multiple` (off: only the first file
+passes). Each rejection says why (`'type' | 'size' | 'count'`). `hint` and
+`error` render under it and are linked with `aria-describedby`; `error` also
+sets `data-invalid` (red border). While dragging over it the border and text use the
+interactive accent (`data-dragging`).
+
+```tsx
+<Dropzone
+  accept="image/*"
+  multiple
+  maxSize={5 * 1024 * 1024}
+  hint="PNG ou JPG, até 5 MB"
+  error={error}
+  onFiles={(files, rejected) => {
+    setError(rejected.length ? `${rejected.length} arquivo(s) ignorado(s)` : undefined)
+    upload(files)
+  }}
+>
+  Arraste fotos ou clique para escolher
+</Dropzone>
+```
 
 ### Pickers, prose and sign-in (Claude)
 

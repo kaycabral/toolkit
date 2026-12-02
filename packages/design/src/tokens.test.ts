@@ -92,7 +92,9 @@ describe('JS tokens export', () => {
     const { tokens } = await import('./tokens')
     const light = block(':root')
     for (const [name, value] of Object.entries(tokens)) {
-      const cssName = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
+      const cssName = name
+        .replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
+        .replace(/(\D)(\d+)$/, '$1-$2')
       expect(token(light, cssName)).toBe(value.oklch)
       expect(value.hex).toMatch(/^#[0-9a-f]{6}$/)
     }
@@ -107,5 +109,50 @@ describe('JS tokens export', () => {
     }
     expect(token(scope, 'positive')).toMatch(/^oklch\(/)
     expect(token(scope, 'negative')).toMatch(/^oklch\(/)
+  })
+})
+
+// OKLCH -> sRGB hex (Björn Ottosson's matrices), to prove the JS hex values.
+function oklchToHex(value: string): string {
+  const [L = 0, C = 0, h = 0] = (/oklch\(([^)]+)\)/.exec(value)?.[1] ?? '').split(' ').map(Number)
+  const a = C * Math.cos((h * Math.PI) / 180)
+  const b = C * Math.sin((h * Math.PI) / 180)
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const linear = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ]
+  return `#${linear
+    .map((x) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055))
+    .map((x) =>
+      Math.round(Math.min(1, Math.max(0, x)) * 255)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`
+}
+
+describe('categorical data palette', () => {
+  const names = Array.from({ length: 10 }, (_, i) => `data-${i + 1}`)
+
+  it.each([':root', '.dark'])('%s defines ten distinct data colors', (sel) => {
+    const values = names.map((n) => token(block(sel), n))
+    for (const v of values) expect(v).toMatch(/^oklch\(/)
+    expect(new Set(values).size).toBe(10)
+  })
+
+  it('maps every data color to a Tailwind color', () => {
+    const theme = block('@theme inline')
+    for (const n of names) expect(token(theme, `color-${n}`)).toBe(`var(--${n})`)
+  })
+
+  it('exports ten light values whose hex matches the oklch', async () => {
+    const { tokens } = await import('./tokens')
+    const data = Object.entries(tokens).filter(([name]) => /^data\d+$/.test(name))
+    expect(data).toHaveLength(10)
+    for (const [, t] of data) expect(oklchToHex(t.oklch)).toBe(t.hex)
   })
 })

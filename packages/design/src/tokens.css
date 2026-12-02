@@ -89,9 +89,22 @@
   --z-toast: 70;
   --z-tooltip: 80;
 
-  /* Verde WhatsApp — token funcional (não-de-marca) usado em CTAs de contato. */
-  --wa: oklch(0.64 0.155 152);
-  --wa-foreground: oklch(0.99 0 0);
+  /*
+   * Categorical data palette (groups, labels, institutions, series): ten
+   * hues at even lightness so none dominates. Each reaches >= 4.5:1 on
+   * `--card` in its theme, so it works as a dot, badge text or icon.
+   * Order is the assignment order (`data-1` first).
+   */
+  --data-1: oklch(0.55 0.17 255);
+  --data-2: oklch(0.55 0.155 45);
+  --data-3: oklch(0.55 0.15 150);
+  --data-4: oklch(0.55 0.17 15);
+  --data-5: oklch(0.55 0.17 305);
+  --data-6: oklch(0.55 0.09 195);
+  --data-7: oklch(0.55 0.11 80);
+  --data-8: oklch(0.55 0.17 345);
+  --data-9: oklch(0.55 0.17 280);
+  --data-10: oklch(0.55 0.135 125);
   /*
    * Semantic status/finance tokens (contrast checked for WCAG AA: >= 4.5:1
    * for each foreground pair, and for `positive`/`negative` text on page and
@@ -163,8 +176,16 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.636 0.168 253.62);
 
-  --wa: oklch(0.68 0.16 152);
-  --wa-foreground: oklch(0.99 0 0);
+  --data-1: oklch(0.75 0.13 255);
+  --data-2: oklch(0.75 0.16 45);
+  --data-3: oklch(0.75 0.17 150);
+  --data-4: oklch(0.75 0.15 15);
+  --data-5: oklch(0.75 0.16 305);
+  --data-6: oklch(0.75 0.125 195);
+  --data-7: oklch(0.75 0.155 80);
+  --data-8: oklch(0.75 0.17 345);
+  --data-9: oklch(0.75 0.13 280);
+  --data-10: oklch(0.75 0.17 125);
   --success: oklch(0.723 0.219 149.579);
   --success-foreground: oklch(0.145 0 0);
   --success-muted: oklch(0.266 0.065 152.934);
@@ -307,8 +328,16 @@
   --color-sheet-raised: var(--sheet-raised);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --color-wa: var(--wa);
-  --color-wa-foreground: var(--wa-foreground);
+  --color-data-1: var(--data-1);
+  --color-data-2: var(--data-2);
+  --color-data-3: var(--data-3);
+  --color-data-4: var(--data-4);
+  --color-data-5: var(--data-5);
+  --color-data-6: var(--data-6);
+  --color-data-7: var(--data-7);
+  --color-data-8: var(--data-8);
+  --color-data-9: var(--data-9);
+  --color-data-10: var(--data-10);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-success-muted: var(--success-muted);
