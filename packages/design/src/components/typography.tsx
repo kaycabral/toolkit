@@ -16,6 +16,10 @@ const typographyVariants = cva('', {
       h4: 'scroll-m-20 text-xl font-semibold tracking-tight',
       // Page title — the app convention (smaller than shadcn's h1).
       pageTitle: 'font-display text-display font-normal tracking-tight',
+      // Compact screen/card title (confirmation cards, dialogs, panels).
+      title: 'text-title font-semibold tracking-tight',
+      // Large serif display (login greeting, empty-state hero), as in Claude.
+      hero: 'font-display text-hero font-normal tracking-tight text-balance',
       p: 'leading-7 [&:not(:first-child)]:mt-6',
       blockquote: 'mt-6 border-l-2 pl-6 italic',
       lead: 'text-muted-foreground text-xl',
@@ -37,6 +41,8 @@ const DEFAULT_TAG: Record<
   h3: 'h3',
   h4: 'h4',
   pageTitle: 'h1',
+  title: 'h2',
+  hero: 'h1',
   p: 'p',
   blockquote: 'blockquote',
   lead: 'p',
