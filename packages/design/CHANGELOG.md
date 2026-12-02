@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.34.1
+
+### Patch Changes
+
+- [#187](https://github.com/kaycabral/toolkit/pull/187) [`8effc0d`](https://github.com/kaycabral/toolkit/commit/8effc0d1212a2a872343e5d5307e9a73256acdb2) Thanks [@kaycabral](https://github.com/kaycabral)! - FilterMenu: the icon stays blue on hover while filtered; a filter's name never wraps, its value truncates instead.
+
 ## 0.34.0
 
 ### Minor Changes
