@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.26.0
+
+### Minor Changes
+
+- [#153](https://github.com/kaycabral/toolkit/pull/153) [`44d7e52`](https://github.com/kaycabral/toolkit/commit/44d7e52a26f416fbdd94f5567673837af015a8f7) Thanks [@kaycabral](https://github.com/kaycabral)! - `--font-display` now resolves to the system sans (same as the UI) instead of the system serif; `pageTitle` and `hero` use `font-semibold`. Hierarchy comes from size and weight.
+
 ## 0.25.0
 
 ### Minor Changes
