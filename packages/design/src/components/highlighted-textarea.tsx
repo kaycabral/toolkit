@@ -97,7 +97,10 @@ function HighlightedTextarea({
       >
         {segments.map((seg, i) =>
           seg.match ? (
-            <mark key={i} className="bg-primary/15 text-primary rounded-[3px] px-0.5 font-medium">
+            <mark
+              key={i}
+              className="bg-interactive/15 text-interactive rounded-[3px] px-0.5 font-medium"
+            >
               {seg.text}
             </mark>
           ) : (

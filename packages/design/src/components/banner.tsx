@@ -31,7 +31,11 @@ type BannerProps = React.ComponentProps<'div'> &
     dismissLabel?: string
   }
 
-/** Dismissible inline callout: icon + text + optional action + ✕. */
+/**
+ * Dismissible inline callout: icon + text + optional action + ✕. Announces as
+ * `role="status"`; pass `role="group"` (with `aria-label`) when it wraps a form
+ * or static content that should not be announced.
+ */
 function Banner({
   className,
   tone,

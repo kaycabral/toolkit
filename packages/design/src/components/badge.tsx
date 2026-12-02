@@ -21,7 +21,7 @@ const badgeVariants = cva(
         info: 'bg-info/15 text-info-muted-foreground focus-visible:ring-info/20 [a]:hover:bg-info/25',
         outline: 'border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground',
         ghost: 'hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50',
-        link: 'text-primary underline-offset-4 hover:underline',
+        link: 'text-interactive hover:text-interactive-hover underline-offset-4 hover:underline',
       },
       /**
        * Semantic tint on top of any `variant` (wins over its colors). Use it

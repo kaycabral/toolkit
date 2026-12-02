@@ -18,7 +18,9 @@ const typographyVariants = cva('', {
       pageTitle: 'font-display text-display font-semibold tracking-tight',
       // Compact screen/card title (confirmation cards, dialogs, panels).
       title: 'text-title font-semibold tracking-tight',
-      // Large serif display (login greeting, empty-state hero), as in Claude.
+      // Small section heading inside a page or card (text-ui, medium).
+      section: 'text-ui font-medium text-foreground',
+      // Large display (login greeting, empty-state hero), as in Claude.
       hero: 'font-display text-hero font-semibold tracking-tight text-balance',
       p: 'leading-7 [&:not(:first-child)]:mt-6',
       blockquote: 'mt-6 border-l-2 pl-6 italic',
@@ -42,6 +44,7 @@ const DEFAULT_TAG: Record<
   h4: 'h4',
   pageTitle: 'h1',
   title: 'h2',
+  section: 'h3',
   hero: 'h1',
   p: 'p',
   blockquote: 'blockquote',
