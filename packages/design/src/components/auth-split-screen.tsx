@@ -14,6 +14,11 @@ type AuthSplitScreenProps = React.ComponentProps<'div'> & {
   brand?: React.ReactNode
   /** Secondary action pinned to the top-right bar, e.g. a link to the site. */
   headerAction?: React.ReactNode
+  /**
+   * Width and gutter of the top bar and the body, so the page lines up with the
+   * app's marketing pages. Defaults to `max-w-[90rem] px-6 md:px-10`.
+   */
+  containerClassName?: string
 }
 
 /**
@@ -31,6 +36,7 @@ function AuthSplitScreen({
   visual,
   brand,
   headerAction,
+  containerClassName = 'max-w-[90rem] px-6 md:px-10',
   children,
   className,
   ...props
@@ -44,7 +50,10 @@ function AuthSplitScreen({
       {brand || headerAction ? (
         <header
           data-slot="auth-split-screen-header"
-          className="mx-auto flex w-full max-w-[90rem] items-center justify-between px-6 py-5 md:px-10"
+          className={cn(
+            'mx-auto flex w-full items-center justify-between py-5',
+            containerClassName,
+          )}
         >
           <div>{brand}</div>
           {headerAction ? <div>{headerAction}</div> : null}
@@ -52,7 +61,8 @@ function AuthSplitScreen({
       ) : null}
       <div
         className={cn(
-          'mx-auto grid w-full max-w-[90rem] flex-1 grid-cols-1 gap-4 px-6 pb-8 md:px-10',
+          'mx-auto grid w-full flex-1 grid-cols-1 gap-4 pb-8',
+          containerClassName,
           visual ? 'xl:grid-cols-2' : null,
         )}
       >
