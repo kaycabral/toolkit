@@ -4,12 +4,12 @@ import { ListFilter } from 'lucide-react'
 import * as React from 'react'
 
 import { AppBarActions, AppBarButton } from './app-bar'
-import { Badge } from './badge'
 import { Button } from './button'
 import { DateField } from './date-field'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from './dialog'
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuDrill,
   DropdownMenuItem,
@@ -17,15 +17,22 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './dropdown-menu'
 import { Field, FieldLabel } from './field'
+import { typographyVariants } from './typography'
 
-// A list screen's filters as the Claude app's filter menu: phones open it from
+// A list screen's filters as the Claude app's filter menu. Phones open it from
 // a round button on the right of the app bar (with a dot while any filter is
-// on), larger screens from a "Filtros" button; each filter is a drill-in
-// showing its current value ("Categoria / Todas ›"), with "Limpar filtros" at
-// the end. The app keeps the state (usually the URL); the DS owns the look.
+// on), each filter a drill-in ("Categoria / Todas ›"). Larger screens open it
+// from an icon button that turns blue while any filter is on, in one of
+// Claude's two layouts: `submenu` (Artefatos: "Tipo  Qualquer ›" rows opening
+// a side menu, for many filters) or `flat` (Agendados: labelled sections with
+// the blue check, for few options). The app keeps the state (usually the
+// URL); the DS owns the look.
 
 // Radix radio items speak strings; the "all" option uses this instead of ''.
 const ALL = '__all__'
@@ -33,8 +40,11 @@ const CUSTOM = '__custom__'
 const toRadio = (value: string) => (value === '' ? ALL : value)
 const fromRadio = (value: string) => (value === ALL ? '' : value)
 
-/** One choice of a filter; `''` is the "all" option. A `group` heads a run of options. */
-export type FilterOption = { value: string; label: string; group?: string }
+/**
+ * One choice of a filter; `''` is the "all" option. A `group` heads a run of
+ * options; `count` is shown muted at the end of a multi-select option.
+ */
+export type FilterOption = { value: string; label: string; group?: string; count?: number }
 
 export type FilterMenuChoice = {
   key: string
@@ -61,7 +71,27 @@ export type FilterMenuPeriod = {
   max?: string
 }
 
-export type FilterMenuFilter = FilterMenuChoice | FilterMenuPeriod
+/** Several values at once (checkboxes), as Claude's "Tipo". `[]` = any. */
+export type FilterMenuMulti = {
+  key: string
+  kind: 'multi'
+  label: string
+  values: readonly string[]
+  options: readonly FilterOption[]
+  onChange: (values: string[]) => void
+}
+
+/** An on/off row, as Claude's "Fixados" or "Mostrar tarefas que o Claude configurou". */
+export type FilterMenuToggle = {
+  key: string
+  kind: 'toggle'
+  label: string
+  description?: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}
+
+export type FilterMenuFilter = FilterMenuChoice | FilterMenuPeriod | FilterMenuMulti | FilterMenuToggle
 
 export type FilterMenuLabels = {
   trigger: string
@@ -71,6 +101,10 @@ export type FilterMenuLabels = {
   from: string
   to: string
   apply: string
+  /** Value of a multi-select with nothing picked. */
+  any: string
+  /** Value of a multi-select with several picked. */
+  selected: (count: number) => string
   /** Shown as the value of a custom range: `${from} – ${to}`. */
   range: (from: string, to: string) => string
 }
@@ -83,50 +117,33 @@ const DEFAULT_LABELS: FilterMenuLabels = {
   from: 'De',
   to: 'Até',
   apply: 'Aplicar',
+  any: 'Qualquer',
+  selected: (count) => `${count} selecionados`,
   range: (from, to) => [from, to].filter(Boolean).join(' – '),
 }
 
 const isPeriod = (filter: FilterMenuFilter): filter is FilterMenuPeriod =>
   'kind' in filter && filter.kind === 'period'
+const isMulti = (filter: FilterMenuFilter): filter is FilterMenuMulti =>
+  'kind' in filter && filter.kind === 'multi'
+const isToggle = (filter: FilterMenuFilter): filter is FilterMenuToggle =>
+  'kind' in filter && filter.kind === 'toggle'
 
-function choiceLabel(filter: FilterMenuChoice): string {
-  return filter.options.find((o) => o.value === filter.value)?.label ?? filter.value
+// Picking keeps the menu open, as Claude's filter menus.
+const keepOpen = (event: Event) => event.preventDefault()
+
+function multiLabel(filter: FilterMenuMulti, labels: FilterMenuLabels): string {
+  if (filter.values.length === 0) return labels.any
+  if (filter.values.length > 1) return labels.selected(filter.values.length)
+  const [only = ''] = filter.values
+  return filter.options.find((o) => o.value === only)?.label ?? only
 }
 
-function ChoiceDrill({ filter }: { filter: FilterMenuChoice }) {
-  let group: string | undefined
-  return (
-    <DropdownMenuDrill label={filter.label} value={choiceLabel(filter)}>
-      <DropdownMenuRadioGroup
-        value={toRadio(filter.value)}
-        onValueChange={(next) => filter.onChange(fromRadio(next))}
-      >
-        {filter.options.map((option) => {
-          const heading = option.group !== undefined && option.group !== group
-          group = option.group
-          return (
-            <React.Fragment key={option.value}>
-              {heading ? <DropdownMenuLabel>{option.group}</DropdownMenuLabel> : null}
-              <DropdownMenuRadioItem value={toRadio(option.value)}>
-                {option.label}
-              </DropdownMenuRadioItem>
-            </React.Fragment>
-          )
-        })}
-      </DropdownMenuRadioGroup>
-    </DropdownMenuDrill>
-  )
+function toggleValue(values: readonly string[], value: string, on: boolean): string[] {
+  return on ? [...values, value] : values.filter((v) => v !== value)
 }
 
-function PeriodDrill({
-  filter,
-  labels,
-  onCustom,
-}: {
-  filter: FilterMenuPeriod
-  labels: FilterMenuLabels
-  onCustom: () => void
-}) {
+function periodState(filter: FilterMenuPeriod, labels: FilterMenuLabels) {
   const preset = filter.presets.find((p) => p.from === filter.from && p.to === filter.to)
   let current = ''
   if (preset) current = preset.key
@@ -134,28 +151,190 @@ function PeriodDrill({
   let shown = labels.anyPeriod
   if (preset) shown = preset.label
   else if (current === CUSTOM) shown = labels.range(filter.from, filter.to)
+  return { current, shown }
+}
+
+function choiceLabel(filter: FilterMenuChoice): string {
+  return filter.options.find((o) => o.value === filter.value)?.label ?? filter.value
+}
+
+function ChoiceOptions({ filter, stay }: { filter: FilterMenuChoice; stay?: boolean }) {
+  let group: string | undefined
   return (
-    <DropdownMenuDrill label={filter.label} value={shown}>
-      <DropdownMenuRadioGroup
-        value={toRadio(current)}
-        onValueChange={(next) => {
-          if (next === CUSTOM) {
-            onCustom()
-            return
-          }
-          const picked = filter.presets.find((p) => p.key === next)
-          filter.onChange(picked?.from ?? '', picked?.to ?? '')
-        }}
-      >
-        <DropdownMenuRadioItem value={ALL}>{labels.anyPeriod}</DropdownMenuRadioItem>
-        {filter.presets.map((p) => (
-          <DropdownMenuRadioItem key={p.key} value={p.key}>
-            {p.label}
-          </DropdownMenuRadioItem>
-        ))}
-        <DropdownMenuRadioItem value={CUSTOM}>{labels.custom}</DropdownMenuRadioItem>
-      </DropdownMenuRadioGroup>
+    <DropdownMenuRadioGroup
+      value={toRadio(filter.value)}
+      onValueChange={(next) => filter.onChange(fromRadio(next))}
+    >
+      {filter.options.map((option) => {
+        const heading = option.group !== undefined && option.group !== group
+        group = option.group
+        return (
+          <React.Fragment key={option.value}>
+            {heading ? <DropdownMenuLabel>{option.group}</DropdownMenuLabel> : null}
+            <DropdownMenuRadioItem
+              value={toRadio(option.value)}
+              onSelect={stay ? keepOpen : undefined}
+            >
+              {option.label}
+            </DropdownMenuRadioItem>
+          </React.Fragment>
+        )
+      })}
+    </DropdownMenuRadioGroup>
+  )
+}
+
+function MultiOptions({ filter }: { filter: FilterMenuMulti }) {
+  return filter.options.map((option) => (
+    <DropdownMenuCheckboxItem
+      key={option.value}
+      indicator="checkbox"
+      meta={option.count}
+      checked={filter.values.includes(option.value)}
+      onSelect={keepOpen}
+      onCheckedChange={(on) => filter.onChange(toggleValue(filter.values, option.value, on))}
+    >
+      {option.label}
+    </DropdownMenuCheckboxItem>
+  ))
+}
+
+function PeriodOptions({
+  filter,
+  labels,
+  onCustom,
+  stay,
+}: {
+  filter: FilterMenuPeriod
+  labels: FilterMenuLabels
+  onCustom: () => void
+  stay?: boolean
+}) {
+  const { current } = periodState(filter, labels)
+  return (
+    <DropdownMenuRadioGroup
+      value={toRadio(current)}
+      onValueChange={(next) => {
+        if (next === CUSTOM) {
+          onCustom()
+          return
+        }
+        const picked = filter.presets.find((p) => p.key === next)
+        filter.onChange(picked?.from ?? '', picked?.to ?? '')
+      }}
+    >
+      <DropdownMenuRadioItem value={ALL} onSelect={stay ? keepOpen : undefined}>
+        {labels.anyPeriod}
+      </DropdownMenuRadioItem>
+      {filter.presets.map((p) => (
+        <DropdownMenuRadioItem key={p.key} value={p.key} onSelect={stay ? keepOpen : undefined}>
+          {p.label}
+        </DropdownMenuRadioItem>
+      ))}
+      <DropdownMenuRadioItem value={CUSTOM}>{labels.custom}</DropdownMenuRadioItem>
+    </DropdownMenuRadioGroup>
+  )
+}
+
+function ToggleItem({ filter }: { filter: FilterMenuToggle }) {
+  return (
+    <DropdownMenuCheckboxItem
+      checked={filter.checked}
+      onSelect={keepOpen}
+      onCheckedChange={(on) => filter.onChange(on)}
+    >
+      <span className="grid min-w-0">
+        <span>{filter.label}</span>
+        {filter.description ? (
+          <span className={typographyVariants({ variant: 'muted' })}>{filter.description}</span>
+        ) : null}
+      </span>
+    </DropdownMenuCheckboxItem>
+  )
+}
+
+/** The value a filter row shows (Claude's "Tipo  Qualquer ›"). */
+function shownValue(filter: FilterMenuFilter, labels: FilterMenuLabels): string {
+  if (isPeriod(filter)) return periodState(filter, labels).shown
+  if (isMulti(filter)) return multiLabel(filter, labels)
+  if (isToggle(filter)) return ''
+  return choiceLabel(filter)
+}
+
+/** Phone: each filter is a drill-in (unchanged). */
+function PhoneFilter({
+  filter,
+  labels,
+  onCustom,
+}: {
+  filter: FilterMenuFilter
+  labels: FilterMenuLabels
+  onCustom: () => void
+}) {
+  if (isToggle(filter)) return <ToggleItem filter={filter} />
+  return (
+    <DropdownMenuDrill label={filter.label} value={shownValue(filter, labels)}>
+      <FilterOptions filter={filter} labels={labels} onCustom={onCustom} />
     </DropdownMenuDrill>
+  )
+}
+
+function FilterOptions({
+  filter,
+  labels,
+  onCustom,
+  stay,
+}: {
+  filter: FilterMenuChoice | FilterMenuPeriod | FilterMenuMulti
+  labels: FilterMenuLabels
+  onCustom: () => void
+  stay?: boolean
+}) {
+  if (isPeriod(filter))
+    return <PeriodOptions filter={filter} labels={labels} onCustom={onCustom} stay={stay} />
+  if (isMulti(filter)) return <MultiOptions filter={filter} />
+  return <ChoiceOptions filter={filter} stay={stay} />
+}
+
+/** Larger screens, `submenu` layout: a row with the value opening a side menu. */
+function SubmenuFilter({
+  filter,
+  labels,
+  onCustom,
+}: {
+  filter: FilterMenuFilter
+  labels: FilterMenuLabels
+  onCustom: () => void
+}) {
+  if (isToggle(filter)) return <ToggleItem filter={filter} />
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger value={shownValue(filter, labels)}>
+        {filter.label}
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className="min-w-48">
+        <FilterOptions filter={filter} labels={labels} onCustom={onCustom} />
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  )
+}
+
+/** Larger screens, `flat` layout: a labelled section per filter. */
+function FlatFilter({
+  filter,
+  labels,
+  onCustom,
+}: {
+  filter: FilterMenuFilter
+  labels: FilterMenuLabels
+  onCustom: () => void
+}) {
+  if (isToggle(filter)) return <ToggleItem filter={filter} />
+  return (
+    <>
+      <DropdownMenuLabel>{filter.label}</DropdownMenuLabel>
+      <FilterOptions filter={filter} labels={labels} onCustom={onCustom} stay />
+    </>
   )
 }
 
@@ -222,6 +401,12 @@ export type FilterMenuProps = {
   /** Items before the filters (e.g. "Selecionar"), separated from them. */
   leading?: React.ReactNode
   labels?: Partial<FilterMenuLabels>
+  /**
+   * Larger screens: `submenu` (default) for many filters, each opening a side
+   * menu, or `flat` for few options, listed in labelled sections. Phones
+   * always drill in.
+   */
+  layout?: 'submenu' | 'flat'
 }
 
 export function FilterMenu({
@@ -230,36 +415,55 @@ export function FilterMenu({
   onClear,
   leading,
   labels: labelsProp,
+  layout = 'submenu',
 }: FilterMenuProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
   const [custom, setCustom] = React.useState<string | null>(null)
   const customFilter = filters.find((f): f is FilterMenuPeriod => isPeriod(f) && f.key === custom)
-  const name = activeCount > 0 ? `${labels.trigger} (${activeCount})` : labels.trigger
-
-  const content = (
-    <DropdownMenuContent align="end" className="w-72">
-      {leading ? (
-        <>
-          {leading}
-          <DropdownMenuSeparator />
-        </>
-      ) : null}
-      {filters.map((filter) =>
-        isPeriod(filter) ? (
-          <PeriodDrill
-            key={filter.key}
-            filter={filter}
-            labels={labels}
-            onCustom={() => setCustom(filter.key)}
-          />
-        ) : (
-          <ChoiceDrill key={filter.key} filter={filter} />
-        ),
-      )}
+  const active = activeCount > 0
+  const name = active ? `${labels.trigger} (${activeCount})` : labels.trigger
+  const head = leading ? (
+    <>
+      {leading}
       <DropdownMenuSeparator />
-      <DropdownMenuItem disabled={activeCount === 0} onSelect={onClear}>
+    </>
+  ) : null
+
+  const phone = (
+    <DropdownMenuContent align="end" className="w-72">
+      {head}
+      {filters.map((filter) => (
+        <PhoneFilter
+          key={filter.key}
+          filter={filter}
+          labels={labels}
+          onCustom={() => setCustom(filter.key)}
+        />
+      ))}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem disabled={!active} onSelect={onClear}>
         {labels.clear}
       </DropdownMenuItem>
+    </DropdownMenuContent>
+  )
+
+  const Row = layout === 'flat' ? FlatFilter : SubmenuFilter
+  const desktop = (
+    <DropdownMenuContent align="end" className={layout === 'flat' ? 'min-w-64' : 'min-w-72'}>
+      {head}
+      {filters.map((filter, index) => (
+        <React.Fragment key={filter.key}>
+          {layout === 'flat' && index > 0 ? <DropdownMenuSeparator /> : null}
+          <Row filter={filter} labels={labels} onCustom={() => setCustom(filter.key)} />
+        </React.Fragment>
+      ))}
+      {/* Claude shows "Limpar filtros" only while something is filtered. */}
+      {active ? (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={onClear}>{labels.clear}</DropdownMenuItem>
+        </>
+      ) : null}
     </DropdownMenuContent>
   )
 
@@ -268,21 +472,27 @@ export function FilterMenu({
       <AppBarActions>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <AppBarButton aria-label={name} indicator={activeCount > 0}>
+            <AppBarButton aria-label={name} indicator={active}>
               <ListFilter />
             </AppBarButton>
           </DropdownMenuTrigger>
-          {content}
+          {phone}
         </DropdownMenu>
       </AppBarActions>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className="max-md:hidden" aria-label={name}>
-            <ListFilter /> {labels.trigger}
-            {activeCount > 0 ? <Badge>{activeCount}</Badge> : null}
+          <Button
+            variant="ghost"
+            size="icon"
+            data-active={active || undefined}
+            // While filtered the icon takes the interactive blue, as Claude.
+            className="data-active:bg-interactive/10 data-active:text-interactive max-md:hidden"
+            aria-label={name}
+          >
+            <ListFilter />
           </Button>
         </DropdownMenuTrigger>
-        {content}
+        {desktop}
       </DropdownMenu>
       {customFilter ? (
         <CustomPeriodDialog filter={customFilter} labels={labels} onClose={() => setCustom(null)} />

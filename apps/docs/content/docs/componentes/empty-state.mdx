@@ -44,6 +44,16 @@ Sem ação, sobra só a frase, como em "Nenhuma atividade ainda." do Claude:
   <EmptyState title="Nenhuma atividade ainda." />
 </Preview>
 
+Quando os filtros não encontram nada, a frase diz isso e a ação limpa os filtros, como em
+Agendados do Claude:
+
+<Preview>
+  <EmptyState
+    title="Nenhum item corresponde a esses filtros."
+    action={{ label: 'Limpar filtros', href: '#' }}
+  />
+</Preview>
+
 Com ilustração e modelos sugeridos:
 
 <Preview>

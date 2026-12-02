@@ -31,6 +31,8 @@ export {
 export {
   FilterMenu,
   type FilterMenuChoice,
+  type FilterMenuMulti,
+  type FilterMenuToggle,
   type FilterMenuFilter,
   type FilterMenuLabels,
   type FilterMenuPeriod,

@@ -3,53 +3,62 @@ title: FilterMenu
 description: Menu único de filtros para listas — escolhas e períodos num só trigger.
 ---
 
-import { FilterMenuExample } from '@/components/examples/filter-menu'
+import { FilterMenuExample, FilterMenuFlatExample } from '@/components/examples/filter-menu'
+
+Como no Claude, o filtro é um botão só de ícone na toolbar. Com algum filtro ativo o ícone fica
+azul (`interactive`) e "Limpar filtros" aparece no fim do menu. Escolher não fecha o menu.
+
+## Muitos filtros (`layout="submenu"`)
+
+O padrão, como em Artefatos: cada linha mostra o valor atual e abre um submenu ao lado. Escolha
+única leva o check azul à direita; escolha múltipla (`kind: 'multi'`) leva checkbox com a contagem.
 
 <Preview>
   <FilterMenuExample />
 </Preview>
 
 ```tsx
-import { FilterMenu, type FilterMenuFilter } from '@cbrl/design'
-
-const filters: FilterMenuFilter[] = [
-  { key: 'status', label: 'Status', value: status, options: STATUS, onChange: setStatus },
-  {
-    key: 'period',
-    kind: 'period',
-    label: 'Período',
-    from,
-    to,
-    presets: PRESETS,
-    onChange: (from, to) => setPeriod({ from, to }),
-  },
-]
-
 <FilterMenu filters={filters} activeCount={activeCount} onClear={clearAll} />
 ```
 
-Cada filtro vira um submenu. O estado fica no app: o `FilterMenu` só mostra e emite mudanças.
+## Poucas opções (`layout="flat"`)
+
+Como em Agendados: cada filtro é uma seção com rótulo, com as opções à vista.
+
+<Preview>
+  <FilterMenuFlatExample />
+</Preview>
+
+```tsx
+<FilterMenu filters={filters} activeCount={activeCount} onClear={clearAll} layout="flat" />
+```
+
+No celular os dois layouts abrem do botão redondo da app bar, com cada filtro em drill-in.
 
 ## API
 
-| Prop          | Tipo                        | Descrição                                                      |
-| ------------- | --------------------------- | -------------------------------------------------------------- |
-| `filters`     | `FilterMenuFilter[]`        | Escolhas (`options` + `value`) ou períodos (`kind: 'period'`). |
-| `activeCount` | `number`                    | Contagem no trigger; habilita "Limpar filtros".                |
-| `onClear`     | `() => void`                | Zera todos os filtros.                                         |
-| `leading`     | `ReactNode`                 | Itens antes dos filtros (ex.: "Selecionar").                   |
-| `labels`      | `Partial<FilterMenuLabels>` | Textos do menu (padrão em pt-BR).                              |
+| Prop          | Tipo                        | Descrição                                               |
+| ------------- | --------------------------- | ------------------------------------------------------- |
+| `filters`     | `FilterMenuFilter[]`        | Escolhas, múltiplas, períodos e liga/desliga (abaixo).  |
+| `activeCount` | `number`                    | Quantos filtros estão ativos: ícone azul e "Limpar".    |
+| `onClear`     | `() => void`                | Zera todos os filtros.                                  |
+| `layout`      | `'submenu' \| 'flat'`       | Apresentação no desktop (padrão `submenu`).             |
+| `leading`     | `ReactNode`                 | Itens antes dos filtros (ex.: "Selecionar").            |
+| `labels`      | `Partial<FilterMenuLabels>` | Textos do menu (padrão em pt-BR).                       |
 
-**Escolha** (`FilterMenuChoice`): `key`, `label`, `value`, `options` (`{ value, label, group? }`),
-`onChange(value)`.
-**Período** (`FilterMenuPeriod`): `key`, `kind: 'period'`, `label`, `from`, `to` (ISO), `presets`
-(`{ key, label, from, to }`), `onChange(from, to)`, `min`/`max` opcionais. Inclui "Qualquer data" e
-"Personalizado…" com dois `DateField`.
+- **Escolha** (`FilterMenuChoice`): `key`, `label`, `value`, `options` (`{ value, label, group? }`),
+  `onChange(value)`. `''` é a opção "todos".
+- **Múltipla** (`FilterMenuMulti`): `kind: 'multi'`, `values`, `options` (com `count?`),
+  `onChange(values)`.
+- **Período** (`FilterMenuPeriod`): `kind: 'period'`, `from`, `to` (ISO), `presets`,
+  `onChange(from, to)`, `min`/`max`. Inclui "Qualquer data" e "Personalizado…" com dois `DateField`.
+- **Liga/desliga** (`FilterMenuToggle`): `kind: 'toggle'`, `checked`, `description?`,
+  `onChange(checked)`.
 
-## Estados
+## Sem resultado
 
-Sem filtros ativos o trigger é neutro; com `activeCount > 0` ele mostra a contagem e "Limpar
-filtros" fica habilitado.
+Quando os filtros não encontram nada, a lista mostra um [EmptyState](/docs/componentes/empty-state)
+só com a frase e "Limpar filtros", como nos exemplos acima.
 
 ## Faça e evite
 

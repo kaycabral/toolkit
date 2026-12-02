@@ -5,6 +5,7 @@ import * as React from 'react'
 
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
 import { cn } from '../lib/cn'
+import { CHECKBOX } from './checkbox'
 
 function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
@@ -193,10 +194,46 @@ function DropdownMenuCheckboxItem({
   children,
   checked,
   inset,
+  indicator = 'check',
+  meta,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem> & {
   inset?: boolean
+  /** `check` (blue check on the right, default) or `checkbox` (box on the left, for multi-select filters). */
+  indicator?: 'check' | 'checkbox'
+  /** Trailing muted text, e.g. the option's count. */
+  meta?: React.ReactNode
 }) {
+  if (indicator === 'checkbox') {
+    return (
+      <DropdownMenuPrimitive.CheckboxItem
+        data-slot="dropdown-menu-checkbox-item"
+        className={cn(
+          "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-md px-1.5 py-1 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+          PHONE_ROW,
+          className,
+        )}
+        checked={checked}
+        {...props}
+      >
+        {/* The Checkbox look itself, driven by the item's checked state. */}
+        <span
+          aria-hidden
+          data-slot="dropdown-menu-checkbox-item-box"
+          data-state={checked === true ? 'checked' : 'unchecked'}
+          className={cn(CHECKBOX, 'flex items-center justify-center')}
+        >
+          <DropdownMenuPrimitive.ItemIndicator>
+            <CheckIcon className="size-3.5" />
+          </DropdownMenuPrimitive.ItemIndicator>
+        </span>
+        <span className="min-w-0 flex-1 truncate">{children}</span>
+        {meta === undefined ? null : (
+          <span className="text-muted-foreground ml-4 text-xs tabular-nums">{meta}</span>
+        )}
+      </DropdownMenuPrimitive.CheckboxItem>
+    )
+  }
   return (
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
@@ -322,9 +359,12 @@ function DropdownMenuSubTrigger({
   className,
   inset,
   children,
+  value,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & {
   inset?: boolean
+  /** Current value, muted before the chevron (Claude's "Tipo  Qualquer ›"). */
+  value?: React.ReactNode
 }) {
   return (
     <DropdownMenuPrimitive.SubTrigger
@@ -338,7 +378,17 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="text-muted-foreground ml-auto" />
+      {value === undefined ? null : (
+        <span
+          data-slot="dropdown-menu-sub-trigger-value"
+          className="text-muted-foreground ml-auto truncate pl-6"
+        >
+          {value}
+        </span>
+      )}
+      <ChevronRightIcon
+        className={cn('text-muted-foreground', value === undefined ? 'ml-auto' : 'ml-1')}
+      />
     </DropdownMenuPrimitive.SubTrigger>
   )
 }
