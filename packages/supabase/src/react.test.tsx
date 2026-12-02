@@ -1,11 +1,11 @@
 /** @vitest-environment jsdom */
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useGoogleSignIn, type UseGoogleSignInOptions } from './react'
+import { useGoogleSignIn, useMicrosoftSignIn, type UseGoogleSignInOptions } from './react'
 
 type OAuthCall = {
-  provider: 'google'
-  options: { redirectTo: string; queryParams: Record<string, string> }
+  provider: 'google' | 'azure'
+  options: { redirectTo: string; scopes?: string; queryParams: Record<string, string> }
 }
 type OAuthResult = { error: Error | null }
 
@@ -117,5 +117,28 @@ describe('useGoogleSignIn', () => {
     await act(() => result.current.signIn())
 
     expect(result.current.pending).toBe(false)
+  })
+})
+
+describe('useMicrosoftSignIn', () => {
+  beforeEach(() => {
+    signInWithOAuth.mockResolvedValue({ error: null })
+  })
+
+  afterEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('redirects to Microsoft (azure) asking for the email scope', async () => {
+    const { result } = renderHook(() => useMicrosoftSignIn({ next: '/dashboard' }))
+
+    await act(() => result.current.signIn())
+
+    const call = signInWithOAuth.mock.calls[0]?.[0]
+    expect(call?.provider).toBe('azure')
+    expect(call?.options.scopes).toBe('email')
+    expect(call?.options.queryParams).toEqual({ prompt: 'select_account' })
+    expect(redirectTo().searchParams.get('next')).toBe('/dashboard')
+    expect(result.current.pending).toBe(true)
   })
 })
