@@ -1,5 +1,11 @@
 # @cbrl/supabase
 
+## 0.4.0
+
+### Minor Changes
+
+- [#189](https://github.com/kaycabral/toolkit/pull/189) [`bb4ee4c`](https://github.com/kaycabral/toolkit/commit/bb4ee4cccbd7f55f7d3fcb88665dfed7e960affd) Thanks [@kaycabral](https://github.com/kaycabral)! - Microsoft sign-in: `@cbrl/supabase/react` adds `useMicrosoftSignIn` (Supabase `azure` provider, `email` scope) and the shared `useOAuthSignIn`; `@cbrl/design` adds `MicrosoftIcon` for `SocialButton`.
+
 ## 0.3.0
 
 ### Minor Changes
