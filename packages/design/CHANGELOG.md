@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.25.0
+
+### Minor Changes
+
+- [#151](https://github.com/kaycabral/toolkit/pull/151) [`b526759`](https://github.com/kaycabral/toolkit/commit/b5267592c65b42cdb90af03c2bf2f3c4875e8c18) Thanks [@kaycabral](https://github.com/kaycabral)! - `Typography` gains `title` (compact card/screen title, `h2`) and `hero` (large serif display for login greetings and hero empty states, `h1`).
+
 ## 0.24.0
 
 ### Minor Changes
