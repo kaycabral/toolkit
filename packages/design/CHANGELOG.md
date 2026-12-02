@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.32.0
+
+### Minor Changes
+
+- [#177](https://github.com/kaycabral/toolkit/pull/177) [`421c333`](https://github.com/kaycabral/toolkit/commit/421c333748c3d41d0a621e51cc383238ee8e98dd) Thanks [@kaycabral](https://github.com/kaycabral)! - `SwatchPicker`/`IconPicker`: `columns` prop (fixed grid) and a generic value type (`onValueChange` receives the option's own typed value). `PageHeader` renders `description` in a `div`, so it can hold block content (e.g. a `<dl>` summary).
+
 ## 0.31.0
 
 ### Minor Changes
