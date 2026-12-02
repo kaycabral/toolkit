@@ -4,11 +4,10 @@ description: Estado vazio acionável com título, contexto e a ação que cria o
 ---
 
 import { Button, EmptyState } from '@cbrl/design'
-import { CalendarClock, Scissors, Sparkles, Users } from 'lucide-react'
+import { CalendarClock, Gift, Scissors, Timer, Users } from 'lucide-react'
 
 <Preview>
   <EmptyState
-    className="w-full max-w-md"
     icon={<Users />}
     title="Nenhum cliente cadastrado"
     description="Cadastre seus clientes para acompanhar visitas, gastos e aniversários."
@@ -36,16 +35,33 @@ router, passe-o em `actionSlot`:
 
 ## Variantes
 
-`variant="card"` (padrão) desenha uma caixa com borda; `variant="plain"` é o vazio da página
-inteira, sem caixa. `illustration` troca o ícone por uma arte maior, como nas páginas vazias do
-Claude.
+Como nas páginas vazias do Claude, o padrão (`variant="plain"`) não tem caixa: arte de linha,
+título discreto em cinza e um botão secundário pequeno. `illustration` troca o ícone por uma arte
+maior. Use `variant="card"` só quando o vazio fica dentro de uma seção da página.
+
+Sem ação, sobra só a frase, como em "Nenhuma atividade ainda.":
+
+<Preview>
+  <EmptyState title="Nenhuma atividade ainda." />
+</Preview>
+
+<Preview>
+  <EmptyState
+    variant="card"
+    icon={<Gift />}
+    title="Nenhum benefício"
+    description="Benefícios aparecem aqui quando você cadastrar o primeiro."
+    action={{ label: 'Novo benefício', href: '#' }}
+  />
+</Preview>
+
+Com ilustração e modelos sugeridos:
 
 <Preview>
   <EmptyState
     variant="plain"
-    illustration={<Sparkles className="size-10" />}
-    title="Comece por um modelo"
-    description="Escolha um ponto de partida ou crie do zero."
+    illustration={<Timer />}
+    title="Nenhuma tarefa agendada ainda."
     actionSlot={<Button>Criar do zero</Button>}
     suggestions={[
       {
