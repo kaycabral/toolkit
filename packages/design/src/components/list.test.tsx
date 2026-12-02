@@ -552,6 +552,23 @@ describe('List — toolbar, filters and pagination', () => {
     expect(screen.getByRole('searchbox')).toBeInTheDocument()
   })
 
+  it('shows filtered-empty with the header when filters live outside the List', () => {
+    render(
+      <List
+        items={[]}
+        getKey={(c: Customer) => c.id}
+        renderItem={renderName}
+        isFiltered
+        header={<h2>Clientes</h2>}
+        empty={{ title: 'Nenhum cliente cadastrado' }}
+        filteredEmpty={{ title: 'Nenhum resultado' }}
+      />,
+    )
+    expect(screen.getByText('Nenhum resultado')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Clientes' })).toBeInTheDocument()
+    expect(screen.queryByText('Nenhum cliente cadastrado')).not.toBeInTheDocument()
+  })
+
   it('defaults filtered-empty to a neutral "No results"', () => {
     render(
       <List

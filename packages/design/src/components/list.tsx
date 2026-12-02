@@ -343,7 +343,10 @@ type ListProps<T> = Omit<React.ComponentProps<'ul'>, 'children'> &
     /**
      * Force the empty-vs-filtered-empty decision. By default the List infers an
      * active query from `search`/`filters` values; set this when the inference
-     * is wrong (e.g. a default filter that already narrows the set).
+     * is wrong (e.g. a default filter that already narrows the set). Also the
+     * switch for filters rendered OUTSIDE the List (a `PageHeader` toolbar):
+     * `isFiltered` with no List toolbar still yields the filtered-empty state
+     * (header kept) instead of the create-first `empty`.
      */
     isFiltered?: boolean
   }
@@ -613,7 +616,9 @@ function List<T>({
       ((search?.value ?? '') !== '' ||
         (filters ?? []).some((f) => f.value !== (f.allValue ?? DEFAULT_FILTER_ALL_VALUE)))
 
-    if (hasToolbar && queryActive) {
+    // Filters can live outside the List (e.g. a PageHeader toolbar): then
+    // `isFiltered` alone keeps the header and shows the filtered-empty state.
+    if ((hasToolbar || isFiltered === true) && queryActive) {
       return shell(
         <>
           <React.Fragment key="list-header">{header}</React.Fragment>
