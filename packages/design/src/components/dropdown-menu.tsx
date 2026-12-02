@@ -377,11 +377,16 @@ function DropdownMenuSubTrigger({
       )}
       {...props}
     >
-      {children}
+      {value === undefined ? (
+        children
+      ) : (
+        // The label always fits on one line; the value gives way with an ellipsis.
+        <span className="shrink-0 whitespace-nowrap">{children}</span>
+      )}
       {value === undefined ? null : (
         <span
           data-slot="dropdown-menu-sub-trigger-value"
-          className="text-muted-foreground ml-auto truncate pl-6"
+          className="text-muted-foreground ml-auto min-w-0 truncate pl-6"
         >
           {value}
         </span>
