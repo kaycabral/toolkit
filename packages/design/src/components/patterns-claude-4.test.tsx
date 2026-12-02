@@ -36,6 +36,8 @@ describe('SwatchPicker', () => {
     expect(screen.getByRole('radiogroup', { name: 'Cor' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Vermelho' })).toBeChecked()
     await userEvent.click(screen.getByRole('radio', { name: 'Vermelho' }))
+    // Re-clicking the selected swatch is a no-op.
+    expect(onValueChange).not.toHaveBeenCalled()
     await userEvent.keyboard('{ArrowRight}')
     expect(screen.getByRole('radio', { name: 'Azul' })).toHaveFocus()
     await userEvent.keyboard(' ')

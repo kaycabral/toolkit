@@ -20,6 +20,17 @@ type PickerRootProps<V extends string> = Omit<
   columns?: number
 }
 
+// Radix still reports the pre-click state in onClick, so a click on the
+// already-checked option is a no-op (no duplicate onValueChange).
+function choose<V extends string>(
+  event: React.MouseEvent<HTMLButtonElement>,
+  value: V,
+  onValueChange: ((value: V) => void) | undefined,
+) {
+  if (event.currentTarget.dataset.state === 'checked') return
+  onValueChange?.(value)
+}
+
 function layout(columns: number | undefined, gap: string) {
   return columns
     ? {
@@ -72,7 +83,7 @@ function SwatchPicker<V extends string = string>({
           aria-label={option.label}
           title={option.label}
           disabled={option.disabled}
-          onClick={() => onValueChange?.(option.value)}
+          onClick={(event) => choose(event, option.value, onValueChange)}
           style={{ backgroundColor: option.color }}
           className={cn(OPTION, 'size-7 text-white')}
         >
@@ -120,7 +131,7 @@ function IconPicker<V extends string = string>({
           aria-label={option.label}
           title={option.label}
           disabled={option.disabled}
-          onClick={() => onValueChange?.(option.value)}
+          onClick={(event) => choose(event, option.value, onValueChange)}
           className={cn(
             OPTION,
             'bg-muted text-muted-foreground hover:text-foreground data-[state=checked]:text-foreground size-9',
