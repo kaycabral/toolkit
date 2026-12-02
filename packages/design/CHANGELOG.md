@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.23.0
+
+### Minor Changes
+
+- [#147](https://github.com/kaycabral/toolkit/pull/147) [`16c516a`](https://github.com/kaycabral/toolkit/commit/16c516a78c70e7f562ad161540cfb1f45d94d2df) Thanks [@kaycabral](https://github.com/kaycabral)! - Patterns: `Command` family + `CommandDialog` (⌘K palette on cmdk, footer hints) and `useCommandShortcut`; `SortMenu` (radio + optional grouping toggle); `ViewToggle` (grid/list); `ItemCard` (icon or thumbnail, meta, actions, overlay link).
+
 ## 0.22.0
 
 ### Minor Changes
