@@ -156,3 +156,17 @@ describe('categorical data palette', () => {
     for (const [, t] of data) expect(oklchToHex(t.oklch)).toBe(t.hex)
   })
 })
+
+describe('phone (iOS) tokens', () => {
+  it('declares the grouped-card and sheet radii', () => {
+    const theme = block('@theme')
+    expect(token(theme, 'radius-group')).toBe('1.5rem')
+    expect(token(theme, 'radius-sheet')).toBe('1.75rem')
+  })
+
+  it('dark: list below sheet, sheet below its cards', () => {
+    const dark = block('.dark')
+    expect(lightness(dark, 'sunken')).toBeLessThan(lightness(dark, 'sheet'))
+    expect(lightness(dark, 'sheet')).toBeLessThan(lightness(dark, 'sheet-raised'))
+  })
+})

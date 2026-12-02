@@ -131,7 +131,7 @@ function AboutMenu({ about, label }: { about: SettingsAbout; label: string }) {
       <DropdownMenuTrigger aria-label={label} className={ROUND}>
         <Info aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-72 rounded-2xl p-2">
+      <DropdownMenuContent align="end" className="w-72 rounded-sheet p-2">
         {about.version ? (
           <>
             <DropdownMenuLabel className="text-foreground px-3 py-2 text-base font-normal">
@@ -276,13 +276,15 @@ function AccountCard<K extends string>({
   )
   const section = account.section
   if (section === undefined) {
-    return <div className="bg-sheet-raised flex items-center gap-3 rounded-2xl p-4">{content}</div>
+    return (
+      <div className="bg-sheet-raised flex items-center gap-3 rounded-group p-4">{content}</div>
+    )
   }
   return (
     <button
       type="button"
       onClick={() => onOpen(section)}
-      className="bg-sheet-raised active:bg-muted flex cursor-pointer items-center gap-3 rounded-2xl p-4"
+      className="bg-sheet-raised active:bg-muted flex cursor-pointer items-center gap-3 rounded-group p-4"
     >
       {content}
     </button>
@@ -317,20 +319,20 @@ function SettingsHome<K extends string>({
               {(group.label && extras.groupLabels?.[group.label]) ?? group.label}
             </h3>
           ) : null}
-          <ul className="bg-sheet-raised overflow-hidden rounded-2xl">
+          <ul className="bg-sheet-raised overflow-hidden rounded-group">
             {group.items.map(({ key, label, mobileLabel, icon: Icon }) => (
               <li key={key} className="group/row">
                 <button
                   type="button"
                   onClick={() => onOpen(key)}
-                  className="active:bg-muted flex min-h-14 w-full cursor-pointer items-center gap-4 pl-4 text-left"
+                  className="active:bg-muted flex min-h-13 w-full cursor-pointer items-center gap-4 pl-4 text-left"
                 >
                   {Icon ? (
                     <span aria-hidden className="text-foreground/80 flex shrink-0">
                       <Icon className="size-6" />
                     </span>
                   ) : null}
-                  <span className="border-border flex min-h-14 flex-1 items-center gap-2 border-b pr-4 group-last/row:border-b-0">
+                  <span className="border-border flex min-h-13 flex-1 items-center gap-2 border-b pr-4 group-last/row:border-b-0">
                     <span className="flex-1 text-base">{mobileLabel ?? label}</span>
                     <ChevronRight aria-hidden className="text-muted-foreground size-5" />
                   </span>
