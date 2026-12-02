@@ -41,6 +41,29 @@ describe('AuthSplitScreen', () => {
     expect(screen.getAllByRole('button')).toHaveLength(1)
   })
 
+  it('pins the brand and the header action to the top bar', () => {
+    render(
+      <AuthSplitScreen brand={<span>Marca</span>} headerAction={<a href="/">Site</a>}>
+        entrada
+      </AuthSplitScreen>,
+    )
+    const bar = screen.getByRole('banner')
+    expect(bar).toHaveTextContent('Marca')
+    expect(bar).toHaveTextContent('Site')
+    expect(screen.getByRole('main')).not.toHaveTextContent('Marca')
+  })
+
+  it('renders the top bar with only the brand', () => {
+    render(<AuthSplitScreen brand={<span>Marca</span>}>entrada</AuthSplitScreen>)
+    expect(screen.getByRole('banner')).toHaveTextContent('Marca')
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('renders no top bar without brand or action', () => {
+    render(<AuthSplitScreen>entrada</AuthSplitScreen>)
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+  })
+
   it('has no a11y violations', async () => {
     const { container } = render(
       <AuthSplitScreen visual={visualPanel}>
