@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.28.0
+
+### Minor Changes
+
+- [#166](https://github.com/kaycabral/toolkit/pull/166) [`66c9b7c`](https://github.com/kaycabral/toolkit/commit/66c9b7c72a7bdd6bf089c65cef4c1b5ed206112f) Thanks [@kaycabral](https://github.com/kaycabral)! - Add Claude page patterns: `PageToolbar` (and `PageHeader` `titleSize`/`tabs`/`toolbar`), `CreateTiles`/`CreateTile`, `DetailHeader`, and `EmptyState` `illustration`/`variant`/`suggestions`.
+
 ## 0.27.0
 
 ### Minor Changes
