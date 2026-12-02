@@ -1,5 +1,13 @@
 # @cbrl/design
 
+## 0.33.0
+
+### Minor Changes
+
+- [#179](https://github.com/kaycabral/toolkit/pull/179) [`f0eed85`](https://github.com/kaycabral/toolkit/commit/f0eed85239e3780b5e01832a77e991bc3955d408) Thanks [@kaycabral](https://github.com/kaycabral)! - `Dropzone` gains `inputLabel` (accessible name of the hidden input, for pages with several zones). `GroupedListItem` gains `render` to draw the row as the app's own link (keeps link semantics). Note for apps that pre-bundle `@cbrl/design` in Vitest: since 0.29 (`react-resizable-panels`), add `react/jsx-runtime` to the optimizer include.
+
+- [#182](https://github.com/kaycabral/toolkit/pull/182) [`ded3f73`](https://github.com/kaycabral/toolkit/commit/ded3f736faaf41352e107523d48eb50c5ffd643e) Thanks [@kaycabral](https://github.com/kaycabral)! - `List`: `isFiltered` now also covers filters rendered outside the List (e.g. a `PageHeader` toolbar) — with no List toolbar it still shows `filteredEmpty` and keeps the `header`, instead of the create-first `empty`.
+
 ## 0.32.0
 
 ### Minor Changes
