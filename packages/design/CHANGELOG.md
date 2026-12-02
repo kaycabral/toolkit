@@ -1,5 +1,15 @@
 # @cbrl/design
 
+## 0.31.0
+
+### Minor Changes
+
+- [#172](https://github.com/kaycabral/toolkit/pull/172) [`a3d29cd`](https://github.com/kaycabral/toolkit/commit/a3d29cda14a1619a7a13bef1ba8cc0a59b5ab9b6) Thanks [@kaycabral](https://github.com/kaycabral)! - Add the categorical data palette (`--data-1` … `--data-10`, `bg-data-N`/`text-data-N`, `tokens.data1`…) and the `Dropzone` file upload area.
+  
+  **Breaking (pre-1.0):** the unused `--wa` / `--wa-foreground` tokens (`bg-wa`, `tokens.wa`) were removed. Third-party brand colors belong in the app's data module; for a WhatsApp CTA define the color in the app.
+
+- [#175](https://github.com/kaycabral/toolkit/pull/175) [`337cbbb`](https://github.com/kaycabral/toolkit/commit/337cbbbbe3739399497e03712234029f14f79483) Thanks [@kaycabral](https://github.com/kaycabral)! - Add iOS phone building blocks: `MobileHeader`, `GroupedList`/`GroupedListItem`, `ActionSheet` and the pill `SearchInput`, plus the `rounded-group` (24pt) and `rounded-sheet` (28pt) radius tokens. Phone settings cards, sheets and popovers use them, settings rows are 52pt, the drawer is 80% wide and the dark phone sheet surfaces match the Claude iOS app ([#181818](https://github.com/kaycabral/toolkit/issues/181818) sheet, [#242424](https://github.com/kaycabral/toolkit/issues/242424) cards).
+
 ## 0.30.0
 
 ### Minor Changes
