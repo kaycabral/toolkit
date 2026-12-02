@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.29.0
+
+### Minor Changes
+
+- [#168](https://github.com/kaycabral/toolkit/pull/168) [`9978746`](https://github.com/kaycabral/toolkit/commit/997874651cbb61815a8c482035f11a18942b9923) Thanks [@kaycabral](https://github.com/kaycabral)! - Add `SplitView`/`SidePanel` (and shadcn `Resizable*`), `OnboardingDialog`/`SetupRow`, `DatePickerButton` and the `AppShell` `search` row ("Procurar" + shortcut hint).
+
 ## 0.28.0
 
 ### Minor Changes
