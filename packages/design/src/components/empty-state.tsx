@@ -2,6 +2,7 @@ import type * as React from 'react'
 
 import { cn } from '../lib/cn'
 import { Button } from './button'
+import { typographyVariants } from './typography'
 
 type EmptyStateAction = {
   label: string
@@ -39,8 +40,6 @@ type EmptyStateProps = React.ComponentProps<'div'> & {
   actionSlot?: React.ReactNode
   /** Larger artwork above the title (wins over `icon`), as Claude's empty pages. */
   illustration?: React.ReactNode
-  /** `card` (bordered box, default) or `plain` (no box, page-level empty state). */
-  variant?: 'card' | 'plain'
   /** Templates / suggestions listed under a rule, in two columns on md+. */
   suggestions?: EmptyStateSuggestion[]
   /** Accessible name of the suggestion list. */
@@ -51,17 +50,22 @@ function SuggestionBody({ suggestion }: { suggestion: EmptyStateSuggestion }) {
   return (
     <>
       {suggestion.icon ? (
-        <span className="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-md [&_svg]:size-4">
+        <span className="border-border text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-md border [&_svg]:size-4">
           {suggestion.icon}
         </span>
       ) : null}
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-foreground text-ui font-medium">{suggestion.title}</span>
+        <span className={typographyVariants({ variant: 'section' })}>{suggestion.title}</span>
         {suggestion.description ? (
-          <span className="text-muted-foreground text-sm">{suggestion.description}</span>
+          <span className={typographyVariants({ variant: 'muted' })}>{suggestion.description}</span>
         ) : null}
         {suggestion.meta ? (
-          <span className="text-muted-foreground mt-1 inline-flex items-center gap-1 text-xs [&_svg]:size-3.5">
+          <span
+            className={cn(
+              typographyVariants({ variant: 'muted' }),
+              'mt-1 inline-flex items-center gap-1 [&_svg]:size-3.5',
+            )}
+          >
             {suggestion.meta}
           </span>
         ) : null}
@@ -76,7 +80,7 @@ function Suggestions({ items, label }: { items: EmptyStateSuggestion[]; label?: 
     <ul
       data-slot="empty-state-suggestions"
       aria-label={label}
-      className="border-border mt-6 grid w-full gap-2 border-t pt-6 md:grid-cols-2"
+      className="border-border mt-10 grid w-full gap-x-6 gap-y-1 border-t border-dashed pt-8 md:grid-cols-2"
     >
       {items.map((item) => (
         <li key={item.title}>
@@ -114,7 +118,7 @@ function renderAction(
 ): React.ReactNode {
   if (actionSlot) {
     return (
-      <Button asChild className="mt-1">
+      <Button asChild variant="secondary" className="mt-4">
         {actionSlot}
       </Button>
     )
@@ -122,13 +126,13 @@ function renderAction(
   if (!action) return null
   if (action.href) {
     return (
-      <Button asChild className="mt-1">
+      <Button asChild variant="secondary" className="mt-4">
         <a href={action.href}>{action.label}</a>
       </Button>
     )
   }
   return (
-    <Button type="button" onClick={action.onClick} className="mt-1">
+    <Button type="button" variant="secondary" onClick={action.onClick} className="mt-4">
       {action.label}
     </Button>
   )
@@ -141,7 +145,6 @@ function EmptyState({
   action,
   actionSlot,
   illustration,
-  variant = 'card',
   suggestions,
   suggestionsLabel,
   className,
@@ -154,28 +157,30 @@ function EmptyState({
         // `w-full` so it always fills its container (max width available) and
         // never shrinks to content width inside a flex `items-center` parent —
         // every empty state renders at the same width across the app.
-        'flex w-full flex-col items-center gap-3 text-center',
-        variant === 'card' ? 'border-border bg-muted/20 rounded-md border p-12' : 'py-12',
+        'flex w-full flex-col items-center py-16 text-center',
         className,
       )}
       {...props}
     >
       {illustration ? (
-        <div data-slot="empty-state-illustration" className="text-muted-foreground mb-1">
+        <div data-slot="empty-state-illustration" className="text-foreground mb-5 [&_svg]:size-20">
           {illustration}
         </div>
       ) : null}
       {icon && !illustration ? (
-        <div data-slot="empty-state-icon" className="text-muted-foreground [&_svg]:size-8">
+        <div data-slot="empty-state-icon" className="text-foreground/80 mb-4 [&_svg]:size-14">
           {icon}
         </div>
       ) : null}
-      <div className="flex flex-col gap-1">
-        <p data-slot="empty-state-title" className="text-foreground text-sm font-medium">
+      <div className="flex max-w-sm flex-col gap-2">
+        <p data-slot="empty-state-title" className={typographyVariants({ variant: 'muted' })}>
           {title}
         </p>
         {description ? (
-          <p data-slot="empty-state-description" className="text-muted-foreground text-sm">
+          <p
+            data-slot="empty-state-description"
+            className={cn(typographyVariants({ variant: 'muted' }), 'text-balance')}
+          >
             {description}
           </p>
         ) : null}

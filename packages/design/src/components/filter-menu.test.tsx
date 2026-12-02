@@ -11,9 +11,19 @@ import { FilterMenu, type FilterMenuFilter } from './filter-menu'
 const setWidth = (value: number) =>
   Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value })
 
-function filters(overrides: { status?: string; from?: string; to?: string } = {}) {
+type Overrides = {
+  status?: string
+  from?: string
+  to?: string
+  types?: string[]
+  pinned?: boolean
+}
+
+function filters(overrides: Overrides = {}) {
   const onStatus = vi.fn()
   const onPeriod = vi.fn()
+  const onTypes = vi.fn()
+  const onPinned = vi.fn()
   const list: FilterMenuFilter[] = [
     {
       key: 'status',
@@ -36,27 +46,99 @@ function filters(overrides: { status?: string; from?: string; to?: string } = {}
       presets: [{ key: 'month', label: 'Este mês', from: '2026-12-01', to: '2026-12-31' }],
       onChange: onPeriod,
     },
+    {
+      key: 'type',
+      kind: 'multi',
+      label: 'Tipo',
+      values: overrides.types ?? [],
+      options: [
+        { value: 'doc', label: 'Documentos', count: 3 },
+        { value: 'slide', label: 'Apresentações', count: 0 },
+      ],
+      onChange: onTypes,
+    },
+    {
+      key: 'pinned',
+      kind: 'toggle',
+      label: 'Fixados',
+      description: 'Só os fixados na barra',
+      checked: overrides.pinned ?? false,
+      onChange: onPinned,
+    },
   ]
-  return { list, onStatus, onPeriod }
+  return { list, onStatus, onPeriod, onTypes, onPinned }
 }
 
-describe('FilterMenu on larger screens', () => {
-  it('drills into a choice with group headings and picks an option', async () => {
+// Radix submenus don't take jsdom pointer clicks on their items; the keyboard
+// is the same path a user takes.
+async function choose(user: ReturnType<typeof userEvent.setup>, role: string, name: string) {
+  screen.getByRole(role, { name }).focus()
+  await user.keyboard('{Enter}')
+}
+
+async function openSub(user: ReturnType<typeof userEvent.setup>, label: RegExp) {
+  await user.click(screen.getByRole('menuitem', { name: label }))
+}
+
+describe('FilterMenu on larger screens (submenu)', () => {
+  it('is an icon button that turns blue while filtered', () => {
+    const { list } = filters()
+    const { rerender } = render(<FilterMenu filters={list} activeCount={0} onClear={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'Filtros' })).not.toHaveAttribute('data-active')
+    rerender(<FilterMenu filters={list} activeCount={2} onClear={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'Filtros (2)' })).toHaveAttribute(
+      'data-active',
+      'true',
+    )
+  })
+
+  it('shows each value on its row and picks from the side menu', async () => {
     const user = userEvent.setup()
     const { list, onStatus } = filters()
     render(<FilterMenu filters={list} activeCount={0} onClear={vi.fn()} />)
     await user.click(screen.getByRole('button', { name: 'Filtros' }))
-    expect(screen.getByRole('menuitem', { name: 'Limpar filtros' })).toHaveAttribute(
-      'data-disabled',
-    )
-    await user.click(screen.getByRole('menuitem', { name: /^Status/ }))
+    expect(screen.getByRole('menuitem', { name: /Status\s*Todos/ })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Período\s*Qualquer data/ })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Tipo\s*Qualquer/ })).toBeInTheDocument()
+    // Claude shows "Limpar filtros" only while something is filtered.
+    expect(screen.queryByRole('menuitem', { name: 'Limpar filtros' })).not.toBeInTheDocument()
+    await openSub(user, /^Status/)
     expect(screen.getByText('Ativos')).toBeInTheDocument()
     expect(screen.getByText('Parados')).toBeInTheDocument()
-    await user.click(screen.getByRole('menuitemradio', { name: 'Rascunho' }))
+    await choose(user, 'menuitemradio', 'Rascunho')
     expect(onStatus).toHaveBeenCalledWith('draft')
   })
 
-  it('shows the value in use and clears from the menu', async () => {
+  it('multi-selects with checkboxes and counts', async () => {
+    const user = userEvent.setup()
+    const { list, onTypes } = filters({ types: ['doc'] })
+    render(<FilterMenu filters={list} activeCount={1} onClear={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: 'Filtros (1)' }))
+    expect(screen.getByRole('menuitem', { name: /Tipo\s*Documentos/ })).toBeInTheDocument()
+    await openSub(user, /^Tipo/)
+    const docs = screen.getByRole('menuitemcheckbox', { name: /Documentos/ })
+    expect(docs).toBeChecked()
+    expect(within(docs).getByText('3')).toBeInTheDocument()
+    await choose(user, 'menuitemcheckbox', 'Apresentações0')
+    expect(onTypes).toHaveBeenLastCalledWith(['doc', 'slide'])
+    await choose(user, 'menuitemcheckbox', 'Documentos3')
+    expect(onTypes).toHaveBeenLastCalledWith([])
+  })
+
+  it('names several picked values by their count and toggles a row', async () => {
+    const user = userEvent.setup()
+    const { list, onPinned } = filters({ types: ['doc', 'slide'], pinned: true })
+    render(<FilterMenu filters={list} activeCount={2} onClear={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: 'Filtros (2)' }))
+    expect(screen.getByRole('menuitem', { name: /Tipo\s*2 selecionados/ })).toBeInTheDocument()
+    const pinned = screen.getByRole('menuitemcheckbox', { name: /Fixados/ })
+    expect(pinned).toBeChecked()
+    expect(within(pinned).getByText('Só os fixados na barra')).toBeInTheDocument()
+    await user.click(pinned)
+    expect(onPinned).toHaveBeenCalledWith(false)
+  })
+
+  it('clears from the menu, after the leading items', async () => {
     const user = userEvent.setup()
     const onClear = vi.fn()
     const { list } = filters({ status: 'pub', from: '2026-12-01', to: '2026-12-31' })
@@ -82,35 +164,57 @@ describe('FilterMenu on larger screens', () => {
     render(<FilterMenu filters={list} activeCount={1} onClear={vi.fn()} />)
     const open = async () => {
       await user.click(screen.getByRole('button', { name: 'Filtros (1)' }))
-      await user.click(screen.getByRole('menuitem', { name: /^Período/ }))
+      await openSub(user, /^Período/)
     }
     await open()
-    expect(screen.getByRole('menuitemradio', { name: 'Personalizado…' })).toHaveAttribute(
-      'data-state',
-      'checked',
-    )
-    await user.click(screen.getByRole('menuitemradio', { name: 'Este mês' }))
+    expect(
+      screen.getByRole('menuitem', { name: /Período\s*02\/01|2026-01-02/ }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('menuitemradio', { name: 'Personalizado…' })).toBeChecked()
+    await choose(user, 'menuitemradio', 'Este mês')
     expect(onPeriod).toHaveBeenLastCalledWith('2026-12-01', '2026-12-31')
     await open()
-    await user.click(screen.getByRole('menuitemradio', { name: 'Qualquer data' }))
+    await choose(user, 'menuitemradio', 'Qualquer data')
     expect(onPeriod).toHaveBeenLastCalledWith('', '')
     await open()
-    await user.click(screen.getByRole('menuitemradio', { name: 'Personalizado…' }))
+    await choose(user, 'menuitemradio', 'Personalizado…')
     const dialog = within(await screen.findByRole('dialog', { name: 'Período' }))
     await user.click(dialog.getByRole('button', { name: 'Aplicar' }))
     expect(onPeriod).toHaveBeenLastCalledWith('2026-01-02', '')
   })
 })
 
+describe('FilterMenu on larger screens (flat)', () => {
+  it('lists labelled sections and stays open while picking', async () => {
+    const user = userEvent.setup()
+    const { list, onStatus, onPeriod } = filters()
+    render(<FilterMenu filters={list} activeCount={0} onClear={vi.fn()} layout="flat" />)
+    await user.click(screen.getByRole('button', { name: 'Filtros' }))
+    const menu = screen.getByRole('menu')
+    expect(within(menu).getByText('Status')).toBeInTheDocument()
+    expect(within(menu).getByText('Período')).toBeInTheDocument()
+    expect(screen.getByRole('menuitemradio', { name: 'Todos' })).toBeChecked()
+    await user.click(screen.getByRole('menuitemradio', { name: 'Pausado' }))
+    expect(onStatus).toHaveBeenCalledWith('off')
+    await user.click(screen.getByRole('menuitemradio', { name: 'Este mês' }))
+    expect(onPeriod).toHaveBeenCalledWith('2026-12-01', '2026-12-31')
+    await user.click(screen.getByRole('menuitemradio', { name: 'Qualquer data' }))
+    expect(onPeriod).toHaveBeenLastCalledWith('', '')
+    expect(screen.getByRole('menu')).toBeInTheDocument()
+    await expectNoA11yViolations(document.body)
+  })
+})
+
 describe('FilterMenu edge cases', () => {
   it('types a custom range, closes without applying, and shows an unknown value as is', async () => {
     const user = userEvent.setup()
-    const { list, onPeriod } = filters({ status: 'legacy' })
+    const { list, onPeriod } = filters({ status: 'legacy', types: ['gone'] })
     render(<FilterMenu filters={list} activeCount={1} onClear={vi.fn()} />)
     await user.click(screen.getByRole('button', { name: 'Filtros (1)' }))
     expect(screen.getByRole('menuitem', { name: /Status\s*legacy/ })).toBeInTheDocument()
-    await user.click(screen.getByRole('menuitem', { name: /^Período/ }))
-    await user.click(screen.getByRole('menuitemradio', { name: 'Personalizado…' }))
+    expect(screen.getByRole('menuitem', { name: /Tipo\s*gone/ })).toBeInTheDocument()
+    await openSub(user, /^Período/)
+    await choose(user, 'menuitemradio', 'Personalizado…')
     const dialog = within(await screen.findByRole('dialog', { name: 'Período' }))
     await user.type(dialog.getByLabelText('De'), '01/02/2026')
     await user.type(dialog.getByLabelText('Até'), '28/02/2026')
@@ -119,22 +223,32 @@ describe('FilterMenu edge cases', () => {
     expect(onPeriod).not.toHaveBeenCalled()
 
     await user.click(screen.getByRole('button', { name: 'Filtros (1)' }))
-    await user.click(screen.getByRole('menuitem', { name: /^Período/ }))
-    await user.click(screen.getByRole('menuitemradio', { name: 'Personalizado…' }))
+    await openSub(user, /^Período/)
+    await choose(user, 'menuitemradio', 'Personalizado…')
     const again = within(await screen.findByRole('dialog', { name: 'Período' }))
     await user.type(again.getByLabelText('De'), '01/02/2026')
     await user.type(again.getByLabelText('Até'), '28/02/2026')
     await user.click(again.getByRole('button', { name: 'Aplicar' }))
     expect(onPeriod).toHaveBeenCalledWith('2026-02-01', '2026-02-28')
   })
+
+  it('turns the all option back into an empty value', async () => {
+    const user = userEvent.setup()
+    const { list, onStatus } = filters({ status: 'pub' })
+    render(<FilterMenu filters={list} activeCount={1} onClear={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: 'Filtros (1)' }))
+    await openSub(user, /^Status/)
+    await choose(user, 'menuitemradio', 'Todos')
+    expect(onStatus).toHaveBeenCalledWith('')
+  })
 })
 
 describe('FilterMenu on phones', () => {
   afterEach(() => setWidth(1024))
 
-  it('opens from the round app bar button with the active dot', async () => {
+  function renderPhone(overrides: Overrides = {}) {
     setWidth(390)
-    const { list } = filters({ status: 'pub' })
+    const result = filters(overrides)
     render(
       <AppShell
         sections={[
@@ -143,26 +257,63 @@ describe('FilterMenu on phones', () => {
         pathname="/a"
         renderNavLink={(item, { children }) => <a href={item.href}>{children}</a>}
       >
-        <FilterMenu filters={list} activeCount={1} onClear={vi.fn()} />
+        <FilterMenu filters={result.list} activeCount={1} onClear={vi.fn()} />
       </AppShell>,
     )
+    return result
+  }
+
+  it('opens from the round app bar button with the active dot and drills in', async () => {
+    const user = userEvent.setup()
+    const { onTypes } = renderPhone({ status: 'pub' })
     const bar = within(screen.getByRole('banner'))
     const button = bar.getByRole('button', { name: 'Filtros (1)' })
     expect(button).toHaveAttribute('data-indicator', 'true')
-    await userEvent.setup().click(button)
+    await user.click(button)
     expect(screen.getByRole('menuitem', { name: /^Status/ })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Limpar filtros' })).toBeInTheDocument()
+    await user.click(screen.getByRole('menuitem', { name: /^Tipo/ }))
+    await user.click(screen.getByRole('menuitemcheckbox', { name: /Documentos/ }))
+    expect(onTypes).toHaveBeenCalledWith(['doc'])
     await expectNoA11yViolations(document.body)
   })
 
-  describe('FilterMenu "all" option', () => {
-    it('turns the all option back into an empty value', async () => {
-      const user = userEvent.setup()
-      const { list, onStatus } = filters({ status: 'pub' })
-      render(<FilterMenu filters={list} activeCount={1} onClear={vi.fn()} />)
-      await user.click(screen.getByRole('button', { name: 'Filtros (1)' }))
-      await user.click(screen.getByRole('menuitem', { name: /^Status/ }))
-      await user.click(screen.getByRole('menuitemradio', { name: 'Todos' }))
-      expect(onStatus).toHaveBeenCalledWith('')
-    })
+  it('toggles a row in place', async () => {
+    const user = userEvent.setup()
+    const { onPinned } = renderPhone()
+    await user.click(
+      within(screen.getByRole('banner')).getByRole('button', { name: 'Filtros (1)' }),
+    )
+    await user.click(screen.getByRole('menuitemcheckbox', { name: /Fixados/ }))
+    expect(onPinned).toHaveBeenCalledWith(true)
+  })
+
+  it('opens the custom range dialog from the period drill', async () => {
+    const user = userEvent.setup()
+    renderPhone()
+    await user.click(
+      within(screen.getByRole('banner')).getByRole('button', { name: 'Filtros (1)' }),
+    )
+    await user.click(screen.getByRole('menuitem', { name: /^Período/ }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'Personalizado…' }))
+    expect(await screen.findByRole('dialog', { name: 'Período' })).toBeInTheDocument()
+  })
+})
+
+describe('FilterMenu toggle without description', () => {
+  it('renders just the label', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(
+      <FilterMenu
+        activeCount={0}
+        onClear={vi.fn()}
+        layout="flat"
+        filters={[{ key: 'p', kind: 'toggle', label: 'Fixados', checked: false, onChange }]}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Filtros' }))
+    await user.click(screen.getByRole('menuitemcheckbox', { name: 'Fixados' }))
+    expect(onChange).toHaveBeenCalledWith(true)
   })
 })

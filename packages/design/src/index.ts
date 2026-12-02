@@ -33,8 +33,10 @@ export {
   type FilterMenuChoice,
   type FilterMenuFilter,
   type FilterMenuLabels,
+  type FilterMenuMulti,
   type FilterMenuPeriod,
   type FilterMenuProps,
+  type FilterMenuToggle,
   type FilterOption,
   type FilterPeriodPreset,
 } from './components/filter-menu'

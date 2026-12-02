@@ -87,7 +87,6 @@ describe('EmptyState v2', () => {
     const onSelect = vi.fn()
     const { container } = render(
       <EmptyState
-        variant="plain"
         title="Nenhuma tarefa agendada ainda."
         icon={<svg aria-label="ícone" />}
         illustration={<svg aria-label="relógio" role="img" />}
