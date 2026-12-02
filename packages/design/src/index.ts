@@ -15,6 +15,7 @@ export {
   type AppShellMobileAccount,
   type AppShellNavLink,
   type AppShellProps,
+  type AppShellSearch,
 } from './components/app-shell'
 export {
   CreateDialog,
@@ -56,6 +57,7 @@ export {
 
 export { Calendar } from './components/calendar'
 export { DateField, type DateFieldProps } from './components/date-field'
+export { DatePickerButton, type DatePickerButtonProps } from './components/date-picker-button'
 
 export {
   AlertDialog,
@@ -272,8 +274,15 @@ export {
 export { Divider } from './components/divider'
 export { ItemCard, type ItemCardProps } from './components/item-card'
 export { Kbd, KbdGroup } from './components/kbd'
+export {
+  OnboardingDialog,
+  SetupRow,
+  type OnboardingDialogProps,
+  type SetupRowProps,
+} from './components/onboarding-dialog'
 export { Popover, PopoverContent, PopoverTrigger } from './components/popover'
 export { RadioCard, RadioCardGroup } from './components/radio-card'
+export { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './components/resizable'
 export { ScrollArea, ScrollBar } from './components/scroll-area'
 export { SegmentedControl, SegmentedControlItem } from './components/segmented-control'
 export { Separator } from './components/separator'
@@ -338,6 +347,12 @@ export {
   useSidebarPeek,
   type AppToolbarLabels,
 } from './components/sidebar-peek'
+export {
+  SidePanel,
+  SplitView,
+  type SidePanelProps,
+  type SplitViewProps,
+} from './components/split-view'
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip'
 export {
   SortMenu,

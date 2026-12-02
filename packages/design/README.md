@@ -260,6 +260,35 @@ import {
 />
 ```
 
+### Panels, onboarding and dates (Claude)
+
+```tsx
+import {
+  DatePickerButton, OnboardingDialog, SetupRow, SidePanel, SplitView,
+} from '@cbrl/design'
+
+// Resizable right panel (shadcn `resizable`); `open` collapses it
+<SplitView open={panelOpen} defaultPanelSize="35" panel={
+  <SidePanel title="Índice" onClose={() => setPanelOpen(false)}>…</SidePanel>
+}>
+  <Chat />
+</SplitView>
+
+// Feature intro / setup dialog
+<OnboardingDialog open={open} onOpenChange={setOpen} hero={<Art />}
+  title="Claude é seu assistente de reuniões" description="…"
+  steps={{ count: 2, current: 0 }} cta={{ label: 'Continuar', onSelect: next }}>
+  <SetupRow icon={<CalendarDays />} title="Google Calendar" action={<Button>Conectar</Button>} />
+</OnboardingDialog>
+
+// Jump-to-date icon button with a "Hoje" footer
+<DatePickerButton value={day} onValueChange={setDay} />
+```
+
+`AppShell` takes `search={{ label: 'Procurar', shortcut: '⌘K', onSelect: () => setOpen(true) }}`:
+a row under the primary action (shortcut hint on md+) that opens your `CommandDialog`.
+`ResizablePanelGroup` / `ResizablePanel` / `ResizableHandle` are exported as in shadcn.
+
 ### Theme toggle
 
 `ThemeToggle` flips light/dark through `next-themes` (mount `ThemeProvider`).
