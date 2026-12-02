@@ -21,6 +21,8 @@ type DropzoneProps = Omit<React.ComponentProps<'button'>, 'onDrop' | 'type' | 'c
   hint?: React.ReactNode
   /** Error message; marks the zone invalid and is announced with the hint. */
   error?: React.ReactNode
+  /** Accessible name of the hidden file input (unique per page when there are several zones). */
+  inputLabel?: string
 }
 
 function matchesAccept(file: File, accept: string | undefined): boolean {
@@ -65,6 +67,7 @@ function Dropzone({
   disabled,
   hint,
   error,
+  inputLabel = 'Selecionar arquivos',
   children,
   className,
   ...props
@@ -123,7 +126,7 @@ function Dropzone({
       <input
         ref={inputRef}
         type="file"
-        aria-label="Selecionar arquivos"
+        aria-label={inputLabel}
         hidden
         tabIndex={-1}
         accept={accept}

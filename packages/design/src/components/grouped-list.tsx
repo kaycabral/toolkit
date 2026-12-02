@@ -48,6 +48,12 @@ type GroupedListItemProps = Omit<React.ComponentProps<'button'>, 'value'> & {
   accessory?: 'chevron' | 'check' | Exclude<React.ReactNode, string>
   /** Red label, for "Sair"/"Excluir" rows. */
   destructive?: boolean
+  /**
+   * Renders the row as the app's own link (keeps link semantics), e.g.
+   * `render={(row) => <Link href="/conta" {...row} />}`. Gets the row's
+   * `className` and `children`.
+   */
+  render?: (row: { className: string; children: React.ReactNode }) => React.ReactNode
 }
 
 function Accessory({ accessory }: { accessory: GroupedListItemProps['accessory'] }) {
@@ -72,9 +78,10 @@ function GroupedListItem({
   className,
   children,
   onClick,
+  render,
   ...props
 }: GroupedListItemProps) {
-  const interactive = onClick !== undefined
+  const interactive = onClick !== undefined || render !== undefined
   const body = (
     <>
       {icon ? (
@@ -99,15 +106,18 @@ function GroupedListItem({
       'active:bg-muted hover:bg-muted/50 focus-visible:bg-muted cursor-pointer outline-none',
     className,
   )
+  let row: React.ReactNode = <div className={classes}>{body}</div>
+  if (render) row = render({ className: classes, children: body })
+  else if (interactive) {
+    row = (
+      <button type="button" className={classes} onClick={onClick} {...props}>
+        {body}
+      </button>
+    )
+  }
   return (
     <li data-slot="grouped-list-item" className="group/grouped">
-      {interactive ? (
-        <button type="button" className={classes} onClick={onClick} {...props}>
-          {body}
-        </button>
-      ) : (
-        <div className={classes}>{body}</div>
-      )}
+      {row}
     </li>
   )
 }

@@ -139,3 +139,24 @@ describe('SearchInput', () => {
     await expectNoA11yViolations(container)
   })
 })
+
+describe('GroupedListItem render', () => {
+  it('renders the row as the app link', async () => {
+    const { container } = render(
+      <GroupedList title="Conta">
+        <GroupedListItem
+          accessory="chevron"
+          render={({ className, children }) => (
+            <a href="/conta" className={className}>
+              {children}
+            </a>
+          )}
+        >
+          Perfil
+        </GroupedListItem>
+      </GroupedList>,
+    )
+    expect(screen.getByRole('link', { name: /Perfil/ })).toHaveAttribute('href', '/conta')
+    await expectNoA11yViolations(container)
+  })
+})

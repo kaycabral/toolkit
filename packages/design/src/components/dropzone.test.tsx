@@ -103,3 +103,10 @@ describe('Dropzone', () => {
     await expectNoA11yViolations(container)
   })
 })
+
+describe('Dropzone inputLabel', () => {
+  it('names the hidden input', () => {
+    render(<Dropzone inputLabel="Fotos do imóvel" onFiles={() => {}} />)
+    expect(screen.getByLabelText('Fotos do imóvel', { selector: 'input' })).toBeInTheDocument()
+  })
+})
