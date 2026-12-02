@@ -1,0 +1,78 @@
+---
+title: App bar
+description: AppBarActions, AppBarButton e FloatingAction — as peças da página no chrome do celular.
+---
+
+import { AppBarButton } from '@cbrl/design'
+import { ArrowUpDown, ListFilter } from 'lucide-react'
+
+<Preview>
+  <AppBarButton aria-label="Filtros">
+    <ListFilter />
+  </AppBarButton>
+  <AppBarButton aria-label="Filtros ativos" indicator>
+    <ListFilter />
+  </AppBarButton>
+  <AppBarButton aria-label="Ordenar">
+    <ArrowUpDown />
+  </AppBarButton>
+</Preview>
+
+```tsx
+import { AppBarActions, AppBarButton, FloatingAction } from '@cbrl/design'
+
+export function ProjetosPage() {
+  return (
+    <>
+      <AppBarActions>
+        <AppBarButton aria-label="Filtros" indicator={hasFilters} onClick={openFilters}>
+          <ListFilter />
+        </AppBarButton>
+      </AppBarActions>
+      <FloatingAction onClick={openCreate}>
+        <Plus />
+        Novo projeto
+      </FloatingAction>
+      {/* … */}
+    </>
+  )
+}
+```
+
+## As três peças
+
+| Componente       | O que faz                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| `AppBarActions`  | Faz _portal_ dos filhos para o fim da barra do celular. No `md+` (sem barra) não renderiza nada. |
+| `AppBarButton`   | Botão redondo da barra. `indicator` desenha o ponto de "algo ligado" (filtro aplicado).          |
+| `FloatingAction` | Pílula de criar flutuante no canto inferior direito, acima do _home indicator_. Só no celular.   |
+
+`AppBarActions` só funciona dentro do [`AppShell`](/docs/componentes/app-shell), que fornece o
+destino do _portal_. `AppBarButton` e `FloatingAction` aceitam `asChild` para renderizar o link do
+app. O `PageHeader` já usa `FloatingAction` quando recebe `primaryAction`, então raramente você o
+chama direto.
+
+<Callout>
+  `AppBarActions` e `FloatingAction` não aparecem ao vivo aqui: são exclusivos do celular e dependem
+  do `AppShell` e de posicionamento `fixed`. Abra a documentação num celular dentro de um app real
+  para vê-los.
+</Callout>
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Renderizar as ações onde a rota vive; no `md+` mantenha os controles inline da página (o
+    `PageToolbar`).
+  </Do>
+  <Dont>
+    Posicionar botões próprios sobre a barra ou criar outro FAB com `fixed`. O chrome do celular é
+    do DS; o app só passa as ações.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- `AppBarButton` só tem ícone: **sempre** passe `aria-label`.
+- O `indicator` é decorativo (`aria-hidden`); comunique o estado no rótulo ("Filtros ativos").
+- `FloatingAction` tem alvo de 44px e anel de foco visível.

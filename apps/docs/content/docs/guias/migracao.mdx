@@ -1,0 +1,111 @@
+---
+title: Guia de migração
+description: Como um app adota uma versão nova do DS sem deixar drift para trás.
+---
+
+## Regra de ouro: nunca sobrescrever primitivos do DS no app
+
+Se um componente do DS não atende — cor errada, espaçamento, um estado faltando, um bug — a
+correção vai **para o toolkit**: PR em `packages/design`, changeset, release e bump no app. Nunca:
+
+- `className` que briga com o primitivo (`<Button className="bg-blue-600 h-11">`);
+- CSS global mirando `[data-slot=...]` para "consertar" um componente;
+- cópia local do componente (`components/ui/button.tsx`) com ajustes.
+
+Overrides no app divergem silenciosamente a cada release e fazem cada app parecer um produto
+diferente. Classes de **layout** do contêiner (`w-full`, `mt-6`, `col-span-2`) são ok.
+
+<DoDont>
+  <Do>Abrir PR no toolkit com a variante/prop que faltou e bumpar o app depois do release.</Do>
+  <Dont>
+    `className="rounded-none bg-[#0f172a]"` num `Card`, ou um `globals.css` do app redefinindo
+    `--radius`/`--interactive`.
+  </Dont>
+</DoDont>
+
+O único token que o app redefine é a marca (`--brand`, e opcionalmente `--primary`).
+
+## Atualizando o `@cbrl/design`
+
+<Steps>
+<Step>
+
+### Leia o changelog
+
+`packages/design/CHANGELOG.md` lista cada versão. Enquanto o pacote está em `0.x`, **minor pode
+quebrar** (é o equivalente a major); patch nunca quebra.
+
+</Step>
+<Step>
+
+### Bumpe a dependência
+
+```bash
+pnpm up @cbrl/design@latest
+```
+
+</Step>
+<Step>
+
+### Remova o que o DS passou a fazer
+
+Releases frequentemente absorvem padrões que os apps faziam à mão (shell, menu da conta,
+configurações, estados vazios). Apague o código local e passe só os dados para o componente do DS.
+
+</Step>
+<Step>
+
+### Rode lint, typecheck e testes
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test
+```
+
+Props novas são opcionais e mantêm o comportamento atual; erros de tipo indicam uma API que mudou
+de forma intencional — siga o changelog.
+
+</Step>
+<Step>
+
+### Valide visualmente
+
+Navegue pelas telas principais em light e dark, desktop e celular, antes de mergear.
+
+</Step>
+</Steps>
+
+## Contrato de compatibilidade
+
+Mudanças que quebram só saem em versão major (minor enquanto `0.x`). O contrato público é:
+
+- os **exports** da raiz do pacote (protegidos por um snapshot de superfície);
+- os atributos **`data-slot`**;
+- os **default variants** do `cva` (mudar um default reestiliza todos os apps);
+- as **props**: props novas são opcionais e o padrão é o comportamento atual.
+
+## O lint `cbrl/no-design-drift`
+
+A partir do `@cbrl/eslint-config` **0.4**, a regra `cbrl/no-design-drift` vem ligada por padrão
+para `.tsx` (camada `designConformance`). Ela analisa strings de classe em `className` e nos
+argumentos de `cn` / `clsx` / `cva` / `twMerge` / `cx` e bloqueia:
+
+| Proibido                    | Exemplo                        | Use                                       |
+| --------------------------- | ------------------------------ | ----------------------------------------- |
+| Cor da paleta do Tailwind   | `bg-blue-500`, `text-gray-600` | `bg-interactive`, `text-muted-foreground` |
+| Cor arbitrária              | `bg-[#fff]`, `text-[oklch(…)]` | `bg-card`, `text-foreground`              |
+| Tamanho de fonte arbitrário | `text-[13px]`                  | `text-xs`, `text-ui`, `text-body`         |
+
+Mapas de cor de dados (cor por categoria, cores de marca de terceiros) ficam num módulo `.ts`, fora
+do markup.
+
+### Adotando num app com violações existentes
+
+```bash
+pnpm up @cbrl/eslint-config@^0.4
+pnpm eslint . --suppress-rule cbrl/no-design-drift
+```
+
+O `--suppress-rule` grava as violações atuais em `eslint-suppressions.json` (bulk suppressions):
+o lint passa hoje, mas **nenhuma violação nova entra**. Corrija aos poucos e rode
+`pnpm eslint . --prune-suppressions` para encolher o arquivo. Não use comentários
+`eslint-disable`.

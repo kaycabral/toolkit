@@ -1,0 +1,153 @@
+---
+title: List
+description: Lista de objetos orientada a dados, com busca, filtros, paginação, vazio e carregamento.
+---
+
+import {
+  ListItem,
+  ListItemContent,
+  ListItemDescription,
+  ListItemMedia,
+  ListItemTitle,
+  ListItemTrailing,
+  ListSkeleton,
+} from '@cbrl/design'
+import { Scissors } from 'lucide-react'
+import { ListEmptyExample, ListExample, ListLoadingExample } from '@/components/examples/list'
+
+<Preview>
+  <ListExample />
+</Preview>
+
+```tsx
+import { List } from '@cbrl/design'
+
+;<List
+  items={customers}
+  getKey={(c) => c.id}
+  renderItem={(c) => ({
+    leading: <Avatar>…</Avatar>,
+    title: c.name,
+    description: `Plano ${c.plan}`,
+    trailing: c.spent,
+    href: `/clientes/${c.id}`,
+  })}
+  search={{ value: query, onSearch: setQuery, placeholder: 'Buscar cliente' }}
+  filters={[{ key: 'plan', label: 'Plano', value: plan, onChange: setPlan, options }]}
+  pagination={{ page, pageCount, onPageChange: setPage }}
+/>
+```
+
+O app passa os **dados** (`items`) e um **descritor por item** (`renderItem`); a List monta as
+linhas, o vazio, o carregamento e a barra de busca/filtros. Não monte linhas à mão.
+
+## Descritor do item
+
+`renderItem` devolve um `ListItemDescriptor`:
+
+| Campo          | Papel                                                                    |
+| -------------- | ------------------------------------------------------------------------ |
+| `leading`      | Visual livre à esquerda — em geral um `Avatar`. Vence `icon`.            |
+| `icon`         | Ícone dentro do quadrado `muted` — para listas de objetos.               |
+| `title`        | Linha principal (obrigatória).                                           |
+| `badge`        | Status ao lado do título (ex.: `Badge`).                                 |
+| `description`  | Linha secundária.                                                        |
+| `meta`         | Coluna do meio (data, categoria); some em telas estreitas.               |
+| `trailing`     | Valor à direita, em negrito e `tabular-nums`.                            |
+| `trailingHint` | Linha pequena sob o valor (ex.: desconto).                               |
+| `actions`      | Menu ⋯ e ações rápidas da linha.                                         |
+| `href`         | A linha inteira vira link (use `linkComponent` para o `Link` do router). |
+| `linkLabel`    | Nome acessível do link quando `title` não é texto puro.                  |
+| `onClick`      | A linha inteira vira botão (só sem `actions`).                           |
+
+## Busca, filtros e paginação
+
+Todos opt-in e **controlados**: a List não guarda estado.
+
+- `search` — `value` aplicado + `onSearch`, chamado no Enter ou no ícone (não a cada tecla).
+- `filters` — dropdowns com `value`, `onChange` e `options`; "todos" usa `allValue`/`allLabel`.
+- `pagination` — as props de [Pagination](/docs/componentes/pagination); some com uma página só.
+- `header` — título + CTA acima da barra; escondido quando a lista está realmente vazia.
+- `toolbarExtra` — controles extras ao lado dos filtros.
+
+## Estados
+
+### Vazio
+
+`empty` recebe props de [EmptyState](/docs/componentes/empty-state) (ou um elemento pronto).
+
+<Preview>
+  <ListEmptyExample />
+</Preview>
+
+Quando a lista está vazia **por causa de uma busca ou filtro**, aparece `filteredEmpty` (padrão
+"Sem resultados") e a barra continua visível para o usuário limpar a busca. Force essa decisão com
+`isFiltered` quando a inferência errar.
+
+### Carregando
+
+`loading` troca as linhas por `loadingCount` esqueletos (com ou sem quadrado, via `loadingLeading`).
+
+<Preview>
+  <ListLoadingExample />
+</Preview>
+
+Num `loading.tsx` (arquivo de servidor), onde `renderItem` não pode ser passado, use
+`ListSkeleton` — mesmas linhas e moldura, nada pula ao carregar.
+
+<Preview>
+  <div className="w-full">
+    <ListSkeleton rows={2} />
+  </div>
+</Preview>
+
+```tsx
+// app/clientes/loading.tsx
+import { ListSkeleton } from '@cbrl/design'
+
+export default function Loading() {
+  return <ListSkeleton rows={5} />
+}
+```
+
+## Variantes
+
+`bordered` (padrão) desenha a moldura com divisores internos. `bordered={false}` é uma pilha
+simples, para quando a lista já está dentro de um Card. No celular, as linhas ficam sempre sem
+moldura, como no app do Claude.
+
+## Primitivos
+
+Para a superfície rara que precisa de controle total, as peças da linha são exportadas:
+`ListItem` (com `interactive` e `asChild`), `ListItemLeading`, `ListItemMedia`, `ListItemContent`,
+`ListItemTitle`, `ListItemDescription`, `ListItemMeta`, `ListItemTrailing` e `ListItemActions`.
+
+<Preview>
+  <div className="w-full rounded-md border">
+    <ListItem>
+      <ListItemMedia>
+        <Scissors />
+      </ListItemMedia>
+      <ListItemContent>
+        <ListItemTitle>Corte masculino</ListItemTitle>
+        <ListItemDescription>30 min</ListItemDescription>
+      </ListItemContent>
+      <ListItemTrailing>R$ 60,00</ListItemTrailing>
+    </ListItem>
+  </div>
+</Preview>
+
+## Faça e evite
+
+<DoDont>
+  <Do>Passar `items` + `renderItem` e deixar a List cuidar de vazio, carregamento e divisores.</Do>
+  <Dont>Montar `ListItem` à mão numa tela comum de CRUD, ou desenhar o próprio estado vazio.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Linhas com `href` são links reais; com `actions`, o link fica numa camada sob o ⋯, então os
+  dois recebem foco separadamente.
+- Quando `title` não é texto (ex.: um nó com ícone), passe `linkLabel`.
+- `ListSkeleton` marca a lista com `aria-busy="true"`.
+- A busca e os filtros têm rótulos acessíveis (`ariaLabel` da busca, `label` de cada filtro).

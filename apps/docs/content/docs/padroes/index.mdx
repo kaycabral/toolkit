@@ -1,0 +1,21 @@
+---
+title: Visão geral
+description: Como compor telas inteiras com @cbrl/design.
+---
+
+Padrões são **composições prontas de componentes** que se repetem em todos os apps. Eles seguem o
+claude.ai como referência e partem de uma regra: **o app passa dados, o DS desenha o chrome**.
+
+| Padrão                                           | Peças principais                                    | Ref.                    |
+| ------------------------------------------------ | --------------------------------------------------- | ----------------------- |
+| [App shell](/docs/padroes/app-shell)             | `AppShell`, `UserMenu`, `WorkspacePicker`           | `web-desktop/04`, `/07` |
+| [Coleção](/docs/padroes/colecao)                 | `PageHeader`, `SortMenu`, `ViewToggle`, `ItemCard`  | `web-desktop/05`, `/15` |
+| [Detalhe](/docs/padroes/detalhe)                 | `DetailHeader`, `SplitView`, `SidePanel`            | `web-desktop/10`, `/25` |
+| [Diálogos](/docs/padroes/dialogos)               | `CreateDialog`, `OnboardingDialog`, `AlertDialog`   | `web-desktop/18`, `/11` |
+| [Configurações](/docs/padroes/configuracoes)     | `SettingsDialog`, `AccountSettings`, `ThemeSetting` | `web-desktop/40`        |
+| [Estados vazios](/docs/padroes/estados-vazios)   | `EmptyState`                                        | `web-desktop/08`, `/17` |
+| [Login](/docs/padroes/login)                     | `AuthSplitScreen`, `SocialButton`                   | `logged-out/01`         |
+| [Command palette](/docs/padroes/command-palette) | `CommandDialog`, `useCommandShortcut`               | `web-desktop/09`        |
+
+As referências (`ref: web-desktop/09`) apontam para prints locais da pasta de referência do
+claude.ai. Elas **não** fazem parte do repositório — veja [Referência visual](/docs/guias/referencia).

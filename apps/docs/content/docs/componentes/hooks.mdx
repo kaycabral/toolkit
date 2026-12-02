@@ -1,0 +1,129 @@
+---
+title: Hooks
+description: useAutosaveForm, useElementSize, useHashSection, useIsMobile e useScrollStrip.
+---
+
+import { AutosaveExample, ElementSizeExample, IsMobileExample } from '@/components/examples/hooks'
+
+Todos são exportados pela raiz de `@cbrl/design` e rodam só no cliente (`'use client'`).
+
+## useAutosaveForm
+
+Campos de configuração que se salvam sozinhos, como no app Claude. Mude o nome e saia do campo (ou
+tecle Enter); Esc desfaz; menos de 2 letras devolve erro.
+
+<Preview stack>
+  <AutosaveExample />
+</Preview>
+
+```tsx
+import { useAutosaveForm } from '@cbrl/design'
+
+const { formProps, error, pending, saveSoon, saveAction } = useAutosaveForm({
+  submit: updateProfile, // (data: FormData) => Promise<{ ok: true } | { ok: false; error }>
+  successMessage: 'Perfil atualizado.',
+  onSaved: router.refresh,
+})
+
+<form {...formProps}>
+  {saveAction}
+  <Input name="name" defaultValue={name} />
+  <Switch onCheckedChange={() => saveSoon()} />
+</form>
+```
+
+- **Desktop:** campo de texto (não controlado, com `defaultValue`) salva no _blur_ ou Enter; Esc
+  desfaz. Selects, switches e pickers chamam `saveSoon()` depois de mudar.
+- **Celular:** salva só pelo ✓ da barra — renderize `saveAction` dentro da seção. Ele começa
+  desabilitado, acende quando algo mudou, e voltar descarta o rascunho.
+- Nada é enviado sem mudança; formulário inválido volta aos valores salvos; `ok: false` mantém o
+  campo sujo e expõe `error`. Valor vindo de um picker vai num `input hidden` **controlado**, e só
+  então `saveSoon()`.
+- O toast de sucesso usa o `Toaster` do DS montado no app.
+
+## useElementSize
+
+Mede o _content box_ de um elemento e acompanha o redimensionamento. Devolve um _cleanup ref_ do
+React 19 e `{ width, height }` (`0` até medir).
+
+<Preview stack>
+  <ElementSizeExample />
+</Preview>
+
+```tsx
+const [ref, { width }] = useElementSize<HTMLDivElement>()
+return <div ref={ref}>{width > 480 ? <Wide /> : <Narrow />}</div>
+```
+
+## useHashSection e openHashSection
+
+Roteia um modal (o [`SettingsDialog`](/docs/componentes/settings-dialog)) pelo fragmento
+`#<prefixo>/<seção>`: links e menus mudam o hash, o modal abre na seção, e trocar de seção ou fechar
+reescreve o hash no lugar (`replaceState`, sem nova entrada no histórico). O fragmento nunca chega ao
+servidor.
+
+```tsx
+import { openHashSection, useHashSection } from '@cbrl/design'
+
+const { section, open, close } = useHashSection<'conta' | 'cobranca'>('configuracoes', [
+  'conta',
+  'cobranca',
+])
+// section: 'conta' | 'cobranca' | null
+
+// Em qualquer lugar:
+<a href="#configuracoes/cobranca">Cobrança</a>
+openHashSection('configuracoes', 'conta') // de código (um avatar, um atalho)
+```
+
+Passe `keys` para ignorar seções desconhecidas ou não permitidas. No App Router, o hook reafirma a
+URL no `hashchange` para o router não apagar o hash; fora do Next é um _no-op_. Use
+`openHashSection` em vez de `location.hash = …`: ele funciona mesmo quando o hash já tem esse valor.
+Sem exemplo ao vivo aqui para não reescrever a URL desta página.
+
+## useIsMobile
+
+`true` abaixo de 768px — o mesmo sinal em que o shell e a barra lateral viram layout de celular.
+Devolve `false` até o navegador responder (servidor e hidratação).
+
+<Preview>
+  <IsMobileExample />
+</Preview>
+
+```tsx
+const mobile = useIsMobile()
+```
+
+Prefira CSS (`md:`) quando só a aparência muda; use o hook quando a **estrutura** muda (sheet vs.
+diálogo).
+
+## useScrollStrip
+
+Mantém visível o item ativo de uma faixa horizontal (abas, linha de navegação) no _mount_, no resize
+e quando o ativo muda, e informa quais bordas escondem conteúdo, para máscaras de _fade_. O primeiro
+item alinha no início, o último no fim, os demais no centro; instantâneo com
+`prefers-reduced-motion`.
+
+```tsx
+const ref = useRef<HTMLDivElement>(null)
+const { start, end } = useScrollStrip(ref, '[aria-current="page"]')
+
+<nav ref={ref} data-fade-start={start || undefined} data-fade-end={end || undefined}>…</nav>
+```
+
+O `TabsList` já usa este hook; `enabled = false` (terceiro argumento) desliga.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Usar estes hooks em vez de reimplementar medição, hash ou detecção de celular no app.</Do>
+  <Dont>
+    Criar um `useIsMobile` próprio com outro _breakpoint_: o shell e o app passariam a discordar na
+    borda.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- `useAutosaveForm` informa erros por `error` — mostre-os na descrição do campo, perto dele.
+- `useScrollStrip` respeita `prefers-reduced-motion`.

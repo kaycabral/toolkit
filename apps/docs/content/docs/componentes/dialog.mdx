@@ -1,0 +1,121 @@
+---
+title: Dialog
+description: Janela modal para uma tarefa focada, como editar ou criar um item.
+---
+
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Input,
+  Label,
+} from '@cbrl/design'
+
+<Preview>
+  <Dialog>
+    <DialogTrigger asChild>
+      <Button>Editar perfil</Button>
+    </DialogTrigger>
+    <DialogContent closeLabel="Fechar">
+      <DialogHeader>
+        <DialogTitle>Editar perfil</DialogTitle>
+        <DialogDescription>As mudanças aparecem para seus clientes.</DialogDescription>
+      </DialogHeader>
+      <div className="grid gap-1.5">
+        <Label htmlFor="dialog-name">Nome</Label>
+        <Input id="dialog-name" defaultValue="Barbearia Centro" />
+      </div>
+      <DialogFooter>
+        <DialogClose asChild>
+          <Button variant="outline">Cancelar</Button>
+        </DialogClose>
+        <Button>Salvar</Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
+</Preview>
+
+```tsx
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@cbrl/design'
+
+;<Dialog>
+  <DialogTrigger asChild>
+    <Button>Editar perfil</Button>
+  </DialogTrigger>
+  <DialogContent closeLabel="Fechar">
+    <DialogHeader>
+      <DialogTitle>Editar perfil</DialogTitle>
+      <DialogDescription>As mudanças aparecem para seus clientes.</DialogDescription>
+    </DialogHeader>
+    {/* formulário */}
+    <DialogFooter>
+      <DialogClose asChild>
+        <Button variant="outline">Cancelar</Button>
+      </DialogClose>
+      <Button type="submit">Salvar</Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+```
+
+## Variantes
+
+- **Botão ✕:** `DialogContent` mostra um ✕ no canto (`showCloseButton`, padrão `true`). Traduza o
+  nome com `closeLabel` (padrão "Close").
+- **Fechar no rodapé:** `DialogFooter showCloseButton` adiciona um botão de texto que fecha, com o
+  rótulo de `closeLabel`.
+
+<Preview>
+  <Dialog>
+    <DialogTrigger asChild>
+      <Button variant="outline">Ver detalhes</Button>
+    </DialogTrigger>
+    <DialogContent showCloseButton={false}>
+      <DialogHeader>
+        <DialogTitle>Plano Advanced</DialogTitle>
+        <DialogDescription>
+          Agenda ilimitada, lembretes por WhatsApp e relatórios.
+        </DialogDescription>
+      </DialogHeader>
+      <DialogFooter showCloseButton closeLabel="Entendi" />
+    </DialogContent>
+  </Dialog>
+</Preview>
+
+## Estados
+
+- **Aberto/fechado:** sem estado no app quando há `DialogTrigger`; para abrir por código use
+  `open` + `onOpenChange` em `Dialog`.
+- O fundo escurece e a página atrás fica inerte; `Esc` e clique fora fecham.
+
+Para criar itens no padrão do app (mobile como sheet com ✕ / título / ✓), veja `CreateDialog` e
+[SheetDialogContent](/docs/componentes/sheet-dialog). Para confirmar ações destrutivas, use
+[AlertDialog](/docs/componentes/alert-dialog).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Um objetivo por diálogo, com título claro e a ação principal no rodapé.</Do>
+  <Dont>Abrir um dialog a partir de outro ou usá-lo para mensagens que não pedem ação.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- `DialogTitle` é obrigatório (Radix avisa sem ele); `DialogDescription` vira `aria-describedby`.
+- O foco fica preso no diálogo e volta ao trigger ao fechar.
+- Traduza o ✕ com `closeLabel`.

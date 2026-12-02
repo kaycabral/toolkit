@@ -1,0 +1,64 @@
+---
+title: FilterMenu
+description: Menu único de filtros para listas — escolhas e períodos num só trigger.
+---
+
+import { FilterMenuExample } from '@/components/examples/filter-menu'
+
+<Preview>
+  <FilterMenuExample />
+</Preview>
+
+```tsx
+import { FilterMenu, type FilterMenuFilter } from '@cbrl/design'
+
+const filters: FilterMenuFilter[] = [
+  { key: 'status', label: 'Status', value: status, options: STATUS, onChange: setStatus },
+  {
+    key: 'period',
+    kind: 'period',
+    label: 'Período',
+    from,
+    to,
+    presets: PRESETS,
+    onChange: (from, to) => setPeriod({ from, to }),
+  },
+]
+
+<FilterMenu filters={filters} activeCount={activeCount} onClear={clearAll} />
+```
+
+Cada filtro vira um submenu. O estado fica no app: o `FilterMenu` só mostra e emite mudanças.
+
+## API
+
+| Prop          | Tipo                        | Descrição                                                      |
+| ------------- | --------------------------- | -------------------------------------------------------------- |
+| `filters`     | `FilterMenuFilter[]`        | Escolhas (`options` + `value`) ou períodos (`kind: 'period'`). |
+| `activeCount` | `number`                    | Contagem no trigger; habilita "Limpar filtros".                |
+| `onClear`     | `() => void`                | Zera todos os filtros.                                         |
+| `leading`     | `ReactNode`                 | Itens antes dos filtros (ex.: "Selecionar").                   |
+| `labels`      | `Partial<FilterMenuLabels>` | Textos do menu (padrão em pt-BR).                              |
+
+**Escolha** (`FilterMenuChoice`): `key`, `label`, `value`, `options` (`{ value, label, group? }`),
+`onChange(value)`.
+**Período** (`FilterMenuPeriod`): `key`, `kind: 'period'`, `label`, `from`, `to` (ISO), `presets`
+(`{ key, label, from, to }`), `onChange(from, to)`, `min`/`max` opcionais. Inclui "Qualquer data" e
+"Personalizado…" com dois `DateField`.
+
+## Estados
+
+Sem filtros ativos o trigger é neutro; com `activeCount > 0` ele mostra a contagem e "Limpar
+filtros" fica habilitado.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Um `FilterMenu` por lista, com os filtros mais usados primeiro.</Do>
+  <Dont>Espalhar vários selects de filtro pela toolbar — eles competem com as ações.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O trigger anuncia o rótulo e a contagem de filtros ativos.
+- Navegação de menu padrão: setas, `→` abre submenu, `←`/`Esc` volta.

@@ -1,0 +1,89 @@
+---
+title: PageHeader
+description: Linha de título da página — h1, descrição, ações, abas e toolbar; com skeleton de carregamento.
+---
+
+import { Button, PageHeader, PageHeaderSkeleton, Tabs, TabsList, TabsTrigger } from '@cbrl/design'
+import { Plus, Search } from 'lucide-react'
+
+<Preview stack>
+  <PageHeader
+    title="Imóveis"
+    description="Gerencie seus imóveis."
+    actions={<Button variant="outline">Exportar</Button>}
+    primaryAction={{ label: 'Novo imóvel', icon: Plus, shortcut: 'N' }}
+  />
+</Preview>
+
+```tsx
+import { PageHeader } from '@cbrl/design'
+
+;<PageHeader
+  title="Imóveis"
+  description="Gerencie seus imóveis."
+  actions={<Button variant="outline">Exportar</Button>}
+  primaryAction={{ label: 'Novo imóvel', icon: Plus, onSelect: openCreate }}
+/>
+```
+
+## Variantes
+
+<Preview stack title="Display, com abas e toolbar">
+  <PageHeader
+    title="Artefatos"
+    titleSize="display"
+    tabs={
+      <Tabs defaultValue="all">
+        <TabsList>
+          <TabsTrigger value="all">Todos</TabsTrigger>
+          <TabsTrigger value="mine">Meus</TabsTrigger>
+          <TabsTrigger value="shared">Compartilhados</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    }
+    toolbar={
+      <Button variant="ghost" size="icon-sm" aria-label="Buscar">
+        <Search />
+      </Button>
+    }
+  />
+</Preview>
+
+| Prop             | Uso                                                                                                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`          | Renderizado como o `<h1>` da página.                                                                                                                                        |
+| `description`    | Texto de apoio sob o título.                                                                                                                                                |
+| `actions`        | Ações no fim da linha do título (quebram para baixo em telas estreitas).                                                                                                    |
+| `primaryAction`  | A ação de criar: botão no `md+`, [`FloatingAction`](/docs/componentes/app-bar) no celular. `{ label, icon?, onSelect? \| render?, shortcut?, disabled?, disabledReason? }`. |
+| `titleSize`      | `default` (título compacto de app) ou `display` (título grande do Claude).                                                                                                  |
+| `tabs`/`toolbar` | Segunda linha, igual ao [`PageToolbar`](/docs/componentes/page-toolbar).                                                                                                    |
+
+Para navegar em vez de abrir um diálogo, passe `render: (c) => <Link href="/novo">{c}</Link>`.
+
+## Estados
+
+<Preview stack title="Carregando">
+  <PageHeaderSkeleton />
+  <PageHeaderSkeleton titleWidth="w-32" descriptionWidth={null} />
+</Preview>
+
+`PageHeaderSkeleton` espelha as dimensões do título e da descrição para o `loading.tsx` da rota;
+`descriptionWidth={null}` esconde a segunda barra. No celular ele some, porque o título vai para a
+barra do app. `primaryAction.disabled` com `disabledReason` mostra o botão desabilitado e o motivo
+como dica.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Passar a ação de criar em `primaryAction`: o DS decide entre botão e pílula flutuante.</Do>
+  <Dont>
+    Renderizar um `<h1>` próprio com outras classes, ou um FAB separado no celular. O espaçamento
+    externo vem do [`Main`](/docs/componentes/main).
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- `title` é o único `<h1>` da página; não repita outro.
+- O `shortcut` é anunciado no botão do desktop; registre o atalho de teclado no app.
+- Ação desabilitada deve dizer por quê (`disabledReason`).

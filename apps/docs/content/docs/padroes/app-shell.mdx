@@ -1,0 +1,87 @@
+---
+title: App shell
+description: Sidebar recolhível, navegação agrupada, conta e busca — o chrome autenticado inteiro.
+---
+
+Ref: `web-desktop/02`, `web-desktop/04`, `web-desktop/07`, `web-desktop/16`, `web-compact/02`.
+
+O [AppShell](/docs/componentes/app-shell) renderiza o layout autenticado completo: sidebar com
+navegação agrupada, ação principal, busca, rodapé com a conta, header no celular e o container de
+conteúdo com scroll estável. **O roteamento fica no app**: você renderiza cada link, então o pacote
+nunca importa `next`.
+
+## Anatomia
+
+1. **Toolbar fixa** (md+) — toggle da sidebar (`Ctrl/⌘+B`) e voltar/avançar do histórico.
+2. **Ação principal** — `primaryAction`, a primeira linha destacada da lista (ex.: "Criar").
+3. **Busca** — `search`, uma linha que abre o seu `CommandDialog` (dica `⌘K` no md+).
+4. **Seções de navegação** — `sections: NavSection[]`, item ativo calculado por `pathname`.
+5. **Conta** — menu da conta no rodapé (`UserMenu`); seletor de workspace dentro dele.
+6. **Conteúdo** — um único container de scroll com gutter estável.
+
+## Uso
+
+```tsx title="src/app/(app)/app-shell.tsx"
+'use client'
+
+import { AppShell as BaseAppShell, type NavSection } from '@cbrl/design'
+import { FolderIcon, HomeIcon } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+
+const SECTIONS: readonly NavSection[] = [
+  {
+    label: 'Geral',
+    items: [
+      { href: '/', label: 'Início', icon: HomeIcon, match: 'exact' },
+      { href: '/projetos', label: 'Projetos', icon: FolderIcon, match: 'prefix' },
+    ],
+  },
+]
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const [searchOpen, setSearchOpen] = useState(false)
+  return (
+    <BaseAppShell
+      sections={SECTIONS}
+      pathname={usePathname()}
+      search={{ label: 'Procurar', shortcut: '⌘K', onSelect: () => setSearchOpen(true) }}
+      renderNavLink={(item, { onNavigate, children }) => (
+        <Link href={item.href} onClick={onNavigate}>
+          {children}
+        </Link>
+      )}
+    >
+      {children}
+      <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} />
+    </BaseAppShell>
+  )
+}
+```
+
+## Comportamento
+
+- **Desktop** (`collapsible="offcanvas"`, padrão): recolhida, a sidebar some; passar o mouse no
+  toggle ou na borda esquerda faz ela "espiar" sobre o conteúdo; clicar fixa.
+- **`collapsible="icon"`**: mantém um trilho de ícones, com tooltips.
+- **Celular**: header com trigger da sidebar e conta; a sidebar vira drawer e fecha ao navegar.
+- Telas que ocupam a viewport inteira marcam um elemento com `data-fills-viewport` para tirar o
+  gutter.
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Passar só dados: seções, `pathname`, `renderNavLink`, conta. Seletores de contexto vão no menu
+    da conta; a ação principal em `primaryAction`.
+  </Do>
+  <Dont>
+    Montar um shell próprio com `Sidebar*` só para mudar espaçamento ou cor, ou sobrescrever classes
+    do shell no app. Lacuna no shell vira PR no DS.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+O shell entrega o landmark `<nav aria-label>`, `aria-current` no item ativo, foco gerenciado ao
+abrir/fechar o drawer e atalhos de teclado (`⌘B`, `⌘K`). O conteúdo fica em `<main>`.

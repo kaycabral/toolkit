@@ -1,0 +1,99 @@
+---
+title: UserMenu
+description: Menu da conta — avatar que abre o cabeçalho de identidade e as ações da conta.
+---
+
+import {
+  DropdownMenu,
+  DropdownMenuAccountHeader,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Button,
+  UserMenu,
+} from '@cbrl/design'
+import { LogOut, Settings } from 'lucide-react'
+
+<Preview center>
+  <UserMenu name="Ada Lovelace" secondary="ada@exemplo.com" triggerLabel="Conta">
+    <DropdownMenuItem>
+      <Settings />
+      Configurações
+    </DropdownMenuItem>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem>
+      <LogOut />
+      Sair
+    </DropdownMenuItem>
+  </UserMenu>
+</Preview>
+
+```tsx
+import { DropdownMenuItem, UserMenu } from '@cbrl/design'
+
+;<UserMenu name={user.name} secondary={user.email} avatarUrl={user.avatarUrl} triggerLabel="Conta">
+  <DropdownMenuItem asChild>
+    <a href="#configuracoes/conta">Configurações</a>
+  </DropdownMenuItem>
+  <DropdownMenuItem onSelect={signOut}>Sair</DropdownMenuItem>
+</UserMenu>
+```
+
+## Props
+
+| Prop                             | Uso                                                                                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`, `secondary`, `avatarUrl` | Identidade; sem foto, mostra as iniciais.                                                                                                     |
+| `triggerLabel`                   | Nome acessível do avatar (padrão `Account` — localize).                                                                                       |
+| `trigger`                        | Gatilho próprio (ex.: botão largo do rodapé da barra com avatar, nome e chevron). Precisa repassar props e `ref` a um único elemento focável. |
+| `align`                          | Alinhamento do menu (padrão `end`).                                                                                                           |
+| `children`                       | As ações da conta; login, rotas e sair são do app.                                                                                            |
+
+O menu é não-modal (não trava a rolagem) e tem a largura `USER_MENU_WIDTH` (272px).
+`userMenuInitials(name, secondary)` devolve as mesmas iniciais do avatar.
+
+## DropdownMenuAccountHeader
+
+Para menus de conta compostos pelo app (por exemplo, com troca de contexto), comece com o mesmo
+cabeçalho e use a mesma largura:
+
+<Preview center>
+  <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <Button variant="outline">Menu composto</Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent className="w-68">
+      <DropdownMenuAccountHeader name="Ada Lovelace" secondary="ada@exemplo.com" avatarUrl={null} />
+      <DropdownMenuSeparator />
+      <DropdownMenuItem>Acme Ltda.</DropdownMenuItem>
+      <DropdownMenuItem>Pessoal</DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</Preview>
+
+```tsx
+import { DropdownMenuAccountHeader, USER_MENU_WIDTH } from '@cbrl/design'
+
+;<DropdownMenuContent className={USER_MENU_WIDTH}>
+  <DropdownMenuAccountHeader name={name} secondary={email} avatarUrl={avatarUrl} />
+  <DropdownMenuSeparator />…
+</DropdownMenuContent>
+```
+
+Passe `avatarUrl` (mesmo `null`) para mostrar o avatar ao lado da identidade.
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Passar identidade e itens; trocas de contexto entram no menu da conta, não na barra superior.
+  </Do>
+  <Dont>Montar outro avatar/cabeçalho ou definir outra largura para o menu da conta.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Sempre localize `triggerLabel`: o gatilho padrão só tem o avatar.
+- No celular o alvo cresce para 44px.
+- Itens de navegação usam `asChild` com `<a>`/`Link`.

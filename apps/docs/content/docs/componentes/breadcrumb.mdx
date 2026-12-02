@@ -1,0 +1,112 @@
+---
+title: Breadcrumb
+description: Trilha que mostra onde a página está na hierarquia e leva aos níveis acima.
+---
+
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@cbrl/design'
+import { Slash } from 'lucide-react'
+
+<Preview>
+  <Breadcrumb>
+    <BreadcrumbList>
+      <BreadcrumbItem>
+        <BreadcrumbLink href="#">Início</BreadcrumbLink>
+      </BreadcrumbItem>
+      <BreadcrumbSeparator />
+      <BreadcrumbItem>
+        <BreadcrumbLink href="#">Clientes</BreadcrumbLink>
+      </BreadcrumbItem>
+      <BreadcrumbSeparator />
+      <BreadcrumbItem>
+        <BreadcrumbPage>Ana Souza</BreadcrumbPage>
+      </BreadcrumbItem>
+    </BreadcrumbList>
+  </Breadcrumb>
+</Preview>
+
+```tsx
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@cbrl/design'
+
+;<Breadcrumb>
+  <BreadcrumbList>
+    <BreadcrumbItem>
+      <BreadcrumbLink asChild>
+        <Link href="/clientes">Clientes</Link>
+      </BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbPage>Ana Souza</BreadcrumbPage>
+    </BreadcrumbItem>
+  </BreadcrumbList>
+</Breadcrumb>
+```
+
+Use `asChild` em `BreadcrumbLink` para renderizar o `Link` do seu router.
+
+## Variantes
+
+Trilhas longas recolhem os níveis do meio com `BreadcrumbEllipsis`; o separador aceita outro ícone
+como filho.
+
+<Preview>
+  <Breadcrumb>
+    <BreadcrumbList>
+      <BreadcrumbItem>
+        <BreadcrumbLink href="#">Início</BreadcrumbLink>
+      </BreadcrumbItem>
+      <BreadcrumbSeparator>
+        <Slash />
+      </BreadcrumbSeparator>
+      <BreadcrumbItem>
+        <BreadcrumbEllipsis />
+      </BreadcrumbItem>
+      <BreadcrumbSeparator>
+        <Slash />
+      </BreadcrumbSeparator>
+      <BreadcrumbItem>
+        <BreadcrumbLink href="#">Unidades</BreadcrumbLink>
+      </BreadcrumbItem>
+      <BreadcrumbSeparator>
+        <Slash />
+      </BreadcrumbSeparator>
+      <BreadcrumbItem>
+        <BreadcrumbPage>Centro</BreadcrumbPage>
+      </BreadcrumbItem>
+    </BreadcrumbList>
+  </Breadcrumb>
+</Preview>
+
+## Estados
+
+- **Link:** níveis acima, com hover em `foreground`.
+- **Página atual:** `BreadcrumbPage`, sem link, com `aria-current="page"`.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Terminar a trilha na página atual com `BreadcrumbPage`.</Do>
+  <Dont>Usar breadcrumb em apps rasos de um nível — um botão voltar no header basta.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- `Breadcrumb` é um `<nav aria-label="breadcrumb">`; traduza passando `aria-label="Trilha"`.
+- Separadores e reticências são `aria-hidden`, então a trilha é lida só com os nomes.
+- `BreadcrumbEllipsis` é decorativo: se ele abre um menu com os níveis escondidos, envolva-o num
+  botão com `aria-label`.

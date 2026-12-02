@@ -1,0 +1,85 @@
+---
+title: ScrollArea
+description: Área com rolagem e barra de rolagem fina, consistente entre navegadores.
+---
+
+import { ScrollArea, ScrollBar, Separator } from '@cbrl/design'
+
+<Preview>
+  <ScrollArea className="h-56 w-56 rounded-md border">
+    <div className="p-4 text-sm">
+      <p className="mb-3 font-medium">Horários livres</p>
+      <p>09:00</p>
+      <Separator className="my-2" />
+      <p>09:30</p>
+      <Separator className="my-2" />
+      <p>10:00</p>
+      <Separator className="my-2" />
+      <p>10:30</p>
+      <Separator className="my-2" />
+      <p>11:00</p>
+      <Separator className="my-2" />
+      <p>11:30</p>
+      <Separator className="my-2" />
+      <p>14:00</p>
+      <Separator className="my-2" />
+      <p>14:30</p>
+      <Separator className="my-2" />
+      <p>15:00</p>
+    </div>
+  </ScrollArea>
+</Preview>
+
+```tsx
+import { ScrollArea } from '@cbrl/design'
+
+;<ScrollArea className="h-56 rounded-md border">
+  <div className="p-4">…</div>
+</ScrollArea>
+```
+
+Dê uma altura (ou largura) fixa ao `ScrollArea`; o conteúdo que passar dela rola.
+
+## Horizontal
+
+A barra vertical vem por padrão. Para rolar de lado, adicione `<ScrollBar orientation="horizontal" />`.
+
+<Preview>
+  <ScrollArea className="w-72 rounded-md border whitespace-nowrap">
+    <div className="flex w-max gap-3 p-4">
+      <div className="bg-muted flex h-20 w-32 items-center justify-center rounded-md text-sm">
+        Seg
+      </div>
+      <div className="bg-muted flex h-20 w-32 items-center justify-center rounded-md text-sm">
+        Ter
+      </div>
+      <div className="bg-muted flex h-20 w-32 items-center justify-center rounded-md text-sm">
+        Qua
+      </div>
+      <div className="bg-muted flex h-20 w-32 items-center justify-center rounded-md text-sm">
+        Qui
+      </div>
+      <div className="bg-muted flex h-20 w-32 items-center justify-center rounded-md text-sm">
+        Sex
+      </div>
+    </div>
+    <ScrollBar orientation="horizontal" />
+  </ScrollArea>
+</Preview>
+
+## Estados
+
+A barra aparece ao rolar ou passar o ponteiro e fica discreta no resto do tempo. O conteúdo rola
+normalmente com roda, toque e teclado.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Painéis de altura fixa: listas em popovers, barras laterais, faixas horizontais.</Do>
+  <Dont>Envolver a página inteira — a rolagem da página é do navegador (e do `AppShell`).</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- A rolagem continua nativa: teclado e leitores de tela funcionam como numa `div` com overflow.
+- Se a área tem conteúdo navegável só por rolagem, garanta que algo dentro dela receba foco.

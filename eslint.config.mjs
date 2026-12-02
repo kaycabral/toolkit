@@ -2,4 +2,4 @@
 // Each package runs `eslint .` with its own config.
 import baseConfig from '@cbrl/eslint-config'
 
-export default [...baseConfig, { ignores: ['.husky/**', 'packages/**'] }]
+export default [...baseConfig, { ignores: ['.husky/**', 'packages/**', 'apps/**'] }]

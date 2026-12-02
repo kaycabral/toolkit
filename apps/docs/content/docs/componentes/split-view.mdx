@@ -1,0 +1,57 @@
+---
+title: SplitView
+description: Conteúdo com painel direito redimensionável — SplitView e o chrome SidePanel.
+---
+
+import { SplitViewExample } from '@/components/examples/split-view'
+
+<SplitViewExample />
+
+```tsx
+import { SidePanel, SplitView } from '@cbrl/design'
+
+;<SplitView
+  open={panelOpen}
+  defaultPanelSize="35"
+  panel={
+    <SidePanel title="Índice" onClose={() => setPanelOpen(false)}>
+      …
+    </SidePanel>
+  }
+>
+  <Documento />
+</SplitView>
+```
+
+## SplitView
+
+Construído sobre o `resizable` (react-resizable-panels). Arraste a alça ou use as setas com ela em
+foco.
+
+| Prop                                               | Uso                                                                    |
+| -------------------------------------------------- | ---------------------------------------------------------------------- |
+| `panel`                                            | O painel direito, normalmente um `SidePanel`.                          |
+| `open`                                             | Mostra o painel (padrão `true`); fechado, o conteúdo ocupa tudo.       |
+| `defaultPanelSize`, `minPanelSize`, `maxPanelSize` | Números são pixels; strings são porcentagens (`'40'`, `'20'`, `'70'`). |
+| `handleLabel`                                      | Nome acessível da alça (padrão `Redimensionar painel`).                |
+
+O `SplitView` ocupa a altura do pai (`h-full`); dê altura ao contêiner.
+
+## SidePanel
+
+Cabeçalho de 48px (título, `actions` e o botão fechar quando há `onClose`) sobre um corpo rolável.
+`closeLabel` localiza o fechar (padrão `Fechar painel`).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Guardar `open` no estado do app e oferecer um jeito de reabrir o painel.</Do>
+  <Dont>
+    Estilizar a alça ou o cabeçalho do painel no app; se precisar de outra aparência, mude no DS.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- A alça é um `separator` focável com `aria-label` e suporte a setas.
+- `SidePanel` renderiza `<aside>`; o botão fechar tem rótulo próprio.

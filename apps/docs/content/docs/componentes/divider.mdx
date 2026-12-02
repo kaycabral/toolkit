@@ -1,0 +1,54 @@
+---
+title: Divider
+description: Linha horizontal com um rótulo centralizado, como o "ou" entre opções de login.
+---
+
+import { Button, Divider } from '@cbrl/design'
+
+<Preview>
+  <div className="flex w-72 flex-col gap-4">
+    <Button variant="outline">Continuar com Google</Button>
+    <Divider>ou</Divider>
+    <Button>Entrar com e-mail</Button>
+  </div>
+</Preview>
+
+```tsx
+import { Divider } from '@cbrl/design'
+
+;<Divider>ou</Divider>
+```
+
+## Variantes
+
+Sem filhos, o Divider vira uma linha simples de ponta a ponta.
+
+<Preview>
+  <div className="w-72">
+    <Divider />
+  </div>
+</Preview>
+
+O rótulo é renderizado em caixa alta e `muted-foreground`.
+
+## Estados
+
+Divider é estático, sem estados.
+
+## Divider ou Separator?
+
+| Use         | Quando                                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------- |
+| `Divider`   | Há um rótulo no meio ("ou", "hoje") separando dois blocos.                                                    |
+| `Separator` | Só uma linha, horizontal ou vertical (toolbars, menus, listas). Ver [Separator](/docs/componentes/separator). |
+
+## Faça e evite
+
+<DoDont>
+  <Do>Rótulos de uma palavra ("ou", "hoje", "ontem").</Do>
+  <Dont>Usar Divider como título de seção — para isso use Typography `section`.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Renderiza `role="separator"` com `aria-orientation="horizontal"`, e o rótulo é lido normalmente.

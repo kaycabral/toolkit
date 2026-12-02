@@ -1,0 +1,96 @@
+---
+title: Tabs
+description: Alterna entre visões de um mesmo conteúdo sem sair da página.
+---
+
+import { Tabs, TabsContent, TabsCount, TabsList, TabsTrigger } from '@cbrl/design'
+
+<Preview>
+  <Tabs defaultValue="agenda" className="w-80">
+    <TabsList>
+      <TabsTrigger value="agenda">Agenda</TabsTrigger>
+      <TabsTrigger value="clientes">Clientes</TabsTrigger>
+      <TabsTrigger value="relatorios">Relatórios</TabsTrigger>
+    </TabsList>
+    <TabsContent value="agenda">8 horários marcados hoje.</TabsContent>
+    <TabsContent value="clientes">128 clientes ativos.</TabsContent>
+    <TabsContent value="relatorios">Faturamento do mês.</TabsContent>
+  </Tabs>
+</Preview>
+
+```tsx
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@cbrl/design'
+
+;<Tabs defaultValue="agenda">
+  <TabsList>
+    <TabsTrigger value="agenda">Agenda</TabsTrigger>
+    <TabsTrigger value="clientes">Clientes</TabsTrigger>
+  </TabsList>
+  <TabsContent value="agenda">…</TabsContent>
+  <TabsContent value="clientes">…</TabsContent>
+</Tabs>
+```
+
+## Variantes
+
+<Preview stack>
+  <Tabs defaultValue="todas">
+    <TabsList variant="line">
+      <TabsTrigger value="todas">
+        Todas <TabsCount>24</TabsCount>
+      </TabsTrigger>
+      <TabsTrigger value="abertas">
+        Abertas <TabsCount>6</TabsCount>
+      </TabsTrigger>
+      <TabsTrigger value="atrasadas">
+        Atrasadas <TabsCount tone="destructive">2</TabsCount>
+      </TabsTrigger>
+      <TabsTrigger value="concluidas">Concluídas</TabsTrigger>
+    </TabsList>
+  </Tabs>
+</Preview>
+
+| Variante  | Quando usar                                                                 |
+| --------- | --------------------------------------------------------------------------- |
+| `default` | Pílula segmentada sobre trilho `muted` — poucas opções curtas.              |
+| `line`    | Abas sublinhadas em largura total — seções com contagens ou rótulos longos. |
+
+`TabsCount` mostra quantos itens há na aba; `tone="destructive"` sinaliza o que pede atenção.
+
+## Rolagem
+
+Por padrão (`scrollable`), o `TabsList` nunca esconde a aba ativa: rola de lado sem barra, esmaece
+só as bordas que escondem abas e traz a ativa para a vista ao montar, redimensionar e trocar.
+`scrollable={false}` volta a uma lista simples, sem rolagem.
+
+## Estados
+
+<Preview>
+  <Tabs defaultValue="a">
+    <TabsList>
+      <TabsTrigger value="a">Ativa</TabsTrigger>
+      <TabsTrigger value="b">Inativa</TabsTrigger>
+      <TabsTrigger value="c" disabled>
+        Desabilitada
+      </TabsTrigger>
+    </TabsList>
+  </Tabs>
+</Preview>
+
+Foco por teclado mostra o anel em `default` e um sublinhado discreto em `line`. Para controlar a
+aba (ex.: sincronizar com a URL), use `value` + `onValueChange` em `Tabs`.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Abas para visões irmãs do mesmo conteúdo (Todas / Abertas / Concluídas).</Do>
+  <Dont>
+    Usar abas como navegação principal entre páginas ou como passos de um fluxo — para isso há
+    [Stepper](/docs/componentes/stepper).
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Construído sobre Radix Tabs: `role="tablist"`/`tab`/`tabpanel` e navegação com as setas.
+- `TabsCount` é texto puro, então a aba é lida como "Atrasadas 2".

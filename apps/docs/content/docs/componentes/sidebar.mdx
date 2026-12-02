@@ -1,0 +1,152 @@
+---
+title: Sidebar
+description: Primitivos da barra lateral para shells sob medida — provider, grupos, menus e submenus.
+---
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSkeleton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarProvider,
+} from '@cbrl/design'
+import { FolderKanban, Inbox, LayoutDashboard } from 'lucide-react'
+
+<div className="not-prose border-border-subtle relative my-6 h-[420px] overflow-hidden rounded-xl border">
+  <SidebarProvider>
+    <Sidebar collapsible="none">
+      <SidebarHeader>
+        <span className="px-2 py-1.5 text-base font-semibold">Acme</span>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Geral</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton isActive>
+                  <LayoutDashboard />
+                  <span>Painel</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton>
+                  <Inbox />
+                  <span>Caixa de entrada</span>
+                </SidebarMenuButton>
+                <SidebarMenuBadge>4</SidebarMenuBadge>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton>
+                  <FolderKanban />
+                  <span>Projetos</span>
+                </SidebarMenuButton>
+                <SidebarMenuSub>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton isActive>Reforma</SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton>Mudança</SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                </SidebarMenuSub>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuSkeleton showIcon />
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter>
+        <span className="text-muted-foreground px-2 text-xs">v1.0.0</span>
+      </SidebarFooter>
+    </Sidebar>
+    <SidebarInset>
+      <p className="text-ui text-muted-foreground p-6">Conteúdo</p>
+    </SidebarInset>
+  </SidebarProvider>
+</div>
+
+O exemplo usa `collapsible="none"` para caber na moldura; os modos `offcanvas` e `icon` usam
+posicionamento `fixed` sobre a viewport.
+
+```tsx
+<SidebarProvider>
+  <Sidebar>
+    <SidebarHeader>…</SidebarHeader>
+    <SidebarContent>
+      <SidebarGroup>
+        <SidebarGroupLabel>Geral</SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={active}>
+                <Link href="/painel">
+                  <LayoutDashboard />
+                  <span>Painel</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    </SidebarContent>
+    <SidebarFooter>…</SidebarFooter>
+    <SidebarRail />
+  </Sidebar>
+  <SidebarInset>{children}</SidebarInset>
+</SidebarProvider>
+```
+
+<Callout type="warn">
+  Quase sempre você quer o [`AppShell`](/docs/componentes/app-shell), que já monta tudo isto. Use os
+  primitivos só para um shell realmente diferente.
+</Callout>
+
+## Peças
+
+| Componente                                                                       | Papel                                                                                                                                 |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `SidebarProvider`                                                                | Estado aberto/fechado (`defaultOpen`, `open`, `onOpenChange`), atalho `⌘/Ctrl+B`.                                                     |
+| `Sidebar`                                                                        | `side` (`left`/`right`), `variant` (`sidebar`/`floating`/`inset`), `collapsible` (`offcanvas`/`icon`/`none`). No celular vira gaveta. |
+| `SidebarHeader` / `SidebarContent` / `SidebarFooter`                             | Topo, área rolável e rodapé.                                                                                                          |
+| `SidebarGroup`, `SidebarGroupLabel`, `SidebarGroupAction`, `SidebarGroupContent` | Bloco titulado com ação opcional.                                                                                                     |
+| `SidebarMenu`, `SidebarMenuItem`, `SidebarMenuButton`                            | Lista de navegação; o botão aceita `asChild`, `isActive` e `tooltip`.                                                                 |
+| `SidebarMenuAction`, `SidebarMenuBadge`                                          | Ação (`showOnHover`) e contador à direita de um item.                                                                                 |
+| `SidebarMenuSub`, `SidebarMenuSubItem`, `SidebarMenuSubButton`                   | Submenu (`size` `sm`/`md`, `isActive`).                                                                                               |
+| `SidebarMenuSkeleton`                                                            | Placeholder de carregamento (`showIcon`).                                                                                             |
+| `SidebarInput`, `SidebarSeparator`                                               | Campo e divisor no estilo da barra.                                                                                                   |
+| `SidebarTrigger`, `SidebarRail`                                                  | Botão de alternar e a borda clicável.                                                                                                 |
+| `SidebarInset`                                                                   | O conteúdo ao lado da barra.                                                                                                          |
+| `useSidebar()`                                                                   | `{ state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar }`.                                                       |
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Compor com os primitivos e marcar o item atual com `isActive` (use
+    [`isNavItemActive`](/docs/componentes/utilitarios)).
+  </Do>
+  <Dont>
+    Mudar cores, larguras ou alturas de linha via `className`. Os tamanhos seguem o app Claude e são
+    do DS — ajuste lá.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Envolva os grupos de navegação num `<nav aria-label>` (o `AppShell` já faz isso).
+- `isActive` define `data-active`; para leitores de tela, passe `aria-current="page"` no link.
+- Com `collapsible="icon"`, dê `tooltip` a cada `SidebarMenuButton`: o rótulo some no trilho.

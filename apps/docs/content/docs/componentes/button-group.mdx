@@ -1,0 +1,86 @@
+---
+title: ButtonGroup
+description: Agrupa botões relacionados numa única peça, com texto e separadores.
+---
+
+import { Button, ButtonGroup, ButtonGroupSeparator, ButtonGroupText, Input } from '@cbrl/design'
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+
+<Preview>
+  <ButtonGroup aria-label="Navegação">
+    <Button variant="outline" size="icon" aria-label="Anterior">
+      <ChevronLeft />
+    </Button>
+    <Button variant="outline">Hoje</Button>
+    <Button variant="outline" size="icon" aria-label="Próximo">
+      <ChevronRight />
+    </Button>
+  </ButtonGroup>
+</Preview>
+
+```tsx
+import { Button, ButtonGroup } from '@cbrl/design'
+
+;<ButtonGroup aria-label="Navegação">
+  <Button variant="outline" size="icon" aria-label="Anterior">
+    <ChevronLeft />
+  </Button>
+  <Button variant="outline">Hoje</Button>
+  <Button variant="outline" size="icon" aria-label="Próximo">
+    <ChevronRight />
+  </Button>
+</ButtonGroup>
+```
+
+Os botões encostam e dividem as bordas; os cantos arredondados ficam só nas pontas.
+
+## Orientação
+
+<Preview>
+  <ButtonGroup orientation="vertical" aria-label="Zoom">
+    <Button variant="outline">Aumentar</Button>
+    <Button variant="outline">Diminuir</Button>
+  </ButtonGroup>
+</Preview>
+
+`orientation`: `horizontal` (padrão) ou `vertical`. As classes ficam disponíveis em
+`buttonGroupVariants` para quem precisar compor.
+
+## Com texto e separador
+
+<Preview stack>
+  <ButtonGroup>
+    <ButtonGroupText>https://</ButtonGroupText>
+    <Input className="w-48" placeholder="meusite.com" aria-label="Site" />
+  </ButtonGroup>
+  <ButtonGroup>
+    <Button variant="secondary">Salvar</Button>
+    <ButtonGroupSeparator />
+    <Button variant="secondary" size="icon" aria-label="Mais opções">
+      <ChevronDown />
+    </Button>
+  </ButtonGroup>
+</Preview>
+
+`ButtonGroupText` mostra um rótulo fixo (aceita `asChild`); `ButtonGroupSeparator` divide botões
+sem borda própria (`secondary`, `ghost`).
+
+## Estados
+
+Cada botão mantém seus estados (`disabled`, foco, `aria-expanded`); o anel de foco fica por cima
+dos vizinhos.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Agrupe ações do mesmo objeto (anterior/hoje/próximo, salvar/mais opções).</Do>
+  <Dont>
+    Misturar variantes diferentes no mesmo grupo ou usar como seletor — para isso há
+    `SegmentedControl`.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O grupo tem `role="group"`; dê `aria-label` quando o contexto não for óbvio.
+- Botões só com ícone precisam de `aria-label`.

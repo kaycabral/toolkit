@@ -1,0 +1,94 @@
+---
+title: Badge
+description: Rótulo curto para status, categoria ou contagem ao lado de um conteúdo.
+---
+
+import { Badge } from '@cbrl/design'
+import { Check, Clock } from 'lucide-react'
+
+<Preview>
+  <Badge>Novo</Badge>
+  <Badge tone="success">Pago</Badge>
+  <Badge tone="warning">Pendente</Badge>
+</Preview>
+
+```tsx
+import { Badge } from '@cbrl/design'
+
+<Badge>Novo</Badge>
+<Badge tone="success">Pago</Badge>
+```
+
+## Variantes
+
+<Preview>
+  <Badge>Default</Badge>
+  <Badge variant="secondary">Secondary</Badge>
+  <Badge variant="outline">Outline</Badge>
+  <Badge variant="ghost">Ghost</Badge>
+  <Badge variant="destructive">Destructive</Badge>
+  <Badge variant="link">Link</Badge>
+</Preview>
+
+| Variante      | Quando usar                                                    |
+| ------------- | -------------------------------------------------------------- |
+| `default`     | Destaque máximo (ex.: "Novo"). Use com parcimônia.             |
+| `secondary`   | Categoria ou atributo neutro.                                  |
+| `outline`     | Etiqueta discreta em listas densas.                            |
+| `ghost`       | Sem fundo até o hover — filtros e chips leves.                 |
+| `destructive` | Erro ou bloqueio, com tinta suave.                             |
+| `link`        | Badge clicável que se comporta como link, com `--interactive`. |
+
+`success`, `warning` e `info` também existem como `variant`, com a mesma cor dos tons abaixo.
+
+## Tons
+
+Para **status**, prefira `tone`: ele usa os tokens semânticos e vence as cores da `variant`.
+
+<Preview>
+  <Badge tone="neutral">Rascunho</Badge>
+  <Badge tone="info">Agendado</Badge>
+  <Badge tone="success">Concluído</Badge>
+  <Badge tone="warning">Atrasado</Badge>
+  <Badge tone="destructive">Cancelado</Badge>
+</Preview>
+
+Os mesmos tons existem em [StatusDot](/docs/componentes/status-dot) e [Banner](/docs/componentes/banner), então um status lê igual em qualquer lugar.
+
+## Com ícone
+
+<Preview>
+  <Badge tone="success">
+    <Check data-icon="inline-start" />
+    Confirmado
+  </Badge>
+  <Badge tone="warning">
+    <Clock data-icon="inline-start" />
+    Em 15 min
+  </Badge>
+</Preview>
+
+## Estados
+
+<Preview>
+  <Badge variant="outline" aria-invalid>
+    Inválido
+  </Badge>
+  <Badge asChild variant="secondary">
+    <a href="#estados">Como link</a>
+  </Badge>
+</Preview>
+
+Com `asChild` o badge renderiza um `<a>` e ganha hover; `aria-invalid` pinta a borda de `--destructive`.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Textos de uma ou duas palavras, com `tone` para indicar status.</Do>
+  <Dont>Usar badge como botão de ação ou colocar frases inteiras dentro dele.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- A cor nunca é o único sinal: o texto do badge precisa dizer o status ("Pago", não só verde).
+- Badges clicáveis devem usar `asChild` com `<a>` ou `<button>` reais para entrar na ordem de foco.

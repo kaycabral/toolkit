@@ -1,0 +1,58 @@
+---
+title: SettingRow
+description: Linha de configuração com rótulo à esquerda e controle à direita, empilhada em SettingRowGroup.
+---
+
+import { Input, SettingRow, SettingRowGroup, Switch } from '@cbrl/design'
+
+<Preview stack>
+  <SettingRowGroup className="w-full">
+    <SettingRow title="Nome da empresa" htmlFor="row-company">
+      <Input id="row-company" defaultValue="Acme Ltda." />
+    </SettingRow>
+    <SettingRow
+      title="Resumo semanal"
+      description="Um e-mail toda segunda com o que mudou."
+      htmlFor="row-weekly"
+    >
+      <Switch id="row-weekly" defaultChecked />
+    </SettingRow>
+  </SettingRowGroup>
+</Preview>
+
+```tsx
+import { SettingRow, SettingRowGroup } from '@cbrl/design'
+
+;<SettingRowGroup>
+  <SettingRow title="Resumo semanal" description="…" htmlFor="weekly">
+    <Switch id="weekly" />
+  </SettingRow>
+</SettingRowGroup>
+```
+
+## Props
+
+**SettingRow** — `title`, `description` opcional, `htmlFor` (o título vira `<label>` do controle de
+mesmo `id`) e o controle como `children`. Abaixo de `sm`, o controle desce para baixo do rótulo.
+
+**SettingRowGroup** — empilha as linhas com divisor entre elas (sem borda antes da primeira).
+
+<Callout>
+  Dentro do [`SettingsDialog`](/docs/componentes/settings-dialog), prefira `SettingsGroup` e
+  `SettingsItem`, que viram cartões e linhas nativas no celular. `SettingRow` é para páginas de
+  configuração fora do diálogo.
+</Callout>
+
+## Faça e evite
+
+<DoDont>
+  <Do>Usar `htmlFor` + `id` em toda linha com controle de formulário.</Do>
+  <Dont>
+    Recriar a linha com `flex justify-between` e outro padding, ou desenhar divisores à mão.
+  </Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Com `htmlFor`, clicar no título foca o controle e o leitor anuncia o nome.
+- A descrição não é ligada automaticamente: para anunciá-la, use `aria-describedby` no controle.

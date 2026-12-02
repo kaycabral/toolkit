@@ -1,0 +1,106 @@
+---
+title: Contribuição
+description: Como adicionar ou mudar um componente do @cbrl/design.
+---
+
+O DS vive em `packages/design` no monorepo `toolkit` (pnpm + turbo). Toda lacuna encontrada num app
+vira contribuição aqui — nunca um override no app.
+
+<Steps>
+<Step>
+
+### Crie o componente
+
+Componentes novos partem do shadcn CLI e importam primitivos Radix de `radix-ui`. Arquivo em
+`packages/design/src/components/<nome>.tsx`:
+
+- módulos com hooks/eventos começam com `'use client'` (o `check:package` garante que a diretiva
+  sobrevive no `dist/`);
+- `data-slot="<nome>"` no elemento raiz (é contrato público);
+- variantes com `cva`, cores só por tokens semânticos;
+- textos padrão em pt-BR, sempre sobrescrevíveis por prop (`labels`).
+
+</Step>
+<Step>
+
+### Exporte
+
+Adicione os exports em `packages/design/src/index.ts`. O snapshot de superfície
+(`index.test.ts`) falha de propósito — atualize-o conscientemente.
+
+</Step>
+<Step>
+
+### Teste e acessibilidade
+
+Cada componente tem um teste de render e um check de axe:
+
+```tsx
+import { expectNoA11yViolations } from '@cbrl/testing/a11y'
+
+it('has no a11y violations', async () => {
+  const { container } = render(<Novo />)
+  await expectNoA11yViolations(container)
+})
+```
+
+Teste comportamento por papel e nome acessível (`getByRole`), teclado (Tab, setas, Esc) e estados
+(`disabled`, `aria-invalid`, `aria-expanded`).
+
+</Step>
+<Step>
+
+### Cobertura
+
+`pnpm --filter @cbrl/design test` roda com cobertura e thresholds altos (≈99% de linhas) com
+`autoUpdate` — a cobertura só sobe. Código novo sem teste derruba o CI.
+
+</Step>
+<Step>
+
+### Documente
+
+Adicione uma página em `apps/docs/content/docs/componentes/<nome>.mdx` com exemplo ao vivo,
+variantes, estados, faça/evite e acessibilidade, e uma seção curta no `packages/design/README.md`.
+
+</Step>
+<Step>
+
+### Changeset
+
+```bash
+pnpm changeset
+```
+
+Escolha `@cbrl/design` e o tipo: `patch` para correções, `minor` para componentes/props novos
+**e** para mudanças que quebram enquanto o pacote está em `0.x`. Escreva o resumo em inglês,
+orientado a quem consome.
+
+</Step>
+<Step>
+
+### PR e release
+
+PR com Conventional Commits (`feat(design): add Stepper`). Com o CI verde e o merge na `main`, o
+workflow **Release** (changesets) abre o PR `chore(release): version packages`; ao mergeá-lo, o
+pacote é publicado no npm via OIDC. Depois, bumpe os apps (veja o
+[guia de migração](/docs/guias/migracao)).
+
+</Step>
+</Steps>
+
+## Checklist do PR
+
+- [ ] Só tokens semânticos (o próprio DS desliga `cbrl/no-design-drift`, mas vale a regra).
+- [ ] Teste de render + axe; teclado coberto.
+- [ ] Export na raiz + snapshot atualizado.
+- [ ] Página no site de docs.
+- [ ] Changeset.
+- [ ] Light e dark conferidos; celular conferido.
+
+## Rodando este site
+
+```bash
+pnpm install
+pnpm --filter @cbrl/docs dev
+```

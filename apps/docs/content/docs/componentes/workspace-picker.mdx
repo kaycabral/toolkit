@@ -1,0 +1,51 @@
+---
+title: WorkspacePicker
+description: Escolha da organização no primeiro acesso — marca, título grande e um cartão de opções.
+---
+
+import { WorkspacePickerExample } from '@/components/examples/workspace-picker'
+
+<WorkspacePickerExample />
+
+No app ele ocupa a tela inteira (`min-h-dvh`), respeitando as safe areas; aqui está recortado numa
+moldura.
+
+```tsx
+import { WorkspacePicker } from '@cbrl/design'
+
+;<WorkspacePicker
+  brand={<Logo />}
+  title="Escolha uma organização"
+  items={[
+    { id: 'pessoal', name: 'Ada Lovelace', kind: 'Pessoal', icon: User },
+    { id: 'acme', name: 'Acme Ltda.', kind: 'Equipe', icon: Building2 },
+  ]}
+  onSelect={(id) => selectWorkspace(id)}
+  footer={<Link href="/login">Usar outro e-mail</Link>}
+/>
+```
+
+## Props
+
+| Prop       | Uso                                                                    |
+| ---------- | ---------------------------------------------------------------------- |
+| `brand`    | Logo ou nome do produto no topo.                                       |
+| `title`    | Título grande.                                                         |
+| `items`    | `{ id, name, kind?, icon? }[]`; `kind` é a linha pequena sobre o nome. |
+| `onSelect` | Recebe o `id` escolhido; o que a escolha faz é do app.                 |
+| `footer`   | Link no rodapé.                                                        |
+
+Depois do primeiro acesso, a troca de organização vive no menu da conta e em `workspaces` do
+[`SettingsDialog`](/docs/componentes/settings-dialog).
+
+## Faça e evite
+
+<DoDont>
+  <Do>Passar os itens já filtrados pelo que a pessoa pode acessar.</Do>
+  <Dont>Recriar a tela com outro cartão, outros tamanhos de linha ou outra tipografia.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O título é o `<h1>` da tela; cada opção é um `<button>` com o nome e o tipo como texto.
+- Ícones são decorativos (`aria-hidden`).

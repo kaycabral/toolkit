@@ -1,0 +1,59 @@
+---
+title: CreateTiles
+description: Grade "Crie algo novo" de blocos coloridos com ícone, rótulo e selo opcional.
+---
+
+import { CreateTile, CreateTiles } from '@cbrl/design'
+import { FileText, Presentation, Sheet, Sparkles } from 'lucide-react'
+
+<Preview stack>
+  <CreateTiles label="Crie algo novo" className="w-full">
+    <CreateTile icon={<FileText />} label="Documento" color="#1d4ed8" />
+    <CreateTile icon={<Sheet />} label="Planilha" color="#15803d" badge="Beta" />
+    <CreateTile icon={<Presentation />} label="Apresentação" color="#c2410c" />
+    <CreateTile icon={<Sparkles />} label="Em branco" />
+  </CreateTiles>
+</Preview>
+
+```tsx
+import { CreateTile, CreateTiles } from '@cbrl/design'
+
+;<CreateTiles label="Crie algo novo">
+  <CreateTile icon={<FileText />} label="Documento" color="#1d4ed8" onClick={newDoc} />
+  <CreateTile
+    icon={<Sheet />}
+    label="Planilha"
+    badge="Beta"
+    render={(c) => <Link href="/planilhas/nova">{c}</Link>}
+  />
+</CreateTiles>
+```
+
+## Props
+
+**CreateTiles** — `label` (título da grade) e os `CreateTile` como filhos. A grade se ajusta sozinha
+(colunas de no mínimo 7,5rem).
+
+**CreateTile**
+
+| Prop     | Uso                                                                      |
+| -------- | ------------------------------------------------------------------------ |
+| `icon`   | Ícone central.                                                           |
+| `label`  | Texto sob o bloco.                                                       |
+| `badge`  | Selo no canto ("Beta").                                                  |
+| `color`  | Fundo do bloco (qualquer cor CSS). Sem ela, usa a superfície `sunken`.   |
+| `render` | Envolve o conteúdo no link do app; sem ele, é um `<button>` (`onClick`). |
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Usar `color` para a identidade de cada tipo — é dado, não estilo — e `render` para navegar.
+  </Do>
+  <Dont>Mudar raio, proporção ou tamanho do ícone via `className`.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- A grade é uma lista (`ul`/`li`) sob um `<h2>` quando há `label`.
+- O rótulo visível é o nome acessível; garanta contraste do ícone sobre `color`.

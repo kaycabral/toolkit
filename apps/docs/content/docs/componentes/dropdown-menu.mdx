@@ -1,0 +1,165 @@
+---
+title: DropdownMenu
+description: Menu de ações ou opções aberto a partir de um trigger.
+---
+
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '@cbrl/design'
+import { Archive, Copy, MoreHorizontal, Pencil, Plus, Share2, Trash2 } from 'lucide-react'
+import { DropdownMenuDrillExample } from '@/components/examples/dropdown-menu'
+
+<Preview>
+  <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <Button variant="ghost" size="icon" aria-label="Mais opções">
+        <MoreHorizontal />
+      </Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent className="w-52">
+      <DropdownMenuItem>
+        <Pencil />
+        Editar
+        <DropdownMenuShortcut>⌘E</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem>
+        <Copy />
+        Duplicar
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem variant="destructive">
+        <Trash2 />
+        Excluir
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</Preview>
+
+```tsx
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@cbrl/design'
+
+;<DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="ghost" size="icon" aria-label="Mais opções">
+      <MoreHorizontal />
+    </Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent>
+    <DropdownMenuItem onSelect={edit}>
+      <Pencil />
+      Editar
+    </DropdownMenuItem>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem variant="destructive" onSelect={remove}>
+      <Trash2 />
+      Excluir
+    </DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+
+## Variantes do item
+
+<Preview>
+  <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <Button variant="outline">Negócios</Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent className="w-56">
+      <DropdownMenuLabel>Seus negócios</DropdownMenuLabel>
+      <DropdownMenuGroup>
+        <DropdownMenuItem>Barbearia Centro</DropdownMenuItem>
+        <DropdownMenuItem>Studio Sul</DropdownMenuItem>
+      </DropdownMenuGroup>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem variant="highlight">
+        <Plus />
+        Novo negócio…
+      </DropdownMenuItem>
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
+          <Share2 />
+          Compartilhar
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          <DropdownMenuItem>Copiar link</DropdownMenuItem>
+          <DropdownMenuItem>WhatsApp</DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
+      <DropdownMenuItem disabled>
+        <Archive />
+        Arquivar
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</Preview>
+
+| `variant`     | Quando usar                                                  |
+| ------------- | ------------------------------------------------------------ |
+| `default`     | Ações comuns.                                                |
+| `destructive` | Excluir, remover, sair — sempre separado por um separador.   |
+| `highlight`   | A ação de criação do menu ("Novo negócio…"), como no Notion. |
+
+`inset` alinha itens sem ícone com os que têm. Também há `DropdownMenuCheckboxItem`,
+`DropdownMenuRadioGroup`/`DropdownMenuRadioItem`, `DropdownMenuLabel`, `DropdownMenuShortcut` e
+submenus com `DropdownMenuSub`.
+
+## Drill
+
+`DropdownMenuDrill` é uma escolha dentro do menu, como o "Ordenar por / Mais recentes ›" do app do
+Claude: a linha mostra o rótulo sobre o valor atual e, ao selecionar, as opções ocupam o menu
+inteiro sob um cabeçalho que volta. Deve ser filho direto de `DropdownMenuContent`.
+
+<Preview>
+  <DropdownMenuDrillExample />
+</Preview>
+
+```tsx
+<DropdownMenuContent>
+  <DropdownMenuDrill label="Ordenar por" value={SORTS[sort]}>
+    <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+      <DropdownMenuRadioItem value="recent">Mais recentes</DropdownMenuRadioItem>
+      <DropdownMenuRadioItem value="name">Nome</DropdownMenuRadioItem>
+    </DropdownMenuRadioGroup>
+  </DropdownMenuDrill>
+</DropdownMenuContent>
+```
+
+Prefira o drill a um submenu lateral: funciona igual no celular, onde submenus não cabem.
+
+## Estados
+
+- **Foco/hover:** fundo `--accent` no item.
+- **Desabilitado:** `disabled` deixa o item apagado e fora da navegação.
+- **Celular:** o menu ganha linhas maiores, próprias para toque.
+- Ao fechar, um drill aberto recolhe e o foco volta ao trigger.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Agrupar com separadores e deixar a ação destrutiva por último.</Do>
+  <Dont>Esconder a ação principal da tela dentro do menu ⋯.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Construído sobre Radix: setas navegam, `Enter` seleciona, digitar pula para o item, `Esc` fecha.
+- Triggers só com ícone (⋯) precisam de `aria-label`.
+- `DropdownMenuShortcut` é só uma dica visual; o atalho precisa existir de fato no app.

@@ -1,0 +1,52 @@
+---
+title: Switch
+description: Liga ou desliga uma configuração com efeito imediato.
+---
+
+import { Label, Switch } from '@cbrl/design'
+
+<Preview>
+  <div className="flex items-center gap-2">
+    <Switch id="sw-modo" defaultChecked />
+    <Label htmlFor="sw-modo">Notificações</Label>
+  </div>
+</Preview>
+
+```tsx
+import { Label, Switch } from '@cbrl/design'
+
+<Switch id="notificacoes" defaultChecked />
+<Label htmlFor="notificacoes">Notificações</Label>
+```
+
+Baseado no Radix Switch: `checked` + `onCheckedChange` ou `defaultChecked`.
+
+## Tamanhos
+
+<Preview>
+  <Switch size="sm" aria-label="Pequeno" defaultChecked />
+  <Switch aria-label="Padrão" defaultChecked />
+</Preview>
+
+`size`: `sm` para listas densas e menus; `default` no resto.
+
+## Estados
+
+<Preview>
+  <Switch aria-label="Desligado" />
+  <Switch aria-label="Ligado" defaultChecked />
+  <Switch aria-label="Desabilitado" disabled />
+  <Switch aria-label="Ligado desabilitado" disabled defaultChecked />
+</Preview>
+
+## Faça e evite
+
+<DoDont>
+  <Do>Use para preferências que valem na hora, sem botão "Salvar".</Do>
+  <Dont>Usar switch dentro de formulário que só aplica ao enviar — aí é `Checkbox`.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Exposto como `role="switch"` com `aria-checked`; `Space` e `Enter` alternam.
+- Precisa de label; o texto descreve a configuração, não o estado ("Notificações", não "Ligado").

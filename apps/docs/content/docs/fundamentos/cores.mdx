@@ -1,0 +1,132 @@
+---
+title: Cores
+description: Tokens semânticos de cor em light e dark, e quando usar cada um.
+---
+
+Toda cor no app vem de um **token semântico**. Os valores abaixo são lidos do `tokens.css`
+publicado pelo próprio `@cbrl/design`, então esta página nunca diverge do pacote. Cada token vira
+uma utility do Tailwind: `--card` → `bg-card`, `--muted-foreground` → `text-muted-foreground`.
+
+<Callout title="Três cores que parecem iguais, mas não são">
+  **`--interactive`** é o azul de interação — foco, seleção, check, "hoje", links. É o mesmo em
+  todos os apps. **`--primary`** é a ação principal (o botão `default`): neutra por padrão, quase
+  preta no light e quase branca no dark. **`--brand`** é a marca do app — logo, botão de enviar,
+  detalhes de identidade — e é o único token que cada app redefine.
+</Callout>
+
+## Superfícies
+
+Medidas do claude.ai: página cinza suave, cards e popups brancos e a sidebar um tom abaixo da
+página, para o shell ler como moldura.
+
+<ColorTokens
+  tokens={[
+    { name: 'background', note: 'Fundo da página.' },
+    { name: 'foreground', note: 'Texto padrão.' },
+    { name: 'card', note: 'Cards e superfícies elevadas sobre a página.' },
+    { name: 'card-foreground' },
+    { name: 'popover', note: 'Menus, popovers, composer. No dark, mais claro que o card.' },
+    { name: 'popover-foreground' },
+    { name: 'sunken', note: 'Tom mais fundo: telas de lista no celular.' },
+    { name: 'sheet', note: 'Sheets no celular (configurações, criar).' },
+    { name: 'sheet-raised', note: 'Cards sobre um sheet.' },
+    { name: 'sidebar', note: 'Moldura do app shell.' },
+    { name: 'sidebar-foreground' },
+    { name: 'sidebar-accent', note: 'Item ativo / hover na sidebar.' },
+  ]}
+/>
+
+## Ação e interação
+
+<ColorTokens
+  tokens={[
+    { name: 'primary', note: 'Ação principal (Button default). Neutra.' },
+    { name: 'primary-foreground' },
+    { name: 'interactive', note: 'Foco, seleção, check, "hoje", links. Igual em todo app.' },
+    { name: 'interactive-hover' },
+    { name: 'interactive-foreground' },
+    { name: 'ring', note: 'Anel de foco — o mesmo azul de --interactive.' },
+    { name: 'brand', note: 'Marca do app (logo, enviar). Redefinido por app.' },
+    { name: 'brand-foreground' },
+    { name: 'secondary', note: 'Botões e chips de apoio.' },
+    { name: 'secondary-foreground' },
+    { name: 'accent', note: 'Hover de itens de menu e listas.' },
+    { name: 'accent-foreground' },
+    { name: 'muted', note: 'Fundos discretos (skeleton, trilhos).' },
+    { name: 'muted-foreground', note: 'Texto secundário, descrições, metadados.' },
+  ]}
+/>
+
+## Linhas e controles
+
+<ColorTokens
+  tokens={[
+    { name: 'border', note: 'Divisores e contornos.' },
+    { name: 'border-subtle', note: 'Hairline em volta de superfícies elevadas.' },
+    { name: 'input', note: 'Borda de campos de texto.' },
+    { name: 'segmented-track', note: 'Trilho do SegmentedControl.' },
+    { name: 'segmented-thumb', note: 'Polegar do SegmentedControl.' },
+  ]}
+/>
+
+## Status e finanças
+
+Contraste verificado para WCAG AA (≥ 4.5:1) em cada par com foreground. Os `*-muted` são
+preenchimentos suaves para banners e badges, lidos com `*-muted-foreground`.
+
+<ColorTokens
+  tokens={[
+    { name: 'destructive', note: 'Excluir, erro de validação.' },
+    { name: 'success' },
+    { name: 'success-muted' },
+    { name: 'success-muted-foreground' },
+    { name: 'warning' },
+    { name: 'warning-muted' },
+    { name: 'warning-muted-foreground' },
+    { name: 'info' },
+    { name: 'info-muted' },
+    { name: 'info-muted-foreground' },
+    { name: 'positive', note: 'Valor positivo (receita, alta).' },
+    { name: 'negative', note: 'Valor negativo (despesa, queda).' },
+    { name: 'wa', note: 'Verde WhatsApp — funcional, só em CTAs de contato.' },
+  ]}
+/>
+
+## Gráficos
+
+<ColorTokens
+  tokens={[
+    { name: 'chart-1' },
+    { name: 'chart-2' },
+    { name: 'chart-3' },
+    { name: 'chart-4' },
+    { name: 'chart-5' },
+  ]}
+/>
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Usar `bg-interactive` / `text-interactive` para seleção e links, e `--brand` só para identidade.
+  </Do>
+  <Dont>
+    Pintar o botão principal com a cor da marca, ou usar paleta do Tailwind (`bg-blue-500`). O lint
+    `cbrl/no-design-drift` bloqueia paleta e cores arbitrárias em `.tsx`.
+  </Dont>
+</DoDont>
+
+<DoDont>
+  <Do>Mapas de cor de dados (ex.: cor por categoria) em um módulo `.ts`, fora do markup.</Do>
+  <Dont>`className="bg-[#1d4ed8]"` ou `style` com hex espalhado pelos componentes.</Dont>
+</DoDont>
+
+## Em JavaScript
+
+Onde CSS não chega (OG images, e-mails, canvas), use os valores do tema claro:
+
+```ts
+import { tokens } from '@cbrl/design/tokens'
+
+tokens.brand.hex // '#d97757'
+```

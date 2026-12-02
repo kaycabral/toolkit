@@ -1,0 +1,140 @@
+---
+title: Field
+description: Família de layout para formulários — label, descrição, erro e agrupamentos.
+---
+
+import {
+  Checkbox,
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+  FieldTitle,
+  Input,
+  Switch,
+} from '@cbrl/design'
+
+<Preview>
+  <FieldGroup className="w-80">
+    <Field>
+      <FieldLabel htmlFor="field-nome" required>
+        Nome
+      </FieldLabel>
+      <Input id="field-nome" placeholder="Maria Silva" />
+      <FieldDescription>Como aparece para seus clientes.</FieldDescription>
+    </Field>
+    <Field data-invalid="true">
+      <FieldLabel htmlFor="field-email">E-mail</FieldLabel>
+      <Input
+        id="field-email"
+        defaultValue="maria@"
+        aria-invalid
+        aria-describedby="field-email-erro"
+      />
+      <FieldError id="field-email-erro">Informe um e-mail válido.</FieldError>
+    </Field>
+  </FieldGroup>
+</Preview>
+
+```tsx
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@cbrl/design'
+
+;<FieldGroup>
+  <Field>
+    <FieldLabel htmlFor="nome" required>
+      Nome
+    </FieldLabel>
+    <Input id="nome" />
+    <FieldDescription>Como aparece para seus clientes.</FieldDescription>
+  </Field>
+  <Field data-invalid="true">
+    <FieldLabel htmlFor="email">E-mail</FieldLabel>
+    <Input id="email" aria-invalid aria-describedby="email-erro" />
+    <FieldError id="email-erro">Informe um e-mail válido.</FieldError>
+  </Field>
+</FieldGroup>
+```
+
+## Partes
+
+| Export             | Papel                                                                             |
+| ------------------ | --------------------------------------------------------------------------------- |
+| `FieldSet`         | `<fieldset>` que agrupa campos relacionados.                                      |
+| `FieldLegend`      | Título do fieldset; `variant="legend"` (padrão) ou `"label"` (menor).             |
+| `FieldGroup`       | Pilha de campos com espaçamento de 24px; container para `responsive`.             |
+| `Field`            | Um campo (`role="group"`); `orientation`: `vertical`, `horizontal`, `responsive`. |
+| `FieldContent`     | Coluna com label + descrição ao lado de um controle (layout horizontal).          |
+| `FieldLabel`       | `Label` com `required` opcional (asterisco decorativo).                           |
+| `FieldTitle`       | Título sem `<label>`, para quando o controle já tem seu próprio rótulo.           |
+| `FieldDescription` | Texto de ajuda em `text-muted-foreground`.                                        |
+| `FieldError`       | Mensagem de erro (`role="alert"`); aceita `children` ou `errors`.                 |
+| `FieldSeparator`   | Divisória entre blocos, com texto opcional no meio.                               |
+
+## Orientação
+
+<Preview>
+  <FieldGroup className="w-80">
+    <Field orientation="horizontal">
+      <FieldContent>
+        <FieldLabel htmlFor="field-notif">Notificações</FieldLabel>
+        <FieldDescription>Avisos por e-mail sobre novos agendamentos.</FieldDescription>
+      </FieldContent>
+      <Switch id="field-notif" defaultChecked />
+    </Field>
+    <Field orientation="horizontal">
+      <Checkbox id="field-termos" />
+      <FieldLabel htmlFor="field-termos">Aceito os termos</FieldLabel>
+    </Field>
+  </FieldGroup>
+</Preview>
+
+`responsive` empilha no mobile e vira horizontal quando o `FieldGroup` passa de `@md`.
+
+## Fieldset e separador
+
+<Preview>
+  <FieldSet className="w-80">
+    <FieldLegend>Endereço</FieldLegend>
+    <FieldDescription>Usado na nota fiscal.</FieldDescription>
+    <FieldGroup>
+      <Field>
+        <FieldLabel htmlFor="field-rua">Rua</FieldLabel>
+        <Input id="field-rua" />
+      </Field>
+      <FieldSeparator>ou</FieldSeparator>
+      <Field>
+        <FieldTitle>Retirar no local</FieldTitle>
+        <FieldDescription>Sem endereço de entrega.</FieldDescription>
+      </Field>
+    </FieldGroup>
+  </FieldSet>
+</Preview>
+
+## Estados
+
+Marque o `Field` com `data-invalid="true"` para o label ficar em `--destructive`, e o controle com
+`aria-invalid`. `FieldError` aceita a lista de erros do react-hook-form direto:
+
+```tsx
+<FieldError errors={[fieldState.error]} />
+```
+
+Com um erro mostra o texto; com vários, uma lista. Sem conteúdo, não renderiza nada.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Um `FieldGroup` por formulário, `Field` por campo, `FieldSet` para blocos com título.</Do>
+  <Dont>Montar formulários com `div` e margens soltas — o espaçamento vem do `FieldGroup`.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O asterisco de `required` é `aria-hidden`; passe também `required` no controle.
+- Ligue `FieldDescription`/`FieldError` ao controle com `aria-describedby`.
+- `FieldError` usa `role="alert"`: é anunciado quando aparece.

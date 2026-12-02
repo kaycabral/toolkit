@@ -1,0 +1,56 @@
+---
+title: Kbd
+description: Representa teclas e atalhos de teclado.
+---
+
+import { Kbd, KbdGroup } from '@cbrl/design'
+
+<Preview>
+  <Kbd>Esc</Kbd>
+  <KbdGroup>
+    <Kbd>⌘</Kbd>
+    <Kbd>K</Kbd>
+  </KbdGroup>
+</Preview>
+
+```tsx
+import { Kbd, KbdGroup } from '@cbrl/design'
+
+<Kbd>Esc</Kbd>
+<KbdGroup>
+  <Kbd>⌘</Kbd>
+  <Kbd>K</Kbd>
+</KbdGroup>
+```
+
+`Kbd` renderiza `<kbd>`; `KbdGroup` agrupa as teclas de uma combinação com espaçamento curto.
+
+## Em texto
+
+<Preview>
+  <p className="text-muted-foreground">
+    Pressione <Kbd>/</Kbd> para buscar ou{' '}
+    <KbdGroup>
+      <Kbd>Ctrl</Kbd>
+      <Kbd>Enter</Kbd>
+    </KbdGroup>{' '}
+    para enviar.
+  </p>
+</Preview>
+
+## Estados
+
+`Kbd` é estático e não tem estados. Dentro de tooltips e itens de menu, o estilo se adapta ao fundo.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Mostre o atalho do sistema do usuário (`⌘` no macOS, `Ctrl` no resto).</Do>
+  <Dont>Usar `Kbd` para destacar texto que não é tecla — para isso há `Badge` ou `code`.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Símbolos como `⌘` e `⇧` podem ser lidos de forma estranha; quando o atalho for essencial,
+  descreva-o também em texto ("Command + K").
+- O atalho em si precisa existir com `aria-keyshortcuts` no elemento que ele aciona.

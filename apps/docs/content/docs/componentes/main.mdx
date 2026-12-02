@@ -1,0 +1,60 @@
+---
+title: Main
+description: O frame de conteúdo de toda rota — mesma borda esquerda, mesmo gutter e mesmo ritmo vertical.
+---
+
+import { Card, CardContent, Main, PageHeader } from '@cbrl/design'
+
+<div className="not-prose border-border-subtle bg-background my-6 overflow-hidden rounded-xl border">
+  <Main width="narrow">
+    <PageHeader title="Perfil" description="Seus dados pessoais." />
+    <Card>
+      <CardContent className="text-ui text-muted-foreground">Bloco 1</CardContent>
+    </Card>
+    <Card>
+      <CardContent className="text-ui text-muted-foreground">Bloco 2</CardContent>
+    </Card>
+  </Main>
+</div>
+
+```tsx
+import { Main, PageHeader } from '@cbrl/design'
+
+export default function Page() {
+  return (
+    <Main>
+      <PageHeader title="Projetos" />
+      <ProjectList />
+    </Main>
+  )
+}
+```
+
+## Variantes
+
+| `width`   | Coluna de conteúdo                                                 |
+| --------- | ------------------------------------------------------------------ |
+| `default` | Preenche o frame (`max-w-7xl`): listas, tabelas, dashboards.       |
+| `narrow`  | Coluna legível (`max-w-2xl`) ancorada à **esquerda**: formulários. |
+| `full`    | Sem limite, para superfícies realmente _full-bleed_.               |
+
+Todas as rotas compartilham o mesmo frame centralizado, então a borda esquerda do conteúdo fica
+alinhada entre listas, formulários e detalhes. Os blocos filhos são empilhados com `gap-6` — o app
+não espaça seções. No celular: gutter de 16px e 64px embaixo para não cobrir a `FloatingAction`.
+
+O `className` estiliza a **coluna de conteúdo**, não o frame. `mainVariants` continua exportado por
+compatibilidade.
+
+## Faça e evite
+
+<DoDont>
+  <Do>
+    Um `Main` por rota, com os blocos como filhos diretos; o skeleton da rota usa o mesmo `Main`.
+  </Do>
+  <Dont>Adicionar `p-8`, `mt-10` ou `space-y-4` entre seções. O ritmo é do DS.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Renderiza `<main>`: use **um** por página.
+- Comece o conteúdo com o `<h1>` do [`PageHeader`](/docs/componentes/page-header).

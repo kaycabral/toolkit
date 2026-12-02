@@ -1,0 +1,73 @@
+---
+title: RadioGroup
+description: Escolha exclusiva de uma opção numa lista curta e visível.
+---
+
+import { Label, RadioGroup, RadioGroupItem } from '@cbrl/design'
+
+<Preview>
+  <RadioGroup defaultValue="mensal" aria-label="Plano">
+    <div className="flex items-center gap-2">
+      <RadioGroupItem value="mensal" id="rg-mensal" />
+      <Label htmlFor="rg-mensal">Mensal</Label>
+    </div>
+    <div className="flex items-center gap-2">
+      <RadioGroupItem value="anual" id="rg-anual" />
+      <Label htmlFor="rg-anual">Anual</Label>
+    </div>
+  </RadioGroup>
+</Preview>
+
+```tsx
+import { Label, RadioGroup, RadioGroupItem } from '@cbrl/design'
+
+;<RadioGroup defaultValue="mensal">
+  <div className="flex items-center gap-2">
+    <RadioGroupItem value="mensal" id="mensal" />
+    <Label htmlFor="mensal">Mensal</Label>
+  </div>
+  <div className="flex items-center gap-2">
+    <RadioGroupItem value="anual" id="anual" />
+    <Label htmlFor="anual">Anual</Label>
+  </div>
+</RadioGroup>
+```
+
+Baseado no Radix RadioGroup: `value` + `onValueChange` ou `defaultValue`; `orientation` e `name`
+também são aceitos.
+
+## Estados
+
+<Preview>
+  <RadioGroup defaultValue="a" aria-label="Estados">
+    <div className="flex items-center gap-2">
+      <RadioGroupItem value="a" id="rg-a" />
+      <Label htmlFor="rg-a">Selecionado</Label>
+    </div>
+    <div className="flex items-center gap-2">
+      <RadioGroupItem value="b" id="rg-b" />
+      <Label htmlFor="rg-b">Disponível</Label>
+    </div>
+    <div className="flex items-center gap-2">
+      <RadioGroupItem value="c" id="rg-c" disabled />
+      <Label htmlFor="rg-c">Desabilitado</Label>
+    </div>
+  </RadioGroup>
+</Preview>
+
+`disabled` no `RadioGroup` desabilita todas as opções; `aria-invalid` no item pinta a borda de
+`--destructive`.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Use para 2 a 5 opções que o usuário precisa comparar. Mais que isso, `Select`.</Do>
+  <Dont>Deixar o grupo sem opção selecionada quando existe um padrão sensato.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- O grupo precisa de nome: `aria-label`, `aria-labelledby` ou um `FieldSet` com `FieldLegend`.
+- Setas movem e selecionam; `Tab` entra e sai do grupo como uma parada só.
+
+Para opções com título e descrição em cartões, veja [RadioCard](/docs/componentes/radio-card).

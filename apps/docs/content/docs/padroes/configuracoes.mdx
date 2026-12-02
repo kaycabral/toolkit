@@ -1,0 +1,68 @@
+---
+title: Configurações
+description: SettingsDialog com busca, seções agrupadas e as seções comuns já prontas.
+---
+
+Ref: `web-desktop/07` (menu da conta), `web-desktop/40` (configurações de reunião).
+
+Configurações vivem num **modal**, não numa rota própria: título "Configurações", busca, navegação
+por seções (coluna no `sm+`, faixa rolável no celular) e o conteúdo da seção ativa. Ele abre pelo
+menu da conta e por links `#configuracoes/<seção>`.
+
+As seções que todo app tem já vêm prontas: [AccountSettings](/docs/componentes/account-settings)
+(perfil) e [ThemeSetting](/docs/componentes/theme-setting) (sistema/claro/escuro). Seções
+específicas ficam no app, montadas com `SettingsGroup` + `SettingsItem`.
+
+```tsx
+'use client'
+
+import {
+  AccountSettings,
+  SettingsDialog,
+  SettingsGroup,
+  SettingsItem,
+  ThemeSetting,
+  useHashSection,
+  type SettingsDialogSection,
+} from '@cbrl/design'
+import { CircleUser, Palette } from 'lucide-react'
+
+type Key = 'conta' | 'aparencia'
+const SECTIONS: readonly SettingsDialogSection<Key>[] = [
+  { key: 'conta', label: 'Conta', icon: CircleUser, group: 'conta', keywords: ['perfil'] },
+  { key: 'aparencia', label: 'Aparência', icon: Palette, group: 'app', keywords: ['tema'] },
+]
+
+export function SettingsModal({ account }) {
+  const { section, open, close } = useHashSection<Key>('configuracoes', ['conta', 'aparencia'])
+  return (
+    <SettingsDialog
+      open={section !== null}
+      onOpenChange={(next) => !next && close()}
+      sections={SECTIONS}
+      value={section ?? 'conta'}
+      onValueChange={open}
+    >
+      {section === 'conta' && <AccountSettings account={account} />}
+      {section === 'aparencia' && (
+        <SettingsGroup title="Geral">
+          <SettingsItem label="Tema">
+            <ThemeSetting />
+          </SettingsItem>
+        </SettingsGroup>
+      )}
+    </SettingsDialog>
+  )
+}
+```
+
+## Regras
+
+- Sair da conta fica no **menu da conta**, não nas configurações.
+- Busca casa rótulos e `keywords`, ignorando caixa, acento e plural — preencha `keywords`.
+- Salvamento imediato (switch, select) ou autosave; evite botão "Salvar" global.
+
+<DoDont>
+  <Do>Usar `SettingsItem` para cada linha: rótulo + descrição à esquerda, controle à direita.</Do>
+  <Dont>Criar uma página `/settings` com layout próprio ou reimplementar a seção de tema.</Dont>
+</DoDont>

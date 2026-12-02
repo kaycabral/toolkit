@@ -1,0 +1,72 @@
+---
+title: Pagination
+description: Navegação controlada entre páginas, com reticências para intervalos longos.
+---
+
+import { PaginationExample } from '@/components/examples/pagination'
+
+<Preview>
+  <PaginationExample />
+</Preview>
+
+```tsx
+import { Pagination } from '@cbrl/design'
+
+const [page, setPage] = useState(1)
+
+<Pagination page={page} pageCount={12} onPageChange={setPage} />
+```
+
+Pagination **não guarda estado**: o app é dono de `page` (um param de URL no Next, `useState` em
+outro lugar) e reage a `onPageChange`. Os números são botões, não links — combina com paginação
+no servidor: mudou a página, o app busca a fatia nova.
+
+## Variantes
+
+O intervalo sempre mostra a primeira e a última página, `siblingCount` páginas de cada lado da
+atual (padrão 1) e reticências nos buracos.
+
+<Preview stack>
+  <PaginationExample pageCount={5} />
+  <PaginationExample pageCount={40} />
+</Preview>
+
+## Estados
+
+- **Página atual:** botão `outline` com `aria-current="page"`.
+- **Extremos:** anterior fica `disabled` na página 1; próxima, na última.
+- **Uma página só:** o componente não renderiza nada.
+- `onPageChange` recebe a página já limitada a `[1, pageCount]` e não dispara para a página atual.
+
+## Rótulos
+
+Os rótulos acessíveis vêm em inglês; traduza com `labels`:
+
+```tsx
+<Pagination
+  page={page}
+  pageCount={pageCount}
+  onPageChange={setPage}
+  labels={{
+    root: 'Paginação',
+    previous: 'Página anterior',
+    next: 'Próxima página',
+    page: (n) => `Ir para a página ${n}`,
+  }}
+/>
+```
+
+Dentro de uma [List](/docs/componentes/list), passe as mesmas props em `pagination`.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Guardar a página na URL para que voltar e compartilhar o link mantenham a posição.</Do>
+  <Dont>Paginar listas curtas que cabem numa tela, ou esconder a paginação com CSS.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Renderiza um `<nav>` com `aria-label` (`labels.root`).
+- Anterior e próxima são só ícone e têm `aria-label`; cada número também, via `labels.page`.
+- As reticências são `aria-hidden`.

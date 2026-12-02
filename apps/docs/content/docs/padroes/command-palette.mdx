@@ -1,0 +1,58 @@
+---
+title: Command palette (⌘K)
+description: Busca global e navegação por teclado com CommandDialog.
+---
+
+Ref: `web-desktop/09`, `web-desktop/46`.
+
+A busca global abre com **⌘K / Ctrl+K** ou pela linha "Procurar" da sidebar. Ela é um
+[CommandDialog](/docs/componentes/command): campo de busca, grupos de resultados (recentes, páginas,
+ações) e um rodapé com dicas de teclado.
+
+```tsx
+'use client'
+
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  useCommandShortcut,
+} from '@cbrl/design'
+
+export function SearchPalette() {
+  // ⌘K / Ctrl+K alterna o palette; o hook devolve o estado [open, setOpen].
+  const [open, setOpen] = useCommandShortcut()
+  return (
+    <CommandDialog open={open} onOpenChange={setOpen}>
+      <CommandInput placeholder="Buscar projetos e páginas…" />
+      <CommandList>
+        <CommandEmpty>Nenhum resultado.</CommandEmpty>
+        <CommandGroup heading="Recentes">
+          <CommandItem onSelect={() => go('/projetos/1')}>Site institucional</CommandItem>
+        </CommandGroup>
+      </CommandList>
+    </CommandDialog>
+  )
+}
+```
+
+Ligue-a ao shell pela prop `search` do [AppShell](/docs/padroes/app-shell), levantando o estado
+do hook para o componente do shell:
+`search={{ label: 'Procurar', shortcut: '⌘K', onSelect: () => setOpen(true) }}`.
+
+## Regras
+
+- Resultados agrupados, com os recentes primeiro quando o campo está vazio.
+- Enter abre o item; Esc fecha. Setas navegam — tudo isso já vem do componente.
+- Busca no servidor com debounce; mostre `CommandEmpty` só depois da resposta.
+
+<DoDont>
+  <Do>Um único palette global, montado uma vez no shell.</Do>
+  <Dont>
+    Registrar `keydown` de ⌘K manualmente em várias telas — use `useCommandShortcut` (aceita outra
+    tecla: `useCommandShortcut('j')`).
+  </Dont>
+</DoDont>

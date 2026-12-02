@@ -1,0 +1,141 @@
+---
+title: Table
+description: Tabela de dados com cabeçalho, linhas, rodapé e legenda.
+---
+
+import {
+  Badge,
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@cbrl/design'
+
+<Preview>
+  <Table>
+    <TableCaption>Atendimentos de hoje.</TableCaption>
+    <TableHeader>
+      <TableRow>
+        <TableHead>Cliente</TableHead>
+        <TableHead>Serviço</TableHead>
+        <TableHead>Status</TableHead>
+        <TableHead className="text-right">Valor</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow>
+        <TableCell>Ana Souza</TableCell>
+        <TableCell>Corte</TableCell>
+        <TableCell>
+          <Badge tone="success">Pago</Badge>
+        </TableCell>
+        <TableCell className="text-right">R$ 60,00</TableCell>
+      </TableRow>
+      <TableRow>
+        <TableCell>Bruno Lima</TableCell>
+        <TableCell>Barba</TableCell>
+        <TableCell>
+          <Badge tone="warning">Pendente</Badge>
+        </TableCell>
+        <TableCell className="text-right">R$ 40,00</TableCell>
+      </TableRow>
+    </TableBody>
+    <TableFooter>
+      <TableRow>
+        <TableCell colSpan={3}>Total</TableCell>
+        <TableCell className="text-right">R$ 100,00</TableCell>
+      </TableRow>
+    </TableFooter>
+  </Table>
+</Preview>
+
+```tsx
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@cbrl/design'
+
+;<Table>
+  <TableCaption>Atendimentos de hoje.</TableCaption>
+  <TableHeader>
+    <TableRow>
+      <TableHead>Cliente</TableHead>
+      <TableHead className="text-right">Valor</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {rows.map((r) => (
+      <TableRow key={r.id}>
+        <TableCell>{r.name}</TableCell>
+        <TableCell className="text-right">{r.amount}</TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>
+```
+
+A tabela fica dentro de um contêiner com rolagem horizontal, então colunas largas não estouram a
+página no celular.
+
+## Variantes
+
+`variant="settings"` é a tabela dentro de um grupo de configurações: cabeçalho pequeno e discreto,
+linhas de 44px, bordas alinhadas ao grupo e sem preenchimento no hover.
+
+<Preview>
+  <Table variant="settings">
+    <TableHeader>
+      <TableRow>
+        <TableHead>Dispositivo</TableHead>
+        <TableHead>Local</TableHead>
+        <TableHead>Último acesso</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow>
+        <TableCell>Chrome · macOS</TableCell>
+        <TableCell>São Paulo</TableCell>
+        <TableCell>Agora</TableCell>
+      </TableRow>
+      <TableRow>
+        <TableCell>Safari · iPhone</TableCell>
+        <TableCell>Recife</TableCell>
+        <TableCell>Ontem</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+</Preview>
+
+## Estados
+
+- **Hover:** linhas da variante `default` ganham um fundo sutil.
+- **Selecionada:** marque a linha com `data-state="selected"` para o fundo persistir.
+- **Vazia / carregando:** troque o corpo por um [EmptyState](/docs/componentes/empty-state) ou
+  linhas de [Skeleton](/docs/componentes/skeleton).
+
+## Table ou List?
+
+Use Table quando o usuário **compara colunas** (valores, datas lado a lado). Para uma coleção de
+objetos com título, descrição e ações, prefira [List](/docs/componentes/list) — ela também se
+adapta melhor ao celular.
+
+## Faça e evite
+
+<DoDont>
+  <Do>Alinhar números à direita (`text-right`) e manter poucas colunas.</Do>
+  <Dont>Usar Table para layout de formulário ou para listas de um campo só.</Dont>
+</DoDont>
+
+## Acessibilidade
+
+- Use `TableHead` (`<th>`) no cabeçalho para os leitores de tela associarem cada célula à coluna.
+- `TableCaption` descreve a tabela; se ela já tem um título visível, a legenda pode repeti-lo.
