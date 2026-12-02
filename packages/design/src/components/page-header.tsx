@@ -99,12 +99,12 @@ function PageHeader({
             {title}
           </h1>
           {description ? (
-            <p
+            <div
               data-slot="page-header-description"
               className="text-muted-foreground mt-1 text-sm md:text-base"
             >
               {description}
-            </p>
+            </div>
           ) : null}
         </div>
         {actions || primaryAction ? (

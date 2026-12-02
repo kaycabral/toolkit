@@ -62,6 +62,39 @@ describe('IconPicker', () => {
     expect(onValueChange).toHaveBeenCalledWith('star')
     await expectNoA11yViolations(container)
   })
+
+  it('lays out a fixed number of columns with typed values', async () => {
+    const picked: Array<'home' | 'star'> = []
+    render(
+      <IconPicker<'home' | 'star'>
+        aria-label="Ícone"
+        columns={2}
+        onValueChange={(v) => picked.push(v)}
+        options={[
+          { value: 'home', label: 'Casa', icon: Home },
+          { value: 'star', label: 'Estrela', icon: Star },
+        ]}
+      />,
+    )
+    expect(screen.getByRole('radiogroup', { name: 'Ícone' })).toHaveStyle({
+      gridTemplateColumns: 'repeat(2, auto)',
+    })
+    await userEvent.click(screen.getByRole('radio', { name: 'Casa' }))
+    expect(picked).toEqual(['home'])
+  })
+
+  it('swatches support columns too', () => {
+    render(
+      <SwatchPicker
+        aria-label="Cor"
+        columns={6}
+        options={[{ value: 'red', label: 'Vermelho', color: '#dc2626' }]}
+      />,
+    )
+    expect(screen.getByRole('radiogroup', { name: 'Cor' })).toHaveStyle({
+      gridTemplateColumns: 'repeat(6, auto)',
+    })
+  })
 })
 
 describe('Prose', () => {
