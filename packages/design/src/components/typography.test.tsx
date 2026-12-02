@@ -10,6 +10,8 @@ const VARIANTS = [
   'h3',
   'h4',
   'pageTitle',
+  'title',
+  'hero',
   'p',
   'blockquote',
   'lead',
