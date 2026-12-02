@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.33.1
+
+### Patch Changes
+
+- [#183](https://github.com/kaycabral/toolkit/pull/183) [`b6b6568`](https://github.com/kaycabral/toolkit/commit/b6b6568d2f09672b07b7c62b54f160622eec442c) Thanks [@kaycabral](https://github.com/kaycabral)! - `SwatchPicker`/`IconPicker`: clicking the already-selected option no longer calls `onValueChange` (regression from 0.32).
+
 ## 0.33.0
 
 ### Minor Changes
