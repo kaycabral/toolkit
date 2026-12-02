@@ -11,6 +11,7 @@ const VARIANTS = [
   'h4',
   'pageTitle',
   'title',
+  'section',
   'hero',
   'p',
   'blockquote',
