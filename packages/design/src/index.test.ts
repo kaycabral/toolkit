@@ -149,6 +149,7 @@ describe('public API surface', () => {
         "ListItemTrailing",
         "ListSkeleton",
         "Main",
+        "MicrosoftIcon",
         "MobileHeader",
         "OnboardingDialog",
         "PageHeader",
