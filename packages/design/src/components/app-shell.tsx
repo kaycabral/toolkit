@@ -7,8 +7,16 @@ import { useThemeRepaintKey } from '../hooks/use-theme-repaint-key'
 import { cn } from '../lib/cn'
 import { initials } from '../lib/initials'
 import { MOBILE_APP_BAR_ROW, MOBILE_BAR, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
-import { isActive, type NavItem, type NavSection } from '../lib/nav'
+import { isActive, type NavSection } from '../lib/nav'
 import { AppBarSlot, AppBarSlotProvider } from './app-bar'
+import {
+  type AppShellAction,
+  type AppShellNavLink,
+  type AppShellSearch,
+  MOBILE_NAV_ROW,
+  renderAction,
+  ShellTopGroup,
+} from './app-shell-top'
 import { Avatar, AvatarFallback, AvatarImage } from './avatar'
 import {
   Sidebar,
@@ -38,49 +46,7 @@ import { TooltipProvider } from './tooltip'
 // nav link via `renderNavLink`, so `next/link` (or any router) never leaks in.
 // Mirrors the `List` promotion — the shape is shared; the data is injected.
 
-export type AppShellNavLink = (
-  item: NavItem,
-  props: { onNavigate: () => void; children: React.ReactNode },
-) => React.ReactNode
-
-/**
- * The shell's create action: a route (`NavItem`, rendered through
- * `renderNavLink`) or a callback (`onSelect`, e.g. opening a dialog). Apps may
- * change it per route ("Nova transação" on Transações, "Novo objetivo" on
- * Objetivos).
- */
-export type AppShellAction =
-  | NavItem
-  | {
-      label: string
-      icon: React.ComponentType<{ className?: string }>
-      onSelect: () => void
-    }
-
-const isCallback = (
-  action: AppShellAction,
-): action is Extract<AppShellAction, { onSelect: () => void }> => 'onSelect' in action
-
-/** The action's element: the app's link for a route, a button for a callback. */
-function renderAction(
-  action: AppShellAction,
-  renderNavLink: AppShellNavLink,
-  onNavigate: () => void,
-  children: React.ReactNode,
-): React.ReactNode {
-  if (!isCallback(action)) return renderNavLink(action, { onNavigate, children })
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        onNavigate()
-        action.onSelect()
-      }}
-    >
-      {children}
-    </button>
-  )
-}
+export type { AppShellAction, AppShellNavLink, AppShellSearch } from './app-shell-top'
 
 export type AppShellMobileAccount = {
   name: string | null
@@ -132,6 +98,8 @@ export type AppShellProps = {
    * On phones it is the pill at the bottom of the drawer, beside the account.
    */
   primaryAction?: AppShellAction
+  /** Search row under the primary action ("Procurar" + shortcut hint). */
+  search?: AppShellSearch
   /**
    * Sidebar collapse behavior. Defaults to `offcanvas`, the Claude-app chrome:
    * a fixed toolbar (toggle, back, forward), the sidebar fully hidden when
@@ -175,6 +143,7 @@ export function AppShell({
   headerStart,
   headerEnd,
   primaryAction,
+  search,
   collapsible = 'offcanvas',
   toolbarLabels,
   navLabel = 'Navegação principal',
@@ -211,6 +180,7 @@ export function AppShell({
         pathname={pathname}
         renderNavLink={renderNavLink}
         navLabel={navLabel}
+        search={search}
         labelTooltips={false}
         mobile
       />
@@ -230,6 +200,7 @@ export function AppShell({
           renderNavLink={renderNavLink}
           navLabel={navLabel}
           primaryAction={primaryAction}
+          search={search}
           labelTooltips={collapsible === 'icon'}
         />
       </SidebarContent>
@@ -324,6 +295,7 @@ function ShellNav({
   renderNavLink,
   navLabel,
   primaryAction,
+  search,
   labelTooltips,
   mobile = false,
 }: {
@@ -332,6 +304,7 @@ function ShellNav({
   renderNavLink: AppShellNavLink
   navLabel: string
   primaryAction?: AppShellAction
+  search?: AppShellSearch
   /** Name the rows in a tooltip: only when the sidebar can fold to icons
    * (`collapsible="icon"`); elsewhere the label is always visible. */
   labelTooltips: boolean
@@ -349,30 +322,19 @@ function ShellNav({
 
   return (
     <>
-      {primaryAction ? (
-        // The first row of the list, like the Claude app's "new chat": same
-        // height and spacing as the nav rows, in the primary button colors. Its group keeps no
-        // bottom padding and the first nav group no top padding, so the gap
-        // to the first route is a row gap, not two group paddings.
-        <SidebarGroup className="pb-0.5">
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                tooltip={labelTooltips ? primaryAction.label : undefined}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground font-medium shadow-xs"
-              >
-                {renderAction(primaryAction, renderNavLink, onNavigate, content(primaryAction))}
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
-      ) : null}
+      <ShellTopGroup
+        primaryAction={primaryAction}
+        search={search}
+        renderNavLink={renderNavLink}
+        onNavigate={onNavigate}
+        labelTooltips={labelTooltips}
+        mobile={mobile}
+      />
       <nav aria-label={navLabel}>
         {sections.map((section, index) => (
           <SidebarGroup
             key={section.label}
-            className={primaryAction && index === 0 ? 'pt-0' : undefined}
+            className={(primaryAction || search) && index === 0 ? 'pt-0' : undefined}
           >
             {section.label ? <SidebarGroupLabel>{section.label}</SidebarGroupLabel> : null}
             <SidebarGroupContent>
@@ -397,10 +359,6 @@ function ShellNav({
     </>
   )
 }
-
-// Phone nav row, sized like a native list row (Claude app): 48px tall, 17px
-// label, 24px icon.
-const MOBILE_NAV_ROW = 'h-12 gap-4 rounded-xl px-3 text-base [&_svg]:size-6'
 
 // The drawer's account trigger, as the Claude app's round "KC": whatever wide
 // sidebar trigger the app passes (a `SidebarMenuButton` with avatar + name +
