@@ -471,6 +471,50 @@ the Claude iOS app's layout; tablets and desktops are unchanged:
   17px, `text-sm` ≈ 15 (Subheadline), `text-xs` ≈ 13 (Footnote), and icons,
   rows and touch targets grow with it. Desktop keeps 16px.
 
+#### Phone building blocks (iOS)
+
+Measured on the Claude iOS app. Radii are tokens: `rounded-group` (24pt,
+inset grouped cards) and `rounded-sheet` (28pt, sheets, action sheets and
+phone popovers). In dark mode the phone surfaces follow the app: list screens
+`bg-sunken` (≈ #0d0d0d), sheets `bg-sheet` (≈ #181818), cards on them
+`bg-sheet-raised` (≈ #242424). The drawer is 80% of the screen (max 22rem).
+
+```tsx
+import {
+  ActionSheet, AppBarButton, GroupedList, GroupedListItem, MobileHeader, SearchInput, Switch,
+} from '@cbrl/design'
+
+// 44pt round buttons at the ends, title centered on the screen
+<MobileHeader title="Configurações"
+  start={<AppBarButton aria-label="Fechar"><X /></AppBarButton>}
+  end={<AppBarButton aria-label="Sobre"><Info /></AppBarButton>} />
+
+// Inset grouped rows (52pt): icon, label/description, value, accessory
+<GroupedList title="Conta" footer="Vale para todos os dispositivos.">
+  <GroupedListItem icon={<User />} accessory="chevron" onClick={openProfile}>Perfil</GroupedListItem>
+  <GroupedListItem icon={<CreditCard />} value="Plano Team" accessory="chevron" onClick={openBilling}>
+    Cobrança
+  </GroupedListItem>
+  <GroupedListItem accessory={<Switch aria-label="Notificações" />}>Notificações</GroupedListItem>
+  <GroupedListItem accessory="check">Pessoal</GroupedListItem>
+  <GroupedListItem destructive onClick={signOut}>Sair</GroupedListItem>
+</GroupedList>
+
+// Bottom action sheet; picking closes it, then runs onSelect
+<ActionSheet open={open} onOpenChange={setOpen} title="Conversa"
+  actions={[
+    { label: 'Renomear', icon: <Pencil />, onSelect: rename },
+    { label: 'Excluir', icon: <Trash2 />, destructive: true, onSelect: remove },
+  ]} />
+
+// Pill search ("Pesquisar"): 44pt on phones, 36px on md+
+<SearchInput aria-label="Pesquisar" placeholder="Pesquisar" value={q} onChange={(e) => setQ(e.target.value)} />
+```
+
+Rows without `onClick` are static (for switch rows, the switch is the
+control). `ActionSheet` defaults its dismiss row to "Cancelar"
+(`cancelLabel`).
+
 ### Tabs and scrolling strips
 
 `TabsList` (both variants) never hides the active tab: when the tabs don't

@@ -19,7 +19,7 @@ const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 // strip of the page visible.
 const SIDEBAR_WIDTH = '20rem'
 // Phones: most of the screen, like a native drawer (Claude app).
-const SIDEBAR_WIDTH_MOBILE = 'min(85vw, 22rem)'
+const SIDEBAR_WIDTH_MOBILE = 'min(80vw, 22rem)'
 const SIDEBAR_WIDTH_ICON = '3rem'
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b'
 

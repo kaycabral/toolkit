@@ -8,6 +8,11 @@ export {
   type NavSection,
 } from './lib/nav'
 
+export {
+  ActionSheet,
+  type ActionSheetAction,
+  type ActionSheetProps,
+} from './components/action-sheet'
 export { AppBarActions, AppBarButton, FloatingAction } from './components/app-bar'
 export {
   AppShell,
@@ -33,6 +38,14 @@ export {
   type FilterOption,
   type FilterPeriodPreset,
 } from './components/filter-menu'
+export {
+  GroupedList,
+  GroupedListItem,
+  type GroupedListItemProps,
+  type GroupedListProps,
+} from './components/grouped-list'
+export { MobileHeader, type MobileHeaderProps } from './components/mobile-header'
+export { SearchInput, type SearchInputProps } from './components/search-input'
 export {
   type SettingsAppearanceLabels,
   type SettingsSignOut,

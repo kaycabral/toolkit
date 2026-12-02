@@ -40,7 +40,7 @@ export type SettingsAppearanceLabels = {
 
 export function WorkspacesCard({ workspaces }: { workspaces: SettingsWorkspaces }) {
   return (
-    <ul className="bg-sheet-raised overflow-hidden rounded-2xl">
+    <ul className="bg-sheet-raised overflow-hidden rounded-group">
       {workspaces.items.map((item) => {
         const current = item.id === workspaces.current
         return (
@@ -81,7 +81,7 @@ export function WorkspacesCard({ workspaces }: { workspaces: SettingsWorkspaces 
           <button
             type="button"
             onClick={workspaces.onAdd}
-            className="text-info active:bg-muted flex min-h-14 w-full cursor-pointer items-center gap-3 pl-4 text-left text-base"
+            className="text-info active:bg-muted flex min-h-13 w-full cursor-pointer items-center gap-3 pl-4 text-left text-base"
           >
             <span className="flex size-12 shrink-0 items-center justify-center">
               <Plus aria-hidden className="size-6" />
@@ -128,7 +128,7 @@ export function AppearanceCard({ labels }: { labels: SettingsAppearanceLabels })
       <div
         role="radiogroup"
         aria-label={labels.title}
-        className="bg-sheet-raised grid grid-cols-3 gap-3 rounded-2xl p-4"
+        className="bg-sheet-raised grid grid-cols-3 gap-3 rounded-group p-4"
       >
         {TONES.map((tone) => {
           const checked = value === tone
@@ -165,7 +165,7 @@ export function SignOutRow({ signOut }: { signOut: SettingsSignOut }) {
     <button
       type="button"
       onClick={signOut.onSelect}
-      className="bg-sheet-raised text-destructive active:bg-muted flex min-h-14 w-full cursor-pointer items-center gap-4 rounded-2xl px-4 text-left text-base"
+      className="bg-sheet-raised text-destructive active:bg-muted flex min-h-13 w-full cursor-pointer items-center gap-4 rounded-group px-4 text-left text-base"
     >
       <LogOut aria-hidden className="size-6" />
       {signOut.label ?? 'Sair'}
