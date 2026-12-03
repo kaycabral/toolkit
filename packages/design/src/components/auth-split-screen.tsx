@@ -23,12 +23,11 @@ type AuthSplitScreenProps = React.ComponentProps<'div'> & {
 
 /**
  * Full-screen authentication layout after claude.ai: a top bar with the brand,
- * the entry column and, from `lg` up, a decorative media panel.
+ * the entry column and, from `xl` up, a decorative media panel.
  *
  * Breakpoints are CSS-only (no `'use client'`, no hydration flash):
- * - below `lg` (1024px) the panel is hidden and the entry column stands alone;
- * - from `lg` to `xl` the panel stacks under the entry column;
- * - from `xl` (1280px) the two sit side by side.
+ * - below `xl` (1280px) the panel is hidden and the entry column stands alone;
+ * - from `xl` up the two sit side by side.
  * The panel keeps a 4:5 portrait ratio and, side by side, its width follows the
  * viewport height, so it barely resizes with the window width.
  */
@@ -75,9 +74,9 @@ function AuthSplitScreen({
         {visual ? (
           <div
             data-slot="auth-split-screen-visual"
-            data-visible-from="lg"
+            data-visible-from="xl"
             aria-hidden="true"
-            className="hidden w-full items-center justify-center lg:flex"
+            className="hidden w-full items-center justify-center xl:flex"
           >
             <div className="bg-muted relative mb-8 flex aspect-[4/5] w-full max-w-xl items-center justify-center overflow-hidden rounded-2xl xl:max-w-[calc((100svh-9rem)*4/5)]">
               {visual}
