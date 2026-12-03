@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.38.1
+
+### Patch Changes
+
+- [#203](https://github.com/kaycabral/toolkit/pull/203) [`6459a31`](https://github.com/kaycabral/toolkit/commit/6459a317d8921925257471bbd28aa8bf099b17c0) Thanks [@kaycabral](https://github.com/kaycabral)! - `InstallApp`: shorter banner copy so the description fits on one line on phones and desktop.
+
 ## 0.38.0
 
 ### Minor Changes
