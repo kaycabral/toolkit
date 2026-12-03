@@ -77,6 +77,18 @@ describe('useSubmitGuard', () => {
     expect(result.current.pending).toBe(false)
   })
 
+  it('releases the guard when the run rejects', async () => {
+    const { result } = renderHook(() => useSubmitGuard())
+    const failing = Promise.reject(new Error('offline'))
+    act(() => {
+      result.current.run(() => failing)
+    })
+    await act(async () => {
+      await failing.catch(() => undefined)
+    })
+    expect(result.current.pending).toBe(false)
+  })
+
   it('blocks while external pending is on', () => {
     const { result } = renderHook(() => useSubmitGuard(true))
     const fn = vi.fn()
@@ -175,6 +187,17 @@ describe('AlertDialogAction pending', () => {
 })
 
 describe('SubmitButton', () => {
+  it('takes outside pending and non-text content', () => {
+    render(
+      <form>
+        <SubmitButton pending>
+          <span>Salvar</span>
+        </SubmitButton>
+      </form>,
+    )
+    expect(screen.getByRole('button', { name: 'Salvando…' })).toBeDisabled()
+  })
+
   it('turns pending while the form action runs', async () => {
     const d = deferred()
     const action = vi.fn(() => d.promise)
