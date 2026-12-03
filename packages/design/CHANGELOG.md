@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.41.0
+
+### Minor Changes
+
+- [#211](https://github.com/kaycabral/toolkit/pull/211) [`8d2710f`](https://github.com/kaycabral/toolkit/commit/8d2710f150ef8326a5d03c24585febccd3cf6da8) Thanks [@kaycabral](https://github.com/kaycabral)! - Pending submits: `Button` gets `pending`/`pendingLabel` (spinner, disabled, `aria-busy`, width kept); new `Spinner`, `SubmitButton` (reads `useFormStatus`), `useSubmitGuard` and `pendingLabelFor`. `CreateDialog` accepts a promise from `onSubmit`, ignores re-submits while in flight and shows "Criando…" with an `aria-live` status; `SheetBar` (`submitPending`), `SheetDialogContent`/`RoutedEditorSheet` (`submit.pending`) and `AlertDialogAction` (`pending`) show the busy state.
+
 ## 0.40.0
 
 ### Minor Changes
