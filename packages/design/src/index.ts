@@ -216,6 +216,7 @@ export {
 } from './components/page-header'
 export { PageToolbar, type PageToolbarProps } from './components/page-toolbar'
 export { Pagination, type PaginationProps } from './components/pagination'
+export { PullToRefresh, type PullToRefreshProps } from './components/pull-to-refresh'
 export { RadioGroup, RadioGroupItem } from './components/radio-group'
 export {
   Select,
