@@ -94,7 +94,9 @@ describe('CreateDialog on larger screens', () => {
 
   it('keeps the submit disabled while sending', () => {
     render(<Harness pending />)
-    expect(screen.getByRole('button', { name: 'Criar' })).toBeDisabled()
+    const submit = screen.getByRole('button', { name: 'Criando…' })
+    expect(submit).toBeDisabled()
+    expect(submit).toHaveAttribute('aria-busy', 'true')
   })
 })
 

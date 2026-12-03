@@ -235,10 +235,12 @@ describe('public API surface', () => {
         "Skeleton",
         "SocialButton",
         "SortMenu",
+        "Spinner",
         "SplitView",
         "StatCard",
         "StatusDot",
         "Stepper",
+        "SubmitButton",
         "SwatchPicker",
         "Switch",
         "Table",
@@ -285,6 +287,7 @@ describe('public API surface', () => {
         "matchSettingsSections",
         "openHashSection",
         "openInstallInstructions",
+        "pendingLabelFor",
         "statusDotVariants",
         "tabsListVariants",
         "typographyVariants",
@@ -297,6 +300,7 @@ describe('public API surface', () => {
         "useScrollStrip",
         "useSidebar",
         "useSidebarPeek",
+        "useSubmitGuard",
         "userMenuInitials",
       ]
     `)
