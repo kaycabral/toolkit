@@ -533,7 +533,7 @@ function ShellScroll({
     <div
       data-slot="app-scroll"
       className={cn(
-        'min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain has-[[data-fills-viewport]]:[scrollbar-gutter:auto]',
+        'min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto max-md:flex max-md:flex-col overscroll-contain has-[[data-fills-viewport]]:[scrollbar-gutter:auto]',
         phone,
         // A screen that fills the viewport (a calendar grid) runs to the bottom
         // edge, under the home indicator, as the Claude app's full screens do.

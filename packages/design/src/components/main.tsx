@@ -14,7 +14,9 @@ import { cn } from '../lib/cn'
 // the app bar (cards and inputs never touch the bar; a list's first row starts
 // about where the Claude app's does) and 64px at the bottom to clear the
 // floating action (44px + 16px; the shell adds the home indicator).
-const frameVariants = cva('w-full flex-1 px-4 pt-4 pb-16 md:p-6', {
+// Phones: the frame and its column stretch to the screen's height, so an empty
+// state can center itself vertically in what is left under the app bar.
+const frameVariants = cva('w-full flex-1 px-4 pt-4 pb-16 max-md:flex max-md:flex-col md:p-6', {
   variants: {
     width: {
       narrow: 'mx-auto max-w-7xl',
@@ -30,7 +32,7 @@ const frameVariants = cva('w-full flex-1 px-4 pt-4 pb-16 md:p-6', {
 // The content column stacks the screen's blocks with the DS rhythm (24px), so
 // every route and its loading skeleton share the same vertical spacing — apps
 // don't space sections themselves.
-const contentVariants = cva('flex w-full flex-col gap-6', {
+const contentVariants = cva('flex w-full flex-col gap-6 max-md:flex-1', {
   variants: {
     width: {
       narrow: 'max-w-2xl',

@@ -527,7 +527,11 @@ function List<T>({
   // existing call-sites are untouched.
   const shell = (children: React.ReactNode): React.ReactNode =>
     hasShell ? (
-      <div data-slot="list-root" className={cn('flex flex-col gap-4', className)}>
+      <div
+        data-slot="list-root"
+        // Phones: grow so an empty state centers in the rest of the screen.
+        className={cn('flex flex-col gap-4 max-md:flex-1', className)}
+      >
         {children}
       </div>
     ) : (

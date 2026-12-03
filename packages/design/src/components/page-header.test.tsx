@@ -43,6 +43,14 @@ describe('PageHeader on phones', () => {
     const header = screen.getByRole('group', { name: 'Cabeçalho' })
     expect(header).toHaveClass('max-md:contents')
   })
+
+  it('draws no toolbar row without tabs, so a lone filter leaves no gap', () => {
+    render(
+      <PageHeader title="Painel" actions={<span>filtro</span>} role="group" aria-label="Cab" />,
+    )
+    const html = screen.getByRole('group', { name: 'Cab' }).outerHTML
+    expect(html).toMatch(/data-slot="page-header-actions"[^>]*max-md:contents/)
+  })
 })
 
 describe('PageHeaderSkeleton', () => {

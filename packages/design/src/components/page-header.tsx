@@ -124,6 +124,11 @@ function PageHeader({
               'basis-full md:mt-4',
               // Phones: only the create action would be left here, and it floats instead.
               !tabs && !toolbar && !actions && 'max-md:hidden',
+              // Phones without tabs: the row draws no box either, so a toolbar
+              // whose pieces all moved to the app bar (a lone filter) leaves no
+              // empty row and gap under it; a search becomes a full-width row.
+              !tabs &&
+                'max-md:contents max-md:*:data-[slot=page-toolbar-end]:contents max-md:*:data-[slot=page-toolbar-start]:hidden',
             )}
           >
             {end}

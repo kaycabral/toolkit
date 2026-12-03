@@ -104,4 +104,16 @@ describe('app bar on desktop', () => {
     )
     expect(screen.queryByText('fora')).not.toBeInTheDocument()
   })
+
+  it('marks an active button with the interactive blue, no dot', () => {
+    render(
+      <AppBarButton aria-label="Filtros (1)" indicator>
+        <SlidersHorizontal />
+      </AppBarButton>,
+    )
+    const button = screen.getByRole('button', { name: 'Filtros (1)' })
+    expect(button).toHaveAttribute('data-indicator', 'true')
+    expect(button.className).toContain('data-indicator:text-interactive')
+    expect(screen.queryByTestId('app-bar-button-indicator')).not.toBeInTheDocument()
+  })
 })
