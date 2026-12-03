@@ -163,6 +163,7 @@ describe('public API surface', () => {
         "PopoverContent",
         "PopoverTrigger",
         "Prose",
+        "PullToRefresh",
         "RadioCard",
         "RadioCardGroup",
         "RadioGroup",
