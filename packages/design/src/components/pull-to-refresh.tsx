@@ -17,11 +17,10 @@ type PullToRefreshProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   children: React.ReactNode
 }
 
-function findScrollParent(node: HTMLElement | null): HTMLElement | null {
-  let el = node?.parentElement ?? null
+function findScrollParent(node: HTMLElement): HTMLElement {
+  let el = node.parentElement
   while (el) {
-    const { overflowY } = getComputedStyle(el)
-    if (overflowY === 'auto' || overflowY === 'scroll') return el
+    if (/auto|scroll/.test(getComputedStyle(el).overflowY)) return el
     el = el.parentElement
   }
   return document.documentElement
@@ -49,25 +48,22 @@ function PullToRefresh({
     if (!root || disabled) return
     let startY: number | null = null
     let distance = 0
-    let active = false
 
     const scroller = () => scrollRef?.current ?? findScrollParent(root)
 
     const onStart = (event: TouchEvent) => {
       if (refreshingRef.current || event.touches.length !== 1) return
-      startY = (scroller()?.scrollTop ?? 0) <= 0 ? event.touches[0]!.clientY : null
+      startY = scroller().scrollTop <= 0 ? event.touches[0]!.clientY : null
       distance = 0
-      active = false
     }
 
     const onMove = (event: TouchEvent) => {
       if (startY === null) return
       const delta = event.touches[0]!.clientY - startY
-      if (!active && (delta <= 0 || (scroller()?.scrollTop ?? 0) > 0)) {
+      if (delta <= 0 && distance === 0) {
         startY = null
         return
       }
-      active = true
       if (event.cancelable) event.preventDefault()
       distance = Math.min(Math.max(delta * RESISTANCE, 0), MAX_PULL)
       setDragging(true)
@@ -78,8 +74,6 @@ function PullToRefresh({
       if (startY === null) return
       startY = null
       setDragging(false)
-      if (!active) return
-      active = false
       if (distance < THRESHOLD) {
         setPull(0)
         return
