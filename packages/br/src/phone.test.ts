@@ -102,6 +102,15 @@ describe('maskBrazilPhone', () => {
   it('is idempotent on its own output', () => {
     expect(maskBrazilPhone(maskBrazilPhone('1133334'))).toBe('(11) 3333-4')
   })
+
+  it.each([
+    ['+55 92 99255-8006', '(92) 99255-8006'],
+    ['+5592992558006', '(92) 99255-8006'],
+    ['5592992558006', '(92) 99255-8006'],
+    ['+55 11 3333-4444', '(11) 3333-4444'],
+  ])('drops the 55 country code of a pasted number %j', (input, expected) => {
+    expect(maskBrazilPhone(input)).toBe(expected)
+  })
 })
 
 describe('whatsappUrl', () => {
