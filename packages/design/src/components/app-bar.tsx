@@ -52,7 +52,8 @@ export function AppBarActions({ children }: { children: React.ReactNode }) {
 
 /**
  * Round icon button of the app bar; give it an `aria-label`. `indicator`
- * draws the small dot of "something is on" (a filter applied).
+ * marks "something is on" (a filter applied): the button takes the
+ * interactive blue, as the filter button does on larger screens.
  */
 export function AppBarButton({
   className,
@@ -67,23 +68,14 @@ export function AppBarButton({
       data-slot="app-bar-button"
       data-indicator={indicator || undefined}
       type={asChild ? undefined : 'button'}
-      className={cn(MOBILE_ROUND_BUTTON, 'relative', className)}
+      className={cn(
+        MOBILE_ROUND_BUTTON,
+        'data-indicator:bg-interactive/10 data-indicator:text-interactive data-indicator:border-interactive/20 data-indicator:hover:bg-interactive/15 data-indicator:active:bg-interactive/15',
+        className,
+      )}
       {...props}
     >
-      {asChild ? (
-        children
-      ) : (
-        <>
-          {children}
-          {indicator ? (
-            <span
-              aria-hidden
-              data-slot="app-bar-button-indicator"
-              className="bg-primary absolute top-1.5 right-1.5 size-2.5 rounded-full"
-            />
-          ) : null}
-        </>
-      )}
+      {children}
     </Comp>
   )
 }

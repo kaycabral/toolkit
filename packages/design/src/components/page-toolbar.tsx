@@ -23,7 +23,12 @@ function PageToolbar({ start, children, className, ...props }: PageToolbarProps)
         {start}
       </div>
       {children ? (
-        <div data-slot="page-toolbar-end" className="ms-auto flex items-center gap-1">
+        // Phones: the end side takes the whole row, so a search field fills
+        // the screen's width instead of shrinking to its content.
+        <div
+          data-slot="page-toolbar-end"
+          className="ms-auto flex items-center justify-end gap-1 max-md:min-w-0 max-md:flex-1"
+        >
           {children}
         </div>
       ) : null}
