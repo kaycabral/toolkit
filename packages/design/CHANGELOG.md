@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.40.0
+
+### Minor Changes
+
+- [#209](https://github.com/kaycabral/toolkit/pull/209) [`fe26ba7`](https://github.com/kaycabral/toolkit/commit/fe26ba7e3df0e61ceb91922131be8c0c46273844) Thanks [@kaycabral](https://github.com/kaycabral)! - Add `PullToRefresh`, a touch-only pull gesture that calls `onRefresh` from the nearest scroll container (or `scrollRef`) and shows a DS spinner while it runs.
+
 ## 0.39.0
 
 ### Minor Changes
