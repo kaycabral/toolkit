@@ -1,5 +1,11 @@
 # @cbrl/br
 
+## 0.2.1
+
+### Patch Changes
+
+- [#207](https://github.com/kaycabral/toolkit/pull/207) [`2e67127`](https://github.com/kaycabral/toolkit/commit/2e6712744d19746d7704a1215b376fbdd832df12) Thanks [@kaycabral](https://github.com/kaycabral)! - `maskBrazilPhone` drops the `55` country code of a pasted number (`+55 92 99255-8006` → `(92) 99255-8006`) instead of reading it as the area code.
+
 ## 0.2.0
 
 ### Minor Changes
