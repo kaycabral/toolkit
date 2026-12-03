@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.37.3
+
+### Patch Changes
+
+- [#199](https://github.com/kaycabral/toolkit/pull/199) [`ef780f2`](https://github.com/kaycabral/toolkit/commit/ef780f29e4062d8e9df36d6a5abdfee1acdfff95) Thanks [@kaycabral](https://github.com/kaycabral)! - AuthSplitScreen hides the media panel below `xl` instead of stacking it under the entry column, matching claude.ai.
+
 ## 0.37.2
 
 ### Patch Changes
