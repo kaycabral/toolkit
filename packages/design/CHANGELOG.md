@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.38.0
+
+### Minor Changes
+
+- [#201](https://github.com/kaycabral/toolkit/pull/201) [`7aea7f4`](https://github.com/kaycabral/toolkit/commit/7aea7f4b94efedf4e7b3b54e06c8faf394cf3447) Thanks [@kaycabral](https://github.com/kaycabral)! - Add PWA install nudge: `useInstallPrompt` (captures `beforeinstallprompt`, detects iOS and Safari for macOS, knows when the app is already installed), `InstallApp` (floating banner with one-tap install or step-by-step instructions, "Agora não" snoozes it for 30 days) and `InstallAppMenuItem` for the account menu.
+
 ## 0.37.3
 
 ### Patch Changes
