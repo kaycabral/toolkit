@@ -295,6 +295,12 @@ export {
   type DetailHeaderProps,
 } from './components/detail-header'
 export { Divider } from './components/divider'
+export {
+  InstallApp,
+  InstallAppMenuItem,
+  openInstallInstructions,
+  type InstallAppProps,
+} from './components/install-app'
 export { ItemCard, type ItemCardProps } from './components/item-card'
 export { Kbd, KbdGroup } from './components/kbd'
 export {
@@ -402,5 +408,10 @@ export {
 } from './hooks/use-autosave-form'
 export { useElementSize, type ElementSize } from './hooks/use-element-size'
 export { openHashSection, useHashSection, type HashSection } from './hooks/use-hash-section'
+export {
+  useInstallPrompt,
+  type InstallMethod,
+  type InstallPromptState,
+} from './hooks/use-install-prompt'
 export { useIsMobile } from './hooks/use-mobile'
 export { useScrollStrip, type ScrollStripEdges } from './hooks/use-scroll-strip'
