@@ -47,10 +47,14 @@ export function formatBrazilPhone(raw: string): string {
 /**
  * Progressive input mask for a domestic phone number: formats partial input as
  * the user types, up to 10 digits as a landline `(11) 3333-4444` and 11 digits
- * as a mobile `(11) 91234-5678`. Extra digits are dropped.
+ * as a mobile `(11) 91234-5678`. A pasted number with the `55` country code
+ * (`+55 11 91234-5678`) drops the code first. Extra digits are dropped.
  */
 export function maskBrazilPhone(value: string): string {
-  const d = onlyDigits(value).slice(0, 11)
+  const all = onlyDigits(value)
+  const domestic =
+    (all.length === 12 || all.length === 13) && all.startsWith('55') ? all.slice(2) : all
+  const d = domestic.slice(0, 11)
   if (d.length === 0) return ''
   if (d.length <= 2) return `(${d}`
   if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`
