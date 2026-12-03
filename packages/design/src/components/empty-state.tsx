@@ -1,6 +1,7 @@
 import type * as React from 'react'
 
 import { cn } from '../lib/cn'
+import { FloatingAction } from './app-bar'
 import { Button } from './button'
 import { typographyVariants } from './typography'
 
@@ -112,29 +113,53 @@ function Suggestions({ items, label }: { items: EmptyStateSuggestion[]; label?: 
  * creation flow. Shared so every area renders the same affordance instead of a
  * bare "Nenhum X cadastrado" line.
  */
+// Phones: the action is the floating pill, as every other screen action —
+// unless the page already floats one (its create action), which then wins.
+const EMPTY_FAB = '[body:has([data-slot=floating-action]:not([data-empty-action]))_&]:hidden'
+
 function renderAction(
   action: EmptyStateAction | undefined,
   actionSlot: React.ReactNode | undefined,
 ): React.ReactNode {
   if (actionSlot) {
     return (
-      <Button asChild variant="secondary" className="mt-4">
-        {actionSlot}
-      </Button>
+      <>
+        <Button asChild variant="secondary" className="mt-4 max-md:hidden">
+          {actionSlot}
+        </Button>
+        <FloatingAction asChild data-empty-action="" className={EMPTY_FAB}>
+          {actionSlot}
+        </FloatingAction>
+      </>
     )
   }
   if (!action) return null
   if (action.href) {
     return (
-      <Button asChild variant="secondary" className="mt-4">
-        <a href={action.href}>{action.label}</a>
-      </Button>
+      <>
+        <Button asChild variant="secondary" className="mt-4 max-md:hidden">
+          <a href={action.href}>{action.label}</a>
+        </Button>
+        <FloatingAction asChild data-empty-action="" className={EMPTY_FAB}>
+          <a href={action.href}>{action.label}</a>
+        </FloatingAction>
+      </>
     )
   }
   return (
-    <Button type="button" variant="secondary" onClick={action.onClick} className="mt-4">
-      {action.label}
-    </Button>
+    <>
+      <Button
+        type="button"
+        variant="secondary"
+        onClick={action.onClick}
+        className="mt-4 max-md:hidden"
+      >
+        {action.label}
+      </Button>
+      <FloatingAction data-empty-action="" className={EMPTY_FAB} onClick={action.onClick}>
+        {action.label}
+      </FloatingAction>
+    </>
   )
 }
 
@@ -158,6 +183,8 @@ function EmptyState({
         // never shrinks to content width inside a flex `items-center` parent —
         // every empty state renders at the same width across the app.
         'flex w-full flex-col items-center py-16 text-center',
+        // Phones: fill the rest of the screen and sit in its vertical middle.
+        'max-md:flex-1 max-md:justify-center',
         className,
       )}
       {...props}

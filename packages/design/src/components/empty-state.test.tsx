@@ -1,7 +1,7 @@
 import { expectNoA11yViolations } from '@cbrl/testing/a11y'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { EmptyState } from './empty-state'
 
@@ -69,5 +69,33 @@ describe('EmptyState', () => {
       />,
     )
     await expectNoA11yViolations(container)
+  })
+
+  describe('on phones', () => {
+    const width = window.innerWidth
+    afterEach(() => {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: width,
+      })
+    })
+
+    it('moves the action to the floating pill', async () => {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: 390,
+      })
+      const onClick = vi.fn()
+      render(<EmptyState title="Nenhum cliente" action={{ label: 'Novo cliente', onClick }} />)
+      // Desktop button (hidden on phones by CSS) + the floating pill.
+      const buttons = await screen.findAllByRole('button', { name: 'Novo cliente' })
+      expect(buttons).toHaveLength(2)
+      const floating = buttons.find((b) => b.dataset.slot === 'floating-action')
+      expect(floating).toHaveAttribute('data-empty-action')
+      if (floating) await userEvent.click(floating)
+      expect(onClick).toHaveBeenCalledOnce()
+    })
   })
 })
