@@ -19,9 +19,9 @@ import { DropdownMenuItem } from './dropdown-menu'
 const DAY_MS = 24 * 60 * 60 * 1000
 
 const BANNER_COPY: Record<NonNullable<InstallMethod>, string> = {
-  native: 'Abra direto da tela inicial, em tela cheia.',
-  ios: 'Adicione à Tela de Início e abra como um app.',
-  'macos-safari': 'Adicione ao Dock e abra como um app.',
+  native: 'Acesse direto da tela inicial.',
+  ios: 'Adicione à Tela de Início.',
+  'macos-safari': 'Adicione ao Dock.',
 }
 
 // Lets the menu item open the instructions hosted by <InstallApp>: the menu
