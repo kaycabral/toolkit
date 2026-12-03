@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.37.2
+
+### Patch Changes
+
+- [#197](https://github.com/kaycabral/toolkit/pull/197) [`b07c5d1`](https://github.com/kaycabral/toolkit/commit/b07c5d15efd1d95ea1d975fed4b1588f6cd0a8f3) Thanks [@kaycabral](https://github.com/kaycabral)! - `AuthSplitScreen` takes `containerClassName` so the top bar and body match the app's marketing width.
+
 ## 0.37.1
 
 ### Patch Changes
