@@ -18,6 +18,8 @@ type SheetSubmit = {
   /** Accessible name of the ✓ (phones) — the dialog's own form submit. */
   label: string
   disabled?: boolean
+  /** A submit in flight: the ✓ shows a spinner and stays disabled. */
+  pending?: boolean
   /** Id of the form the ✓ submits — the bar sits outside the content, so pass it. */
   form?: string
 }
@@ -52,6 +54,7 @@ export function SheetDialogContent({
           description={description}
           submitLabel={submit?.label}
           submitDisabled={submit?.disabled}
+          submitPending={submit?.pending}
           form={submit?.form}
           actions={actions}
         />
@@ -104,6 +107,7 @@ export function RoutedEditorSheet({
           onClose={onClose}
           submitLabel={submit?.label}
           submitDisabled={submit?.disabled}
+          submitPending={submit?.pending}
           form={submit?.form}
           actions={actions}
         />

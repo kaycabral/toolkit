@@ -4,7 +4,7 @@ import { AlertDialog as AlertDialogPrimitive } from 'radix-ui'
 import type * as React from 'react'
 
 import { cn } from '../lib/cn'
-import { buttonVariants } from './button'
+import { Button, buttonVariants } from './button'
 
 // Destructive-confirmation primitive. Mirrors the design Dialog visual language
 // (rounded-xl popover, ring, blurred overlay) but uses the Radix AlertDialog
@@ -109,17 +109,32 @@ function AlertDialogDescription({
 function AlertDialogAction({
   className,
   variant = 'destructive',
+  pending = false,
+  pendingLabel,
+  children,
+  disabled,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Action> & {
   /** Button look of the confirming action (destructive by default). */
   variant?: NonNullable<Parameters<typeof buttonVariants>[0]>['variant']
+  /** The confirmed request is in flight: spinner, disabled, clicks ignored. */
+  pending?: boolean
+  /** Shown next to the spinner while pending ("Excluindo…"). */
+  pendingLabel?: React.ReactNode
 }) {
   return (
-    <AlertDialogPrimitive.Action
-      data-slot="alert-dialog-action"
-      className={cn(buttonVariants({ variant }), className)}
-      {...props}
-    />
+    <AlertDialogPrimitive.Action asChild {...props}>
+      <Button
+        data-slot="alert-dialog-action"
+        variant={variant}
+        className={className}
+        disabled={disabled}
+        pending={pending}
+        pendingLabel={pendingLabel}
+      >
+        {children}
+      </Button>
+    </AlertDialogPrimitive.Action>
   )
 }
 

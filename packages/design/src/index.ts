@@ -231,8 +231,10 @@ export {
 } from './components/select'
 export { Skeleton } from './components/skeleton'
 export { Toaster } from './components/sonner'
+export { Spinner } from './components/spinner'
 export { StatusDot, statusDotVariants, type StatusDotProps } from './components/status-dot'
 export { Stepper } from './components/stepper'
+export { SubmitButton } from './components/submit-button'
 export { Switch } from './components/switch'
 export {
   Table,
@@ -415,3 +417,4 @@ export {
 } from './hooks/use-install-prompt'
 export { useIsMobile } from './hooks/use-mobile'
 export { useScrollStrip, type ScrollStripEdges } from './hooks/use-scroll-strip'
+export { pendingLabelFor, useSubmitGuard } from './hooks/use-submit-guard'

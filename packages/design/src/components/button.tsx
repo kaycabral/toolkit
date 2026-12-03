@@ -3,6 +3,7 @@ import { Slot } from 'radix-ui'
 import type * as React from 'react'
 
 import { cn } from '../lib/cn'
+import { Spinner } from './spinner'
 
 const buttonVariants = cva(
   "group/button focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -46,21 +47,53 @@ function Button({
   variant = 'default',
   size = 'default',
   asChild = false,
+  pending = false,
+  pendingLabel,
+  disabled,
+  children,
   ...props
 }: React.ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
+    /**
+     * A submit in flight: disabled, `aria-busy`, a spinner over the label and
+     * the button keeps its width. Ignored with `asChild`.
+     */
+    pending?: boolean
+    /** Shown next to the spinner while pending ("Salvando…"); else the spinner alone. */
+    pendingLabel?: React.ReactNode
   }) {
   const Comp = asChild ? Slot.Root : 'button'
+  const busy = pending && !asChild
 
   return (
     <Comp
       data-slot="button"
       data-variant={variant}
       data-size={size}
+      data-pending={busy ? '' : undefined}
+      aria-busy={busy || undefined}
+      disabled={disabled || busy}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {busy ? (
+        <span data-slot="button-pending" className="inline-grid place-items-center">
+          <span
+            aria-hidden={pendingLabel ? true : undefined}
+            className="col-start-1 opacity-0 row-start-1 inline-flex items-center gap-[inherit]"
+          >
+            {children}
+          </span>
+          <span className="col-start-1 row-start-1 inline-flex items-center gap-1.5">
+            <Spinner />
+            {pendingLabel}
+          </span>
+        </span>
+      ) : (
+        children
+      )}
+    </Comp>
   )
 }
 

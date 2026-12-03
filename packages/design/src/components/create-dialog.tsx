@@ -5,6 +5,7 @@ import { Dialog as DialogPrimitive } from 'radix-ui'
 import * as React from 'react'
 
 import { useMobileState } from '../hooks/use-mobile'
+import { pendingLabelFor, useSubmitGuard } from '../hooks/use-submit-guard'
 import { useThemeRepaintKey } from '../hooks/use-theme-repaint-key'
 import { cn } from '../lib/cn'
 import {
@@ -22,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from './dialog'
+import { Spinner } from './spinner'
 
 // The "create something" modal of every app (space, account, goal…), as the
 // Claude app's "Criar projeto": on phones a full sheet with ✕ on the left, the
@@ -55,6 +57,7 @@ export function SheetBar({
   onClose,
   submitLabel,
   submitDisabled = false,
+  submitPending = false,
   form,
   actions,
   className,
@@ -69,6 +72,8 @@ export function SheetBar({
   /** Accessible name of the ✓; no ✓ without it. */
   submitLabel?: string
   submitDisabled?: boolean
+  /** A submit in flight: the ✓ turns into a spinner and stays disabled. */
+  submitPending?: boolean
   /** Id of the form the ✓ submits (else the form around the bar). */
   form?: string
   /** Icon buttons before the ✓ (e.g. delete, duplicate). */
@@ -114,15 +119,18 @@ export function SheetBar({
             type="submit"
             form={form}
             aria-label={submitLabel}
-            disabled={submitDisabled}
+            aria-busy={submitPending || undefined}
+            data-pending={submitPending ? '' : undefined}
+            disabled={submitDisabled || submitPending}
             className={cn(
               MOBILE_ROUND_BUTTON,
               'disabled:pointer-events-none disabled:opacity-50',
-              !submitDisabled &&
+              submitPending && 'disabled:opacity-100',
+              (!submitDisabled || submitPending) &&
                 'bg-primary text-primary-foreground hover:bg-primary/90 border-transparent',
             )}
           >
-            <Check aria-hidden />
+            {submitPending ? <Spinner /> : <Check aria-hidden />}
           </button>
         ) : null}
       </div>
@@ -140,12 +148,18 @@ export type CreateDialogProps = {
   title: string
   /** Optional line under the title (larger screens; phones keep it for readers). */
   description?: React.ReactNode
-  /** Runs on submit (the ✓, the footer button or Enter) with the form's data (fields need a `name`). */
-  onSubmit: (data: FormData) => void
+  /**
+   * Runs on submit (the ✓, the footer button or Enter) with the form's data
+   * (fields need a `name`). Return the request's promise and the dialog shows
+   * the pending state and ignores further submits until it settles.
+   */
+  onSubmit: (data: FormData) => void | Promise<unknown>
   /** The form is complete: lights the ✓ / enables the submit button. */
   canSubmit?: boolean
-  /** Sending: the submit stays disabled. */
+  /** Sending (e.g. a transition's `isPending`): spinner, submits ignored. */
   pending?: boolean
+  /** Progress label while pending; derived from `submitLabel` ("Criando…"). */
+  pendingLabel?: string
   /** Label of the submit (footer text, ✓'s accessible name). Defaults to "Criar". */
   submitLabel?: string
   /** Label of the cancel / ✕. Defaults to "Cancelar". */
@@ -162,7 +176,8 @@ export function CreateDialog({
   description,
   onSubmit,
   canSubmit = true,
-  pending = false,
+  pending: pendingProp = false,
+  pendingLabel,
   submitLabel = 'Criar',
   cancelLabel = 'Cancelar',
   children,
@@ -170,11 +185,14 @@ export function CreateDialog({
 }: CreateDialogProps) {
   const formId = React.useId()
   const mobile = useMobileState() === true
-  const disabled = !canSubmit || pending
+  const { pending, run } = useSubmitGuard(pendingProp)
+  const progress = pendingLabel ?? pendingLabelFor(submitLabel)
+  const disabled = !canSubmit
   const form = (
     <form
       id={formId}
       data-slot="create-dialog-form"
+      aria-busy={pending || undefined}
       // One column that may shrink below its content, so wide fields never
       // push the sheet sideways.
       className={cn(
@@ -183,10 +201,15 @@ export function CreateDialog({
       )}
       onSubmit={(event) => {
         event.preventDefault()
-        if (!disabled) onSubmit(new FormData(event.currentTarget))
+        if (disabled || pending) return
+        const data = new FormData(event.currentTarget)
+        run(() => onSubmit(data))
       }}
     >
       {children}
+      <span role="status" aria-live="polite" className="sr-only">
+        {pending ? progress : ''}
+      </span>
     </form>
   )
 
@@ -204,6 +227,7 @@ export function CreateDialog({
             closeLabel={cancelLabel}
             submitLabel={submitLabel}
             submitDisabled={disabled}
+            submitPending={pending}
             form={formId}
           />
           <div className="pb-safe min-h-0 flex-1 overflow-y-auto overscroll-contain">{form}</div>
@@ -224,7 +248,13 @@ export function CreateDialog({
           <DialogPrimitive.Close asChild>
             <Button variant="outline">{cancelLabel}</Button>
           </DialogPrimitive.Close>
-          <Button type="submit" form={formId} disabled={disabled}>
+          <Button
+            type="submit"
+            form={formId}
+            disabled={disabled}
+            pending={pending}
+            pendingLabel={progress}
+          >
             {submitLabel}
           </Button>
         </DialogFooter>
