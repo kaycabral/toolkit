@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.44.0
+
+### Minor Changes
+
+- [#217](https://github.com/kaycabral/toolkit/pull/217) [`6980d4b`](https://github.com/kaycabral/toolkit/commit/6980d4b3b8422d03b5c4b9d62b0210dc716321a5) Thanks [@kaycabral](https://github.com/kaycabral)! - List hides its header again when truly empty (the empty state owns the screen); the empty state's floating pill shows the create icon (`action.icon`, `Plus` by default), as the page header's
+
 ## 0.43.0
 
 ### Minor Changes
