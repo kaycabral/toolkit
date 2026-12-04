@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.42.0
+
+### Minor Changes
+
+- [#213](https://github.com/kaycabral/toolkit/pull/213) [`457928b`](https://github.com/kaycabral/toolkit/commit/457928bada8040db612a215874251e3520fa6e98) Thanks [@kaycabral](https://github.com/kaycabral)! - Mobile sheet dialogs slide up from the bottom edge
+
 ## 0.41.0
 
 ### Minor Changes
