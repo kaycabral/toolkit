@@ -97,5 +97,33 @@ describe('EmptyState', () => {
       if (floating) await userEvent.click(floating)
       expect(onClick).toHaveBeenCalledOnce()
     })
+
+    it('draws the create icon on the floating pill, as the page header does', async () => {
+      const CustomIcon = ({ className }: { className?: string }) => (
+        <svg data-icon="custom" className={className} />
+      )
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: 390,
+      })
+      const { rerender } = render(
+        <EmptyState title="Nenhum cliente" action={{ label: 'Novo cliente', href: '/new' }} />,
+      )
+      const pill = () =>
+        screen
+          .getAllByRole('link', { name: 'Novo cliente' })
+          .find((l) => l.dataset.slot === 'floating-action')
+      await screen.findAllByRole('link', { name: 'Novo cliente' })
+      expect(pill()).toContainHTML('lucide-plus')
+      rerender(
+        <EmptyState
+          title="Nenhum cliente"
+          action={{ label: 'Novo cliente', href: '/new', icon: CustomIcon }}
+        />,
+      )
+      expect(pill()).toContainHTML('data-icon="custom"')
+      expect(pill()).not.toContainHTML('lucide-plus')
+    })
   })
 })

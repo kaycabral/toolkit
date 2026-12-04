@@ -437,7 +437,7 @@ describe('List — toolbar, filters and pagination', () => {
     expect(screen.getByRole('list')).toBeInTheDocument()
   })
 
-  it('keeps the header above the empty state when truly empty', () => {
+  it('hides the header when truly empty so the protagonist owns the screen', () => {
     render(
       <List
         items={[]}
@@ -447,23 +447,8 @@ describe('List — toolbar, filters and pagination', () => {
         empty={{ title: 'Nenhum cliente cadastrado' }}
       />,
     )
-    const heading = screen.getByRole('heading', { name: 'Clientes' })
-    const empty = screen.getByText('Nenhum cliente cadastrado')
-    expect(heading.compareDocumentPosition(empty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.queryByRole('list')).not.toBeInTheDocument()
-  })
-
-  it('keeps only the header when truly empty without an empty state', () => {
-    render(
-      <List
-        items={[]}
-        getKey={(c: Customer) => c.id}
-        renderItem={renderName}
-        header={<h1>Clientes</h1>}
-      />,
-    )
-    expect(screen.getByRole('heading', { name: 'Clientes' })).toBeInTheDocument()
-    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Clientes' })).not.toBeInTheDocument()
+    expect(screen.getByText('Nenhum cliente cadastrado')).toBeInTheDocument()
   })
 
   it('renders filter dropdowns showing the current selection', () => {
