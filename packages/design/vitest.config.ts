@@ -22,7 +22,7 @@ export default defineConfig({
       ...coverageBase(),
       thresholds: {
         statements: 99.82,
-        branches: 99.01,
+        branches: 99.02,
         functions: 99.7,
         lines: 99.8,
         autoUpdate: true,

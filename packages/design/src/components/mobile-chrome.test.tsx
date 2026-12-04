@@ -188,6 +188,7 @@ describe('SettingsDialog phone home extras', () => {
     const bar = () => screen.getByRole('heading', { name: 'Configurações' })
     await user.click(screen.getByRole('radio', { name: 'Escuro' }))
     await waitFor(() => expect(bar()).toHaveAttribute('data-repaint', 'dark'))
+    expect(document.documentElement).toHaveClass('dark')
     await user.click(screen.getByRole('radio', { name: 'Claro' }))
     await waitFor(() => expect(bar()).toHaveAttribute('data-repaint', 'light'))
   })
