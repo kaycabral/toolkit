@@ -38,4 +38,4 @@ export const MOBILE_ROUND_BUTTON =
  * screen under the status bar, rounded on top, in the sheet's tone.
  */
 export const MOBILE_SHEET_CONTENT =
-  'bg-sheet data-open:slide-in-from-bottom-10 data-closed:slide-out-to-bottom-10 top-[calc(env(safe-area-inset-top,0px)+0.5rem)] bottom-0 left-0 flex h-auto max-h-none w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-sheet rounded-b-none p-0 data-open:zoom-in-100 data-closed:zoom-out-100 sm:max-w-none'
+  'bg-sheet data-open:slide-in-from-bottom data-closed:slide-out-to-bottom data-open:duration-500 data-closed:duration-350 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:data-open:slide-in-from-bottom-0 motion-reduce:data-closed:slide-out-to-bottom-0 top-[calc(env(safe-area-inset-top,0px)+0.5rem)] bottom-0 left-0 flex h-auto max-h-none w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-sheet rounded-b-none p-0 data-open:zoom-in-100 data-closed:zoom-out-100 sm:max-w-none'
