@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import type * as React from 'react'
 
 import { cn } from '../lib/cn'
@@ -7,6 +8,8 @@ import { typographyVariants } from './typography'
 
 type EmptyStateAction = {
   label: string
+  /** Icon of the phone's floating pill, as the page header's create action. Defaults to `Plus`. */
+  icon?: React.ComponentType<{ className?: string }>
 } & ({ href: string; onClick?: never } | { onClick: () => void; href?: never })
 
 /** A suggested starting point (template) listed under the empty state. */
@@ -134,6 +137,13 @@ function renderAction(
     )
   }
   if (!action) return null
+  const Icon = action.icon ?? Plus
+  const fabContent = (
+    <>
+      <Icon aria-hidden />
+      {action.label}
+    </>
+  )
   if (action.href) {
     return (
       <>
@@ -141,7 +151,7 @@ function renderAction(
           <a href={action.href}>{action.label}</a>
         </Button>
         <FloatingAction asChild data-empty-action="" className={EMPTY_FAB}>
-          <a href={action.href}>{action.label}</a>
+          <a href={action.href}>{fabContent}</a>
         </FloatingAction>
       </>
     )
@@ -157,7 +167,7 @@ function renderAction(
         {action.label}
       </Button>
       <FloatingAction data-empty-action="" className={EMPTY_FAB} onClick={action.onClick}>
-        {action.label}
+        {fabContent}
       </FloatingAction>
     </>
   )

@@ -319,8 +319,8 @@ type ListProps<T> = Omit<React.ComponentProps<'ul'>, 'children'> &
     empty?: ListEmptyContent
     /**
      * Surface header (title + primary CTA). Rendered above the toolbar for the
-     * populated, filtered-empty, loading and truly empty states; when truly
-     * empty the toolbar is left out and the `empty` state sits under the header.
+     * populated, filtered-empty and loading states; hidden when truly empty so
+     * the `empty` protagonist owns the screen.
      */
     header?: React.ReactNode
     /** Opt-in search box rendered in the toolbar above the list. */
@@ -590,14 +590,7 @@ function List<T>({
         </>,
       )
     }
-    if (empty == null) return header != null ? shell(header) : null
-    if (header == null) return renderEmptyContent(empty, cn(className))
-    return shell(
-      <>
-        <React.Fragment key="list-header">{header}</React.Fragment>
-        {renderEmptyContent(empty)}
-      </>,
-    )
+    return empty != null ? renderEmptyContent(empty, cn(className)) : null
   }
 
   const rows = items.map((item, index) => {
