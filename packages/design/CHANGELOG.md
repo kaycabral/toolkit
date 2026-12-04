@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.43.0
+
+### Minor Changes
+
+- [#215](https://github.com/kaycabral/toolkit/pull/215) [`8bb4995`](https://github.com/kaycabral/toolkit/commit/8bb4995e73100c927c5ad24c95cb7c962bf2db30) Thanks [@kaycabral](https://github.com/kaycabral)! - List keeps its header above a truly empty state; ListSkeleton rows match real row height; translucent sheet bars repaint after the theme is applied (iOS Safari)
+
 ## 0.42.0
 
 ### Minor Changes
