@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { Wallet } from 'lucide-react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { ListSkeleton } from './list'
@@ -47,6 +48,28 @@ describe('ListSkeleton', () => {
     expect(screen.getAllByRole('listitem', { hidden: true })).toHaveLength(4)
     rerender(<ListSkeleton rows={2} leading={false} bordered={false} />)
     expect(screen.getAllByRole('listitem', { hidden: true })).toHaveLength(2)
+  })
+
+  it('sizes each bar in the line box of the text it stands for, like a real row', () => {
+    const view = renderToStaticMarkup(<ListSkeleton rows={1} />)
+    const classOf = (slot: string) =>
+      new RegExp(`data-slot="${slot}" class="([^"]*)"`).exec(view)?.[1]?.split(' ') ?? []
+    expect(classOf('list-item-content')).toContain('gap-0.5')
+    expect(classOf('list-item-title')).toEqual(
+      expect.arrayContaining([
+        'h-lh',
+        'items-center',
+        'text-sm',
+        'leading-snug',
+        'max-md:text-base',
+      ]),
+    )
+    expect(classOf('list-item-description')).toEqual(
+      expect.arrayContaining(['h-lh', 'items-center', 'text-xs', 'max-md:text-sm']),
+    )
+    expect(view).toMatch(
+      /data-slot="list-item-trailing"[^>]*><span class="flex h-lh items-center">/,
+    )
   })
 })
 

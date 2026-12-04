@@ -319,8 +319,8 @@ type ListProps<T> = Omit<React.ComponentProps<'ul'>, 'children'> &
     empty?: ListEmptyContent
     /**
      * Surface header (title + primary CTA). Rendered above the toolbar for the
-     * populated, filtered-empty and loading states; hidden when truly empty so
-     * the `empty` protagonist owns the screen.
+     * populated, filtered-empty, loading and truly empty states; when truly
+     * empty the toolbar is left out and the `empty` state sits under the header.
      */
     header?: React.ReactNode
     /** Opt-in search box rendered in the toolbar above the list. */
@@ -403,11 +403,19 @@ function ListSkeletonRow({ leading, bordered }: { leading: boolean; bordered: bo
       data-slot="list-item"
     >
       {leading ? <Skeleton className="size-9 shrink-0 rounded-lg" /> : null}
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <Skeleton className="h-3.5 w-1/3" />
-        <Skeleton className="h-3 w-1/2" />
-      </div>
-      <Skeleton className="ml-auto h-3.5 w-12 shrink-0" />
+      <ListItemContent>
+        <ListItemTitle className="flex h-lh items-center">
+          <Skeleton className="h-3.5 w-1/3" />
+        </ListItemTitle>
+        <ListItemDescription className="flex h-lh items-center">
+          <Skeleton className="h-3 w-1/2" />
+        </ListItemDescription>
+      </ListItemContent>
+      <ListItemTrailing className="ml-auto">
+        <span className="flex h-lh items-center">
+          <Skeleton className="h-3.5 w-12" />
+        </span>
+      </ListItemTrailing>
     </li>
   )
 }
@@ -582,7 +590,14 @@ function List<T>({
         </>,
       )
     }
-    return empty != null ? renderEmptyContent(empty, cn(className)) : null
+    if (empty == null) return header != null ? shell(header) : null
+    if (header == null) return renderEmptyContent(empty, cn(className))
+    return shell(
+      <>
+        <React.Fragment key="list-header">{header}</React.Fragment>
+        {renderEmptyContent(empty)}
+      </>,
+    )
   }
 
   const rows = items.map((item, index) => {
