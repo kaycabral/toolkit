@@ -13,6 +13,14 @@ import { Toaster as Sonner, type ToasterProps } from 'sonner'
 import { cssVars } from '../lib/css-vars'
 import { toasterTheme } from '../lib/toaster-theme'
 
+/** Keeps toasts clear of the notch, home indicator and rounded corners on phones (needs `viewport-fit=cover`). */
+export const TOASTER_MOBILE_OFFSET = {
+  top: 'calc(env(safe-area-inset-top) + 16px)',
+  right: 'calc(env(safe-area-inset-right) + 16px)',
+  bottom: 'calc(env(safe-area-inset-bottom) + 16px)',
+  left: 'calc(env(safe-area-inset-left) + 16px)',
+}
+
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = 'system' } = useTheme()
 
@@ -33,6 +41,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         '--normal-border': 'var(--border)',
         '--border-radius': 'var(--radius)',
       })}
+      mobileOffset={TOASTER_MOBILE_OFFSET}
       toastOptions={{
         classNames: {
           toast: 'cn-toast',
