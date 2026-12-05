@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.44.1
+
+### Patch Changes
+
+- [#219](https://github.com/kaycabral/toolkit/pull/219) [`e3c3211`](https://github.com/kaycabral/toolkit/commit/e3c32116b1c306d24e896f6d5189ee6aeb1c2bba) Thanks [@kaycabral](https://github.com/kaycabral)! - Toaster keeps toasts inside the safe area on mobile (`mobileOffset` with `env(safe-area-inset-*)`); desktop position is unchanged.
+
 ## 0.44.0
 
 ### Minor Changes
