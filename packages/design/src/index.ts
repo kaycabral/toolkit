@@ -92,6 +92,15 @@ export {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from './components/alert-dialog'
+export {
+  AuthCard,
+  AuthLegalNotice,
+  AuthPanel,
+  type AuthCardProps,
+  type AuthLegalLink,
+  type AuthLegalNoticeProps,
+  type AuthPanelProps,
+} from './components/auth-sign-in'
 export { AuthSplitScreen, type AuthSplitScreenProps } from './components/auth-split-screen'
 export {
   Avatar,
