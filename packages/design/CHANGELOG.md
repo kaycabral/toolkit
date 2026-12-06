@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.45.0
+
+### Minor Changes
+
+- [#221](https://github.com/kaycabral/toolkit/pull/221) [`46bf39a`](https://github.com/kaycabral/toolkit/commit/46bf39a53a13e5a47b7030ce87fcfe00e7530a2a) Thanks [@kaycabral](https://github.com/kaycabral)! - Add `AuthPanel`, `AuthCard` and `AuthLegalNotice`: the sign-in entry column (greeting, card with the sign-in options, legal fine print), shared by every app's login screen.
+
 ## 0.44.1
 
 ### Patch Changes
