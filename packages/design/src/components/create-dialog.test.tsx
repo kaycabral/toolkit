@@ -136,3 +136,134 @@ describe('SheetBar alone', () => {
     expect(screen.queryByRole('button', { name: /Salvar|Criar/ })).not.toBeInTheDocument()
   })
 })
+
+function StepsHarness({
+  onSubmit = vi.fn(),
+  dirty = false,
+  custom = false,
+}: {
+  onSubmit?: () => void
+  dirty?: boolean
+  custom?: boolean
+}) {
+  const [open, setOpen] = React.useState(true)
+  const [active, setActive] = React.useState(0)
+  const [name, setName] = React.useState('')
+  return (
+    <CreateDialog
+      open={open}
+      onOpenChange={setOpen}
+      title="Nova unidade"
+      submitLabel="Criar unidade"
+      onSubmit={onSubmit}
+      dirty={dirty}
+      discard={custom ? { title: 'Descartar unidade?', confirmLabel: 'Jogar fora' } : undefined}
+      steps={{
+        labels: ['Identidade', 'Revisão'],
+        active,
+        onActiveChange: setActive,
+        canAdvance: name.trim() !== '',
+        ...(custom ? { nextLabel: 'Avançar', backLabel: 'Anterior' } : {}),
+      }}
+    >
+      <div hidden={active !== 0}>
+        <Field>
+          <FieldLabel htmlFor="nome">Nome</FieldLabel>
+          <Input
+            id="nome"
+            name="name"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </Field>
+      </div>
+      <div hidden={active !== 1}>Confira os dados</div>
+    </CreateDialog>
+  )
+}
+
+describe('CreateDialog with steps', () => {
+  afterEach(() => setWidth(1024))
+
+  it('moves with Continuar, Enter and Voltar, and submits only on the last step', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<StepsHarness onSubmit={onSubmit} />)
+    expect(screen.getByText('Passo 1 de 2')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText('Nome'), 'Centro{Enter}')
+    expect(screen.getByText('Passo 2 de 2')).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Voltar' }))
+    expect(screen.getByText('Passo 1 de 2')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
+    await user.click(screen.getByRole('button', { name: 'Criar unidade' }))
+    expect(onSubmit).toHaveBeenCalledOnce()
+  })
+
+  it('on phones shows ← after the first step and a → until the last', async () => {
+    setWidth(390)
+    const user = userEvent.setup()
+    render(<StepsHarness />)
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Nome'), 'Centro')
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
+    expect(screen.queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Criar unidade' })).toBeEnabled()
+    await user.click(screen.getByRole('button', { name: 'Voltar' }))
+    expect(screen.getByText('Passo 1 de 2')).toBeInTheDocument()
+  })
+
+  it('has no accessibility violations', async () => {
+    render(<StepsHarness />)
+    await expectNoA11yViolations(document.body)
+  })
+})
+
+describe('CreateDialog discard guard', () => {
+  it('asks before closing a dirty form and stays open on Continuar editando', async () => {
+    const user = userEvent.setup()
+    render(<StepsHarness dirty />)
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Descartar alterações?')
+    await user.click(screen.getByRole('button', { name: 'Continuar editando' }))
+    expect(screen.getByRole('dialog', { name: 'Nova unidade' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await user.click(screen.getByRole('button', { name: 'Descartar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('closes right away when nothing was typed', async () => {
+    const user = userEvent.setup()
+    render(<StepsHarness />)
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('CreateDialog steps — details', () => {
+  it('stays on an incomplete step on Enter and goes back through a done step', async () => {
+    const user = userEvent.setup()
+    render(<StepsHarness />)
+    await user.type(screen.getByLabelText('Nome'), '{Enter}')
+    expect(screen.getByText('Passo 1 de 2')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Nome'), 'Centro{Enter}')
+    await user.click(screen.getByRole('button', { name: /Identidade/ }))
+    expect(screen.getByText('Passo 1 de 2')).toBeInTheDocument()
+  })
+
+  it('takes custom step labels and discard copy', async () => {
+    const user = userEvent.setup()
+    render(<StepsHarness dirty custom />)
+    await user.type(screen.getByLabelText('Nome'), 'Centro')
+    await user.click(screen.getByRole('button', { name: 'Avançar' }))
+    await user.click(screen.getByRole('button', { name: 'Anterior' }))
+    await user.keyboard('{Escape}')
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Descartar unidade?')
+    await user.click(screen.getByRole('button', { name: 'Jogar fora' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})

@@ -26,7 +26,9 @@ export {
   CreateDialog,
   SHEET_DIALOG_CLASS,
   SheetBar,
+  type CreateDialogDiscard,
   type CreateDialogProps,
+  type CreateDialogSteps,
 } from './components/create-dialog'
 export {
   FilterMenu,

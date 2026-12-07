@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import * as React from 'react'
 
@@ -14,6 +14,16 @@ import {
   MOBILE_SHEET_BAR,
   MOBILE_SHEET_CONTENT,
 } from '../lib/mobile-chrome'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from './alert-dialog'
 import { Button } from './button'
 import {
   Dialog,
@@ -24,6 +34,7 @@ import {
   DialogTitle,
 } from './dialog'
 import { Spinner } from './spinner'
+import { Stepper } from './stepper'
 
 // The "create something" modal of every app (space, account, goal…), as the
 // Claude app's "Criar projeto": on phones a full sheet with ✕ on the left, the
@@ -55,10 +66,13 @@ export function SheetBar({
   description,
   closeLabel = 'Cancelar',
   onClose,
+  onBack,
+  backLabel = 'Voltar',
   submitLabel,
   submitDisabled = false,
   submitPending = false,
   form,
+  submitIcon,
   actions,
   className,
 }: {
@@ -69,6 +83,10 @@ export function SheetBar({
   closeLabel?: string
   /** Runs on ✕; without it the ✕ closes the surrounding dialog. */
   onClose?: () => void
+  /** Turns the ✕ into a ← that runs this (a step back in a stepped sheet). */
+  onBack?: () => void
+  /** Accessible name of the ←. Defaults to "Voltar". */
+  backLabel?: string
   /** Accessible name of the ✓; no ✓ without it. */
   submitLabel?: string
   submitDisabled?: boolean
@@ -76,6 +94,8 @@ export function SheetBar({
   submitPending?: boolean
   /** Id of the form the ✓ submits (else the form around the bar). */
   form?: string
+  /** Icon of the round submit (a → to go to the next step). Defaults to ✓. */
+  submitIcon?: React.ReactNode
   /** Icon buttons before the ✓ (e.g. delete, duplicate). */
   actions?: React.ReactNode
   className?: string
@@ -92,20 +112,12 @@ export function SheetBar({
         className,
       )}
     >
-      {onClose ? (
-        <button
-          type="button"
-          aria-label={closeLabel}
-          className={MOBILE_ROUND_BUTTON}
-          onClick={onClose}
-        >
-          <X aria-hidden />
-        </button>
-      ) : (
-        <DialogPrimitive.Close aria-label={closeLabel} className={MOBILE_ROUND_BUTTON}>
-          <X aria-hidden />
-        </DialogPrimitive.Close>
-      )}
+      <LeadingButton
+        closeLabel={closeLabel}
+        onClose={onClose}
+        backLabel={backLabel}
+        onBack={onBack}
+      />
       <DialogTitle className="pointer-events-none absolute inset-x-20 truncate text-center text-base font-semibold">
         {title}
       </DialogTitle>
@@ -130,7 +142,7 @@ export function SheetBar({
                 'bg-primary text-primary-foreground hover:bg-primary/90 border-transparent',
             )}
           >
-            {submitPending ? <Spinner /> : <Check aria-hidden />}
+            {submitPending ? <Spinner /> : (submitIcon ?? <Check aria-hidden />)}
           </button>
         ) : null}
       </div>
@@ -138,8 +150,78 @@ export function SheetBar({
   )
 }
 
+// The left button of a SheetBar: ← when there is a step to go back to, else ✕.
+function LeadingButton({
+  closeLabel,
+  onClose,
+  backLabel,
+  onBack,
+}: {
+  closeLabel: string
+  onClose?: () => void
+  backLabel: string
+  onBack?: () => void
+}) {
+  if (onBack) {
+    return (
+      <button type="button" aria-label={backLabel} className={MOBILE_ROUND_BUTTON} onClick={onBack}>
+        <ArrowLeft aria-hidden />
+      </button>
+    )
+  }
+  if (onClose) {
+    return (
+      <button
+        type="button"
+        aria-label={closeLabel}
+        className={MOBILE_ROUND_BUTTON}
+        onClick={onClose}
+      >
+        <X aria-hidden />
+      </button>
+    )
+  }
+  return (
+    <DialogPrimitive.Close aria-label={closeLabel} className={MOBILE_ROUND_BUTTON}>
+      <X aria-hidden />
+    </DialogPrimitive.Close>
+  )
+}
+
 /** `DialogContent` class of a phone sheet: full screen under the status bar. */
 export const SHEET_DIALOG_CLASS = MOBILE_SHEET_CONTENT
+
+/**
+ * A create flow split in steps (a wizard): the stepper sits under the title,
+ * the primary action reads "Continuar" until the last step and Enter moves
+ * forward. On phones the ✕ turns into a ← after the first step and the round
+ * button shows a → until the last one. The app keeps every step's fields
+ * mounted (hiding the inactive ones) so the final submit carries them all.
+ */
+export type CreateDialogSteps = {
+  /** One label per step ("Identidade", "Endereço"…). */
+  labels: readonly string[]
+  /** Index of the step on screen. */
+  active: number
+  /** Moves to a step: Continuar, Voltar, ← or a done step in the stepper. */
+  onActiveChange: (index: number) => void
+  /** The step on screen is complete: enables Continuar. Defaults to `true`. */
+  canAdvance?: boolean
+  /** Label of the forward action. Defaults to "Continuar". */
+  nextLabel?: string
+  /** Label of the backward action. Defaults to "Voltar". */
+  backLabel?: string
+}
+
+/** Copy of the "discard what you typed?" confirmation. */
+export type CreateDialogDiscard = {
+  title?: string
+  description?: React.ReactNode
+  /** Defaults to "Descartar". */
+  confirmLabel?: string
+  /** Defaults to "Continuar editando". */
+  cancelLabel?: string
+}
 
 export type CreateDialogProps = {
   open: boolean
@@ -164,9 +246,68 @@ export type CreateDialogProps = {
   submitLabel?: string
   /** Label of the cancel / ✕. Defaults to "Cancelar". */
   cancelLabel?: string
+  /** Splits the form in steps (see `CreateDialogSteps`). */
+  steps?: CreateDialogSteps
+  /**
+   * Something typed would be lost: closing (✕, Cancelar, Esc, a click
+   * outside) asks first. Reset it once the submit succeeds.
+   */
+  dirty?: boolean
+  /** Copy of that confirmation. */
+  discard?: CreateDialogDiscard
   /** The fields (`Field` + `FieldLabel` + `Input`/`Select`/`Textarea`…). */
   children: React.ReactNode
   className?: string
+}
+
+// Where a stepped dialog is and what its primary action does there. Without
+// steps it is a single final step whose primary action is the submit.
+function stepFlow(steps: CreateDialogSteps | undefined, submitLabel: string, canSubmit: boolean) {
+  const lastStep = steps ? steps.labels.length - 1 : 0
+  const step = steps ? Math.min(Math.max(steps.active, 0), lastStep) : 0
+  const onFinalStep = step === lastStep
+  const canAdvance = steps?.canAdvance ?? true
+  return {
+    step,
+    onFinalStep,
+    canAdvance,
+    backLabel: steps?.backLabel ?? 'Voltar',
+    primaryLabel: onFinalStep ? submitLabel : (steps?.nextLabel ?? 'Continuar'),
+    primaryDisabled: onFinalStep ? !canSubmit : !canAdvance,
+    goNext: () => steps?.onActiveChange(step + 1),
+    goBack: steps && step > 0 ? () => steps.onActiveChange(step - 1) : undefined,
+  }
+}
+
+function DiscardConfirm({
+  open,
+  onOpenChange,
+  copy,
+  onDiscard,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  copy: CreateDialogDiscard | undefined
+  onDiscard: () => void
+}) {
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{copy?.title ?? 'Descartar alterações?'}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {copy?.description ?? 'O que você preencheu ainda não foi salvo e será perdido.'}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{copy?.cancelLabel ?? 'Continuar editando'}</AlertDialogCancel>
+          <AlertDialogAction onClick={onDiscard}>
+            {copy?.confirmLabel ?? 'Descartar'}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
 }
 
 export function CreateDialog({
@@ -180,19 +321,52 @@ export function CreateDialog({
   pendingLabel,
   submitLabel = 'Criar',
   cancelLabel = 'Cancelar',
+  steps,
+  dirty = false,
+  discard,
   children,
   className,
 }: CreateDialogProps) {
   const formId = React.useId()
   const mobile = useMobileState() === true
   const { pending, run } = useSubmitGuard(pendingProp)
+  const [confirmingDiscard, setConfirmingDiscard] = React.useState(false)
+  const scrollRef = React.useRef<HTMLDivElement>(null)
   const progress = pendingLabel ?? pendingLabelFor(submitLabel)
-  const disabled = !canSubmit
+
+  const flow = stepFlow(steps, submitLabel, canSubmit)
+  const { step, onFinalStep, canAdvance, goBack } = flow
+
+  // A new step starts at its top, not where the previous one was scrolled.
+  React.useEffect(() => {
+    scrollRef.current?.scrollTo?.({ top: 0 })
+  }, [step])
+
+  function requestOpenChange(next: boolean) {
+    if (!next && dirty && !pending) {
+      setConfirmingDiscard(true)
+      return
+    }
+    onOpenChange(next)
+  }
+
+  const stepper = steps ? (
+    <Stepper
+      steps={steps.labels}
+      activeIndex={step}
+      onStepSelect={steps.onActiveChange}
+      className={cn(mobile && 'px-4 pt-2')}
+    />
+  ) : null
+
   const form = (
     <form
       id={formId}
       data-slot="create-dialog-form"
       aria-busy={pending || undefined}
+      // Steps not on screen are hidden: the browser can't point at their
+      // fields, so `canAdvance`/`canSubmit` gate the flow instead.
+      noValidate={steps ? true : undefined}
       // One column that may shrink below its content, so wide fields never
       // push the sheet sideways.
       className={cn(
@@ -201,7 +375,12 @@ export function CreateDialog({
       )}
       onSubmit={(event) => {
         event.preventDefault()
-        if (disabled || pending) return
+        if (pending) return
+        if (!onFinalStep) {
+          if (canAdvance) flow.goNext()
+          return
+        }
+        if (!canSubmit) return
         const data = new FormData(event.currentTarget)
         run(() => onSubmit(data))
       }}
@@ -213,52 +392,86 @@ export function CreateDialog({
     </form>
   )
 
+  const discardDialog = (
+    <DiscardConfirm
+      open={confirmingDiscard}
+      onOpenChange={setConfirmingDiscard}
+      copy={discard}
+      onDiscard={() => {
+        setConfirmingDiscard(false)
+        onOpenChange(false)
+      }}
+    />
+  )
+
   if (mobile) {
     return (
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent
-          data-slot="create-dialog"
-          showCloseButton={false}
-          className={cn(MOBILE_SHEET_CONTENT, className)}
-        >
-          <SheetBar
-            title={title}
-            description={description}
-            closeLabel={cancelLabel}
-            submitLabel={submitLabel}
-            submitDisabled={disabled}
-            submitPending={pending}
-            form={formId}
-          />
-          <div className="pb-safe min-h-0 flex-1 overflow-y-auto overscroll-contain">{form}</div>
-        </DialogContent>
-      </Dialog>
+      <>
+        <Dialog open={open} onOpenChange={requestOpenChange}>
+          <DialogContent
+            data-slot="create-dialog"
+            showCloseButton={false}
+            className={cn(MOBILE_SHEET_CONTENT, className)}
+          >
+            <SheetBar
+              title={title}
+              description={description}
+              closeLabel={cancelLabel}
+              onClose={() => requestOpenChange(false)}
+              onBack={goBack}
+              backLabel={flow.backLabel}
+              submitLabel={flow.primaryLabel}
+              submitDisabled={flow.primaryDisabled}
+              submitPending={pending}
+              submitIcon={onFinalStep ? undefined : <ArrowRight aria-hidden />}
+              form={formId}
+            />
+            <div
+              ref={scrollRef}
+              className="pb-safe min-h-0 flex-1 overflow-y-auto overscroll-contain"
+            >
+              {stepper}
+              {form}
+            </div>
+          </DialogContent>
+        </Dialog>
+        {discardDialog}
+      </>
     )
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-slot="create-dialog" className={cn('sm:max-w-md', className)}>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          {description ? <DialogDescription>{description}</DialogDescription> : null}
-        </DialogHeader>
-        {form}
-        <DialogFooter>
-          <DialogPrimitive.Close asChild>
-            <Button variant="outline">{cancelLabel}</Button>
-          </DialogPrimitive.Close>
-          <Button
-            type="submit"
-            form={formId}
-            disabled={disabled}
-            pending={pending}
-            pendingLabel={progress}
-          >
-            {submitLabel}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <>
+      <Dialog open={open} onOpenChange={requestOpenChange}>
+        <DialogContent data-slot="create-dialog" className={cn('sm:max-w-md', className)}>
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            {description ? <DialogDescription>{description}</DialogDescription> : null}
+          </DialogHeader>
+          {stepper}
+          {form}
+          <DialogFooter>
+            {goBack ? (
+              <Button variant="ghost" className="sm:mr-auto" onClick={goBack}>
+                {flow.backLabel}
+              </Button>
+            ) : null}
+            <Button variant="outline" onClick={() => requestOpenChange(false)}>
+              {cancelLabel}
+            </Button>
+            <Button
+              type="submit"
+              form={formId}
+              disabled={flow.primaryDisabled}
+              pending={pending}
+              pendingLabel={progress}
+            >
+              {flow.primaryLabel}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {discardDialog}
+    </>
   )
 }

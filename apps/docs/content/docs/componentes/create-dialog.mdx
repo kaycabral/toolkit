@@ -36,11 +36,49 @@ import { CreateDialog, Field, FieldLabel, Input } from '@cbrl/design'
 | `onSubmit`                   | Recebe o `FormData` do formulário.                                 |
 | `canSubmit`, `pending`       | Desabilitam o envio (padrões `true` e `false`).                    |
 | `submitLabel`, `cancelLabel` | Padrões `Criar` e `Cancelar`.                                      |
+| `steps`                      | Divide o formulário em passos (veja abaixo).                       |
+| `dirty`, `discard`           | Pergunta antes de fechar quando há algo preenchido (veja abaixo).  |
 
 O app passa os campos; o DS é dono do chrome e da aparência dos campos. No desktop: diálogo com
 Cancelar e o botão de envio no rodapé. No celular: sheet cheia com ✕ à esquerda, título no centro e
 um ✓ redondo que acende quando o formulário pode ser enviado — e os campos viram pílulas com o
 rótulo acima.
+
+## Em passos
+
+Criações longas (uma unidade com endereço, horários e revisão) viram um wizard sem sair do
+`CreateDialog`:
+
+```tsx
+<CreateDialog
+  title="Nova unidade"
+  submitLabel="Criar unidade"
+  canSubmit={allValid}
+  steps={{
+    labels: ['Identidade', 'Endereço', 'Revisão'],
+    active,
+    onActiveChange: setActive,
+    canAdvance: currentStepValid,
+  }}
+  …
+>
+  <div hidden={active !== 0}>…</div>
+  <div hidden={active !== 1}>…</div>
+  <div hidden={active !== 2}>…</div>
+</CreateDialog>
+```
+
+O `Stepper` fica sob o título; o botão principal diz **Continuar** (e `Enter` avança) até o último
+passo, onde vira o envio. No desktop, **Voltar** aparece no rodapé a partir do segundo passo; no
+celular, o ✕ vira ← e o botão redondo mostra → até o último passo. O app mantém os campos de todos
+os passos montados (só esconde os inativos), para o envio final levar tudo — por isso a validação
+nativa fica desligada e quem libera o fluxo são `canAdvance` e `canSubmit`.
+
+## Descartar o que foi preenchido
+
+Com `dirty`, fechar (✕, Cancelar, `Esc`, clique fora) abre uma confirmação “Descartar alterações?”
+com **Continuar editando** e **Descartar**. `discard` troca os textos
+(`title`, `description`, `confirmLabel`, `cancelLabel`). Zere `dirty` quando o envio der certo.
 
 ## SheetBar e SHEET_DIALOG_CLASS
 
@@ -56,7 +94,8 @@ import { DialogContent, SHEET_DIALOG_CLASS, SheetBar } from '@cbrl/design'
 ```
 
 `SheetBar` aceita `title`, `description`, `closeLabel`, `onClose` (sem ele, o ✕ fecha o diálogo),
-`submitLabel` (sem ele, não há ✓), `submitDisabled`, `form` e `actions`. A `SheetBar` não aparece
+`onBack`/`backLabel` (trocam o ✕ por ←), `submitLabel` (sem ele, não há ✓), `submitIcon`,
+`submitDisabled`, `form` e `actions`. A `SheetBar` não aparece
 ao vivo aqui porque só faz sentido no layout de celular.
 
 ## Faça e evite
