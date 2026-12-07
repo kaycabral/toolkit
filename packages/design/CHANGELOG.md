@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.50.0
+
+### Minor Changes
+
+- [#239](https://github.com/kaycabral/toolkit/pull/239) [`99f437f`](https://github.com/kaycabral/toolkit/commit/99f437fbada0ad60f849138e6d4392c33bb21f6b) Thanks [@kaycabral](https://github.com/kaycabral)! - `NavItem.trailingIcon`: a small marker after the label in the sidebar (e.g. a lock on a plan-gated page) while the page icon stays.
+
 ## 0.49.0
 
 ### Minor Changes
