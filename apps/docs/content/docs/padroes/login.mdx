@@ -38,3 +38,24 @@ export default function LoginPage() {
   <Do>Um provedor social em destaque + e-mail como alternativa.</Do>
   <Dont>Formulário de cadastro longo no login; colete o resto no onboarding.</Dont>
 </DoDont>
+
+## Página inteira: `AuthLayout`
+
+A página de login é a mesma em todo app: `AuthLayout` monta o `SiteHeader` (barra pública fixa, `h-14`, largura `SITE_CONTAINER`) sobre o `AuthSplitScreen` na mesma largura. O app passa só o que é dele:
+
+```tsx
+<AuthLayout
+  brand={
+    <SiteBrand href="/" mark={<BrandMark />}>
+      Acme
+    </SiteBrand>
+  }
+  headerActions={<HeaderCta />}
+  visual={<LoginPhoto />}
+  after={<PlansSection />}
+>
+  <LoginForm />
+</AuthLayout>
+```
+
+As páginas públicas (landing, preços, catálogo) usam o mesmo `SiteHeader` + `SITE_CONTAINER`, então a barra fica idêntica em todo lugar.
