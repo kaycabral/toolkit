@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.48.1
+
+### Patch Changes
+
+- [#232](https://github.com/kaycabral/toolkit/pull/232) [`279cdbe`](https://github.com/kaycabral/toolkit/commit/279cdbe512905a7c3ab21053a710470843d83ac8) Thanks [@kaycabral](https://github.com/kaycabral)! - `useMobileState` decides phone vs desktop by `matchMedia('(width < 48rem)')` alone — the exact complement of Tailwind's `md` the chrome's CSS uses — instead of `window.innerWidth`, so JS and CSS can no longer pick different layouts at the 768px threshold and leave the account menu unreachable. The jsdom `matchMedia` stub now evaluates viewport-width queries against `window.innerWidth`, so tests keep choosing a layout by setting `innerWidth`.
+
 ## 0.48.0
 
 ### Minor Changes
