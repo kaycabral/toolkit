@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.49.0
+
+### Minor Changes
+
+- [#234](https://github.com/kaycabral/toolkit/pull/234) [`a327fd6`](https://github.com/kaycabral/toolkit/commit/a327fd6853e3b96926f65b624983de0a57b2f5d3) Thanks [@kaycabral](https://github.com/kaycabral)! - AppShell: `drawerFooter` puts a wide trigger (e.g. a workspace switcher) in the phone drawer's footer row, instead of the round account avatar.
+
 ## 0.48.1
 
 ### Patch Changes
