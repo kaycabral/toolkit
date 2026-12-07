@@ -6,6 +6,8 @@ export type NavItem = {
   href: string
   label: string
   icon: LucideIcon
+  /** Small marker after the label (e.g. a lock on a plan-gated page); the page icon stays. */
+  trailingIcon?: LucideIcon
   match: NavMatch
   children?: NavItem[]
 }
