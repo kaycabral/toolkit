@@ -56,6 +56,8 @@ describe('matchesWidthQuery', () => {
     ['(width < 48rem)', 767.5, true],
     ['(width < 48rem)', 768, false],
     ['(width >= 48rem)', 768, true],
+    ['(width > 48rem)', 768, false],
+    ['(width <= 768px)', 768, true],
     ['(max-width: 767px)', 767.5, false],
     ['(min-width: 640px) and (max-width: 1023px)', 800, true],
     ['(min-width: 640px) and (max-width: 1023px)', 1024, false],
