@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.48.0
+
+### Minor Changes
+
+- [#227](https://github.com/kaycabral/toolkit/pull/227) [`375d5db`](https://github.com/kaycabral/toolkit/commit/375d5db4e4d4694826d04eff8872707c22596987) Thanks [@kaycabral](https://github.com/kaycabral)! - `CreateDialog` gains `steps` (a wizard: stepper under the title, Continuar/Voltar, ← and → on phones) and `dirty`/`discard` (asks before closing a form with unsaved input). `SheetBar` gains `onBack`/`backLabel` and `submitIcon`.
+
 ## 0.47.0
 
 ### Minor Changes
