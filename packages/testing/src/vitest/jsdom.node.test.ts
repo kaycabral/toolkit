@@ -14,4 +14,9 @@ describe('installJsdomPolyfills outside a DOM', () => {
     expect(typeof globalThis.ResizeObserver).toBe('function')
     expect(typeof globalThis.matchMedia).toBe('function')
   })
+
+  it('never matches a width query without a window to measure', () => {
+    installJsdomPolyfills()
+    expect(globalThis.matchMedia('(width < 48rem)').matches).toBe(false)
+  })
 })

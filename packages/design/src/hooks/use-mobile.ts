@@ -1,6 +1,13 @@
 import * as React from 'react'
 
-const MOBILE_BREAKPOINT = 768
+/**
+ * The exact complement of Tailwind's `md` (`width >= 48rem`), which the chrome's
+ * CSS shows and hides layouts by. Deciding the layout in JS by any other
+ * measure (`innerWidth`, `max-width: 767px`) leaves a band at the threshold —
+ * fractional widths, scrollbars, zoom — where JS picks one layout and CSS shows
+ * the other, and neither account entry is usable.
+ */
+export const MOBILE_QUERY = '(width < 48rem)'
 
 /**
  * Phone or not, and `undefined` until the browser says (server render and
@@ -10,8 +17,8 @@ const MOBILE_BREAKPOINT = 768
 export function useMobileState(): boolean | undefined {
   const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined)
   React.useEffect(() => {
-    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
-    const onChange = () => setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
+    const mql = window.matchMedia(MOBILE_QUERY)
+    const onChange = () => setIsMobile(mql.matches)
     mql.addEventListener('change', onChange)
     onChange()
     return () => mql.removeEventListener('change', onChange)
