@@ -3,7 +3,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { installJsdomPolyfills } from './jsdom'
+import { installJsdomPolyfills, matchesWidthQuery } from './jsdom'
 
 const proto = Element.prototype
 
@@ -47,5 +47,33 @@ describe('installJsdomPolyfills', () => {
     installJsdomPolyfills()
     expect(Reflect.get(proto, 'hasPointerCapture')).toBe(existing)
     expect(globalThis.matchMedia).toBe(first)
+  })
+})
+
+describe('matchesWidthQuery', () => {
+  it.each([
+    ['(width < 48rem)', 767, true],
+    ['(width < 48rem)', 767.5, true],
+    ['(width < 48rem)', 768, false],
+    ['(width >= 48rem)', 768, true],
+    ['(max-width: 767px)', 767.5, false],
+    ['(min-width: 640px) and (max-width: 1023px)', 800, true],
+    ['(min-width: 640px) and (max-width: 1023px)', 1024, false],
+    ['screen and (min-width: 40em)', 640, true],
+  ])('%s at %spx → %s', (query, width, expected) => {
+    expect(matchesWidthQuery(query, width)).toBe(expected)
+  })
+
+  it('never matches a non-width feature, alone or mixed in', () => {
+    expect(matchesWidthQuery('(prefers-color-scheme: dark)', 1024)).toBe(false)
+    expect(matchesWidthQuery('(min-width: 0px) and (hover: hover)', 1024)).toBe(false)
+  })
+
+  it('makes the installed stub follow window.innerWidth', () => {
+    installJsdomPolyfills()
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 500 })
+    expect(matchMedia('(width < 48rem)').matches).toBe(true)
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1024 })
+    expect(matchMedia('(width < 48rem)').matches).toBe(false)
   })
 })
