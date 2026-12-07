@@ -239,6 +239,15 @@ export {
   SelectTrigger,
   SelectValue,
 } from './components/select'
+export {
+  AuthLayout,
+  SITE_CONTAINER,
+  SiteBrand,
+  SiteHeader,
+  type AuthLayoutProps,
+  type SiteBrandProps,
+  type SiteHeaderProps,
+} from './components/site-header'
 export { Skeleton } from './components/skeleton'
 export { Toaster } from './components/sonner'
 export { Spinner } from './components/spinner'
