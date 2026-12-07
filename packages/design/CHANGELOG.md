@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.47.0
+
+### Minor Changes
+
+- [#225](https://github.com/kaycabral/toolkit/pull/225) [`9c6e867`](https://github.com/kaycabral/toolkit/commit/9c6e867f9739126d77cbedc470c44321332d44bd) Thanks [@kaycabral](https://github.com/kaycabral)! - `AppShell` gains a `notice` slot: an account-wide notice pinned to the top of the content, edge to edge above the scroller on tablets and desktops and right under the floating header on phones, so it never scrolls away. `Banner` gains a `bar` variant (no radius or side borders) for that slot.
+
 ## 0.46.0
 
 ### Minor Changes
