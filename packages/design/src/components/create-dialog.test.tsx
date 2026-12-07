@@ -140,9 +140,11 @@ describe('SheetBar alone', () => {
 function StepsHarness({
   onSubmit = vi.fn(),
   dirty = false,
+  custom = false,
 }: {
   onSubmit?: () => void
   dirty?: boolean
+  custom?: boolean
 }) {
   const [open, setOpen] = React.useState(true)
   const [active, setActive] = React.useState(0)
@@ -155,11 +157,13 @@ function StepsHarness({
       submitLabel="Criar unidade"
       onSubmit={onSubmit}
       dirty={dirty}
+      discard={custom ? { title: 'Descartar unidade?', confirmLabel: 'Jogar fora' } : undefined}
       steps={{
         labels: ['Identidade', 'Revisão'],
         active,
         onActiveChange: setActive,
         canAdvance: name.trim() !== '',
+        ...(custom ? { nextLabel: 'Avançar', backLabel: 'Anterior' } : {}),
       }}
     >
       <div hidden={active !== 0}>
@@ -236,6 +240,30 @@ describe('CreateDialog discard guard', () => {
     render(<StepsHarness />)
     await user.click(screen.getByRole('button', { name: 'Cancelar' }))
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('CreateDialog steps — details', () => {
+  it('stays on an incomplete step on Enter and goes back through a done step', async () => {
+    const user = userEvent.setup()
+    render(<StepsHarness />)
+    await user.type(screen.getByLabelText('Nome'), '{Enter}')
+    expect(screen.getByText('Passo 1 de 2')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Nome'), 'Centro{Enter}')
+    await user.click(screen.getByRole('button', { name: /Identidade/ }))
+    expect(screen.getByText('Passo 1 de 2')).toBeInTheDocument()
+  })
+
+  it('takes custom step labels and discard copy', async () => {
+    const user = userEvent.setup()
+    render(<StepsHarness dirty custom />)
+    await user.type(screen.getByLabelText('Nome'), 'Centro')
+    await user.click(screen.getByRole('button', { name: 'Avançar' }))
+    await user.click(screen.getByRole('button', { name: 'Anterior' }))
+    await user.keyboard('{Escape}')
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Descartar unidade?')
+    await user.click(screen.getByRole('button', { name: 'Jogar fora' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

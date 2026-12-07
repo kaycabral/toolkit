@@ -354,7 +354,7 @@ export function CreateDialog({
     <Stepper
       steps={steps.labels}
       activeIndex={step}
-      onStepSelect={(index) => steps.onActiveChange(index)}
+      onStepSelect={steps.onActiveChange}
       className={cn(mobile && 'px-4 pt-2')}
     />
   ) : null
