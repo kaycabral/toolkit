@@ -53,7 +53,7 @@
     "@arethetypeswrong/cli": "catalog:",
     "@cbrl/eslint-config": "workspace:*",
     "@cbrl/tsconfig": "workspace:*",
-    "@playwright/test": "^1.56.1",
+    "@playwright/test": "^1.65.2",
     "@types/jest-axe": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
