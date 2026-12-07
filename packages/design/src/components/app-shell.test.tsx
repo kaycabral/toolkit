@@ -230,10 +230,10 @@ describe('AppShell', () => {
         <main>x</main>
       </AppShell>,
     )
-    const icons = screen.getByRole('link', { name: /meus agendamentos/i }).querySelectorAll('svg')
-    expect(icons).toHaveLength(2)
-    expect(icons[0]).toHaveClass('lucide-calendar-days')
-    expect(icons[1]).toHaveClass('lucide-lock')
+    // Page icon first, then the label, then the marker.
+    expect(screen.getByRole('link', { name: /meus agendamentos/i }).innerHTML).toMatch(
+      /lucide-calendar-days[\s\S]*Meus agendamentos[\s\S]*lucide-lock/,
+    )
   })
 
   it('runs the navigate callback when a nav link is activated', async () => {
