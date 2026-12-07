@@ -378,8 +378,16 @@ describe('AppShell', () => {
 })
 
 describe('AppShell notice', () => {
-  it('shows the notice once, beside the content', () => {
-    render(
+  const setViewportWidth = (width: number) => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: width,
+    })
+  }
+
+  function renderWithNotice() {
+    return render(
       <AppShell
         brand={<span>Marca</span>}
         sections={sections}
@@ -390,7 +398,28 @@ describe('AppShell notice', () => {
         <main>conteúdo</main>
       </AppShell>,
     )
-    expect(screen.getByText('Pagamento pendente')).toBeInTheDocument()
+  }
+
+  it('shows the notice once, in its own region beside the content', () => {
+    setViewportWidth(1280)
+    renderWithNotice()
+    const region = screen.getByRole('region', { name: 'Aviso' })
+    expect(region).toHaveTextContent('Pagamento pendente')
+    expect(region).not.toHaveClass('pt-[calc(env(safe-area-inset-top,0px)+3.375rem)]')
     expect(within(screen.getByRole('main')).queryByText('Pagamento pendente')).toBeNull()
+  })
+
+  it('on phones starts the notice below the floating header', () => {
+    setViewportWidth(400)
+    renderWithNotice()
+    expect(screen.getByRole('region', { name: 'Aviso' })).toHaveClass(
+      'pt-[calc(env(safe-area-inset-top,0px)+3.375rem)]',
+    )
+  })
+
+  it('renders no notice region without a notice', () => {
+    setViewportWidth(1280)
+    renderShell()
+    expect(screen.queryByRole('region', { name: 'Aviso' })).toBeNull()
   })
 })

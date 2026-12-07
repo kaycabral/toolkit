@@ -550,9 +550,9 @@ function ShellNotice({
   if (mobile === true) phone = PHONE_NOTICE
   else if (mobile === undefined) phone = PHONE_NOTICE_CSS
   return (
-    <div data-slot="app-notice" className={cn('shrink-0', phone)}>
+    <section data-slot="app-notice" aria-label="Aviso" className={cn('shrink-0', phone)}>
       {children}
-    </div>
+    </section>
   )
 }
 
