@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.46.0
+
+### Minor Changes
+
+- [#223](https://github.com/kaycabral/toolkit/pull/223) [`212b8c9`](https://github.com/kaycabral/toolkit/commit/212b8c9572e48731a67df897f79672ff6736f3c8) Thanks [@kaycabral](https://github.com/kaycabral)! - Add `SiteHeader`, `SiteBrand`, `SITE_CONTAINER` and `AuthLayout`: the public top bar and the whole sign-in page (header + split screen on the site container), so every app's login and public pages share one structure.
+
 ## 0.45.0
 
 ### Minor Changes
