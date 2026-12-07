@@ -1,7 +1,7 @@
 import { expectNoA11yViolations } from '@cbrl/testing/a11y'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { CalendarDays, CreditCard } from 'lucide-react'
+import { CalendarDays, CreditCard, Lock } from 'lucide-react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { type NavItem, type NavSection } from '../lib/nav'
@@ -217,6 +217,23 @@ describe('AppShell', () => {
     )
     // The unlabeled group still renders its items, just no group heading.
     expect(screen.getByRole('link', { name: /meus agendamentos/i })).toBeInTheDocument()
+  })
+
+  it('keeps the page icon and puts the trailing marker after the label', () => {
+    render(
+      <AppShell
+        brand={<span>Marca</span>}
+        sections={[{ label: '', items: [{ ...sections[0]!.items[0]!, trailingIcon: Lock }] }]}
+        pathname="/x"
+        renderNavLink={renderNavLink}
+      >
+        <main>x</main>
+      </AppShell>,
+    )
+    // Page icon first, then the label, then the marker.
+    expect(screen.getByRole('link', { name: /meus agendamentos/i }).innerHTML).toMatch(
+      /lucide-calendar-days[\s\S]*Meus agendamentos[\s\S]*lucide-lock/,
+    )
   })
 
   it('runs the navigate callback when a nav link is activated', async () => {

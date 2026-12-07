@@ -313,10 +313,20 @@ function ShellNav({
 }) {
   const { setOpenMobile } = useSidebar()
   const onNavigate = () => setOpenMobile(false)
-  const content = (item: { icon: React.ComponentType; label: string }) => (
+  const content = (item: {
+    icon: React.ComponentType
+    label: string
+    trailingIcon?: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
+  }) => (
     <>
       <item.icon />
       <span>{item.label}</span>
+      {item.trailingIcon ? (
+        <item.trailingIcon
+          aria-hidden
+          className="text-muted-foreground ms-auto size-3.5! group-data-[collapsible=icon]:hidden"
+        />
+      ) : null}
     </>
   )
 
