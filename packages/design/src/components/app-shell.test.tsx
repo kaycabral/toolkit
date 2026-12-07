@@ -376,3 +376,21 @@ describe('AppShell', () => {
     expect(header.queryByRole('button', { name: 'Conta ampla (sidebar)' })).not.toBeInTheDocument()
   })
 })
+
+describe('AppShell notice', () => {
+  it('shows the notice once, beside the content', () => {
+    render(
+      <AppShell
+        brand={<span>Marca</span>}
+        sections={sections}
+        pathname="/me/appointments"
+        renderNavLink={renderNavLink}
+        notice={<p>Pagamento pendente</p>}
+      >
+        <main>conteúdo</main>
+      </AppShell>,
+    )
+    expect(screen.getByText('Pagamento pendente')).toBeInTheDocument()
+    expect(within(screen.getByRole('main')).queryByText('Pagamento pendente')).toBeNull()
+  })
+})

@@ -17,8 +17,12 @@ const bannerVariants = cva(
         warning: 'bg-warning-muted border-transparent text-warning-muted-foreground',
         destructive: 'bg-destructive/10 border-transparent text-destructive',
       },
+      bar: {
+        true: 'items-center rounded-none border-x-0 border-t-0 px-4 md:px-6',
+        false: '',
+      },
     },
-    defaultVariants: { tone: 'neutral' },
+    defaultVariants: { tone: 'neutral', bar: false },
   },
 )
 
@@ -39,6 +43,7 @@ type BannerProps = React.ComponentProps<'div'> &
 function Banner({
   className,
   tone,
+  bar,
   action,
   onDismiss,
   dismissLabel = 'Dispensar',
@@ -50,7 +55,7 @@ function Banner({
       role="status"
       data-slot="banner"
       data-tone={tone ?? 'neutral'}
-      className={cn(bannerVariants({ tone }), className)}
+      className={cn(bannerVariants({ tone, bar }), className)}
       {...props}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 [svg+&]:-ml-0">{children}</div>
