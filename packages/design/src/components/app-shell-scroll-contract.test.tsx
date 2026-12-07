@@ -95,4 +95,17 @@ describe('AppShell inner-scroll contract', () => {
     expect(scroller).toContain('[scrollbar-gutter:stable]')
     expect(scroller).toContain('has-[[data-fills-viewport]]:[scrollbar-gutter:auto]')
   })
+
+  it('pins the notice row outside the scroller, below the phone header', () => {
+    // Outside `app-scroll` it spans the content edge to edge (no scrollbar
+    // gutter) and never scrolls away; on phones it clears the floating header,
+    // so the scroller drops its own header offset.
+    expect(appShell).toMatch(
+      /<ShellNotice mobile=\{mobileState\}>\{notice\}<\/ShellNotice>\s*<ShellScroll mobile=\{mobileState\} underNotice=\{Boolean\(notice\)\}>/,
+    )
+    expect(appShell).toContain(
+      "const PHONE_NOTICE = 'pt-[calc(env(safe-area-inset-top,0px)+3.375rem)]'",
+    )
+    expect(appShell).toContain("const PHONE_SCROLL_UNDER_NOTICE = 'pb-safe'")
+  })
 })

@@ -90,6 +90,12 @@ export type AppShellProps = {
   /** Right of the top header (e.g. notifications). */
   headerEnd?: React.ReactNode
   /**
+   * Account-wide notice pinned to the top of the content (e.g. a payment due):
+   * edge to edge above the scroller on tablets and desktops, right under the
+   * floating header on phones. It never scrolls away. Pass a `<Banner bar>`.
+   */
+  notice?: React.ReactNode
+  /**
    * Primary action on top of the sidebar (e.g. "Criar", "Publicar imóvel"),
    * drawn like the Claude app's "new chat": the first row of the sidebar list,
    * styled as the primary button, in the same rhythm as the nav items. A route
@@ -141,6 +147,7 @@ export function AppShell({
   mobileAccount,
   headerStart,
   headerEnd,
+  notice,
   primaryAction,
   search,
   collapsible = 'offcanvas',
@@ -240,7 +247,10 @@ export function AppShell({
                 // The toolbar's row on md+, so the content starts below it.
                 <div aria-hidden className="hidden h-12 shrink-0 md:block" />
               )}
-              <ShellScroll mobile={mobileState}>{children}</ShellScroll>
+              <ShellNotice mobile={mobileState}>{notice}</ShellNotice>
+              <ShellScroll mobile={mobileState} underNotice={Boolean(notice)}>
+                {children}
+              </ShellScroll>
             </SidebarInset>
           </AppBarSlotProvider>
         </SidebarPeekProvider>
@@ -518,17 +528,49 @@ const PHONE_SCROLL =
 const PHONE_SCROLL_CSS =
   'max-md:pb-safe max-md:pt-[calc(env(safe-area-inset-top,0px)+3.375rem)] max-md:[scroll-padding-top:calc(env(safe-area-inset-top,0px)+3.375rem)]'
 
+const PHONE_NOTICE = 'pt-[calc(env(safe-area-inset-top,0px)+3.375rem)]'
+const PHONE_NOTICE_CSS = 'max-md:pt-[calc(env(safe-area-inset-top,0px)+3.375rem)]'
+const PHONE_SCROLL_UNDER_NOTICE = 'pb-safe'
+const PHONE_SCROLL_UNDER_NOTICE_CSS = 'max-md:pb-safe'
+
+/**
+ * The `notice` row: out of the scroller, so it spans the content edge to edge
+ * (no scrollbar gutter) and stays put. On phones it starts below the floating
+ * header, and the scroller then drops its own header offset.
+ */
+function ShellNotice({
+  mobile,
+  children,
+}: {
+  mobile: boolean | undefined
+  children: React.ReactNode
+}) {
+  if (!children) return null
+  let phone: string | undefined
+  if (mobile === true) phone = PHONE_NOTICE
+  else if (mobile === undefined) phone = PHONE_NOTICE_CSS
+  return (
+    <section data-slot="app-notice" aria-label="Aviso" className={cn('shrink-0', phone)}>
+      {children}
+    </section>
+  )
+}
+
 function ShellScroll({
   mobile,
+  underNotice,
   children,
 }: {
   /** `undefined` before hydration: the phone offsets then come from CSS. */
   mobile: boolean | undefined
+  /** A `notice` already clears the phone header above the scroller. */
+  underNotice: boolean
   children: React.ReactNode
 }) {
   let phone: string | undefined
-  if (mobile === true) phone = PHONE_SCROLL
-  else if (mobile === undefined) phone = PHONE_SCROLL_CSS
+  if (mobile === true) phone = underNotice ? PHONE_SCROLL_UNDER_NOTICE : PHONE_SCROLL
+  else if (mobile === undefined)
+    phone = underNotice ? PHONE_SCROLL_UNDER_NOTICE_CSS : PHONE_SCROLL_CSS
   return (
     <div
       data-slot="app-scroll"
