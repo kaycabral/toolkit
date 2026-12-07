@@ -313,6 +313,35 @@ describe('AppShell', () => {
     setViewportWidth(1024)
   })
 
+  it('no celular: drawerFooter ocupa o rodapé da gaveta no lugar da conta compacta', () => {
+    setViewportWidth(400)
+    render(
+      <AppShell
+        sections={sections}
+        pathname="/x"
+        renderNavLink={renderNavLink}
+        footer={<span>Conta ampla (sidebar)</span>}
+        account={<button type="button">Conta compacta</button>}
+        mobileAccount={{
+          name: 'Kay',
+          secondary: null,
+          avatarUrl: null,
+          label: 'Ajustes',
+          onOpen: vi.fn(),
+        }}
+        drawerFooter={<button type="button">Negócio · Unidade</button>}
+      >
+        <main>x</main>
+      </AppShell>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    const drawer = within(screen.getByRole('dialog'))
+    expect(drawer.getByRole('button', { name: 'Negócio · Unidade' })).toBeInTheDocument()
+    expect(drawer.queryByRole('button', { name: 'Ajustes' })).not.toBeInTheDocument()
+    expect(drawer.queryByRole('button', { name: 'Conta compacta' })).not.toBeInTheDocument()
+    setViewportWidth(1024)
+  })
+
   it('no celular: o título pode vir do app', () => {
     setViewportWidth(400)
     render(

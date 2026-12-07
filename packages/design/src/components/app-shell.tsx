@@ -5,10 +5,10 @@ import type * as React from 'react'
 import { useMobileState } from '../hooks/use-mobile'
 import { useThemeRepaintKey } from '../hooks/use-theme-repaint-key'
 import { cn } from '../lib/cn'
-import { initials } from '../lib/initials'
 import { MOBILE_APP_BAR_ROW, MOBILE_BAR, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
 import { isActive, type NavSection } from '../lib/nav'
 import { AppBarSlot, AppBarSlotProvider } from './app-bar'
+import { type AppShellMobileAccount, drawerAccount } from './app-shell-account'
 import {
   type AppShellAction,
   type AppShellNavLink,
@@ -17,7 +17,6 @@ import {
   renderAction,
   ShellTopGroup,
 } from './app-shell-top'
-import { Avatar, AvatarFallback, AvatarImage } from './avatar'
 import {
   Sidebar,
   SidebarContent,
@@ -45,16 +44,8 @@ import { TooltipProvider } from './tooltip'
 // nav link via `renderNavLink`, so `next/link` (or any router) never leaks in.
 // Mirrors the `List` promotion — the shape is shared; the data is injected.
 
+export type { AppShellMobileAccount } from './app-shell-account'
 export type { AppShellAction, AppShellNavLink, AppShellSearch } from './app-shell-top'
-
-export type AppShellMobileAccount = {
-  name: string | null
-  secondary?: string | null
-  avatarUrl?: string | null
-  /** Accessible name, e.g. "Configurações". */
-  label: string
-  onOpen: () => void
-}
 
 export type AppShellProps = {
   /**
@@ -72,12 +63,9 @@ export type AppShellProps = {
   /** Sidebar footer — typically the account/user menu (wide trigger: avatar +
    * identity + chevron). Lives at the bottom of the sidebar on `md+`. */
   footer?: React.ReactNode
-  /** Compact account menu (a bare avatar button) for phones. Below `md` the
-   * sidebar is a drawer and the wide `footer` would not fit, so the drawer's
-   * footer shows this one instead, on the left of the create pill — as in the
-   * Claude app. Without it the drawer falls back to `footer`, so the account
-   * menu (and Settings) is always reachable. On `md+` the sidebar `footer` owns
-   * the account menu. */
+  /** Phones: compact account menu (bare avatar) at the bottom of the drawer,
+   * left of the create pill, as in the Claude app. Without it the drawer falls
+   * back to `footer`, so the account menu is always reachable. */
   account?: React.ReactNode
   /**
    * Phones: the Claude app's round avatar with the initials at the bottom of
@@ -85,6 +73,8 @@ export type AppShellProps = {
    * over `account`/`footer` there.
    */
   mobileAccount?: AppShellMobileAccount
+  /** Phones: wide drawer-footer trigger (workspace switcher); wins over `account`. */
+  drawerFooter?: React.ReactNode
   /** Left of the top header, after the trigger (e.g. a context switcher). */
   headerStart?: React.ReactNode
   /** Right of the top header (e.g. notifications). */
@@ -145,6 +135,7 @@ export function AppShell({
   footer,
   account,
   mobileAccount,
+  drawerFooter,
   headerStart,
   headerEnd,
   notice,
@@ -177,7 +168,7 @@ export function AppShell({
     <MobileSidebar
       brand={brand}
       headerStart={headerStart}
-      account={drawerAccount(mobileAccount, account, footer)}
+      {...drawerAccount(drawerFooter, mobileAccount, account ?? footer)}
       primaryAction={primaryAction}
       renderNavLink={renderNavLink}
     >
@@ -376,17 +367,6 @@ function ShellNav({
   )
 }
 
-// The drawer's account trigger, as the Claude app's round "KC": whatever wide
-// sidebar trigger the app passes (a `SidebarMenuButton` with avatar + name +
-// chevron) folds into a 44px circle showing only its first child (the avatar
-// or space icon), itself made round. Apps keep passing one trigger; the DS
-// decides how it looks on phones.
-const MOBILE_ACCOUNT = cn(
-  '[&_[data-sidebar=menu-button]]:bg-muted [&_[data-sidebar=menu-button]]:border-border/60 [&_[data-sidebar=menu-button]]:size-11 [&_[data-sidebar=menu-button]]:justify-center [&_[data-sidebar=menu-button]]:rounded-full [&_[data-sidebar=menu-button]]:border [&_[data-sidebar=menu-button]]:p-0 [&_[data-sidebar=menu-button]]:shadow-sm',
-  '[&_[data-sidebar=menu-button]>*:not(:first-child)]:hidden [&_[data-sidebar=menu-button]>:first-child]:size-11 [&_[data-sidebar=menu-button]>:first-child]:rounded-full [&_[data-sidebar=menu-button]>:first-child]:bg-transparent',
-  '[&_[data-slot=avatar-fallback]]:rounded-full [&_[data-slot=avatar-fallback]]:bg-transparent [&_[data-slot=avatar-fallback]]:text-base [&_[data-slot=avatar-image]]:rounded-full [&_[data-slot=sidebar-menu]]:w-auto',
-)
-
 /** Two lines, the second shorter — the Claude app's menu glyph. */
 function MenuGlyph() {
   return (
@@ -474,6 +454,7 @@ function MobileSidebar({
   brand,
   headerStart,
   account,
+  accountClassName,
   primaryAction,
   renderNavLink,
   children,
@@ -481,6 +462,7 @@ function MobileSidebar({
   brand?: React.ReactNode
   headerStart?: React.ReactNode
   account?: React.ReactNode
+  accountClassName: string
   primaryAction?: AppShellAction
   renderNavLink: AppShellNavLink
   children: React.ReactNode
@@ -497,7 +479,7 @@ function MobileSidebar({
       </SidebarHeader>
       <SidebarContent className="px-2">{children}</SidebarContent>
       <SidebarFooter className="min-h-4 flex-row items-center justify-between gap-3 px-4 pb-4">
-        <div data-slot="mobile-account" className={cn('flex items-center', MOBILE_ACCOUNT)}>
+        <div data-slot="mobile-account" className={cn('flex items-center', accountClassName)}>
           {account}
         </div>
         {primaryAction
@@ -584,39 +566,6 @@ function ShellScroll({
     >
       {children}
     </div>
-  )
-}
-
-/** The drawer's account slot: initials button, else the compact menu, else the footer. */
-function drawerAccount(
-  mobileAccount: AppShellMobileAccount | undefined,
-  account: React.ReactNode,
-  footer: React.ReactNode,
-): React.ReactNode {
-  if (mobileAccount) return <MobileAccountButton account={mobileAccount} />
-  return account ?? footer
-}
-
-/** The Claude app's round "KC": the initials (or photo); tapping opens settings. */
-function MobileAccountButton({ account }: { account: AppShellMobileAccount }) {
-  const { setOpenMobile } = useSidebar()
-  return (
-    <button
-      type="button"
-      aria-label={account.label}
-      className={MOBILE_ROUND_BUTTON}
-      onClick={() => {
-        setOpenMobile(false)
-        account.onOpen()
-      }}
-    >
-      <Avatar className="size-full bg-transparent">
-        {account.avatarUrl ? <AvatarImage src={account.avatarUrl} alt="" /> : null}
-        <AvatarFallback className="bg-transparent text-base font-medium">
-          {initials(account.name, account.secondary ?? null)}
-        </AvatarFallback>
-      </Avatar>
-    </button>
   )
 }
 
