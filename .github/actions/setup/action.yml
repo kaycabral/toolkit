@@ -1,5 +1,5 @@
 name: Setup pnpm + Node
-description: Install pnpm (version from package.json `packageManager`) and Node (from .nvmrc), restore the pnpm store cache and install with a frozen lockfile.
+description: Install pnpm (version from package.json `packageManager`) and Node (from .nvmrc), restore the pnpm store cache and install with a frozen lockfile. Network steps retry, so a transient registry or DNS failure on the runner does not fail the job.
 
 # Consumed by this repo and by apps:
 #   - uses: kaycabral/toolkit/.github/actions/setup@<sha>
@@ -13,15 +13,45 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+    - id: pnpm
+      continue-on-error: true
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       with:
         package_json_file: ${{ inputs.working-directory }}/package.json
         run_install: false
-    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+    - if: steps.pnpm.outcome == 'failure'
+      run: echo "::warning::pnpm bootstrap failed; retrying in 20s." && sleep 20
+      shell: bash
+    - id: pnpm-retry
+      if: steps.pnpm.outcome == 'failure'
+      continue-on-error: true
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        package_json_file: ${{ inputs.working-directory }}/package.json
+        run_install: false
+    - if: steps.pnpm-retry.outcome == 'failure'
+      run: echo "::warning::pnpm bootstrap failed again; last try in 60s." && sleep 60
+      shell: bash
+    - if: steps.pnpm-retry.outcome == 'failure'
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        package_json_file: ${{ inputs.working-directory }}/package.json
+        run_install: false
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version-file: ${{ inputs.working-directory }}/.nvmrc
         cache: pnpm
         cache-dependency-path: ${{ inputs.working-directory }}/pnpm-lock.yaml
-    - run: pnpm install --frozen-lockfile
+    - run: |
+        for attempt in 1 2 3; do
+          pnpm install --frozen-lockfile && exit 0
+          [ "$attempt" = 3 ] && exit 1
+          echo "::warning::pnpm install failed (attempt $attempt); retrying in $((attempt * 20))s."
+          sleep $((attempt * 20))
+        done
       shell: bash
       working-directory: ${{ inputs.working-directory }}
+      env:
+        npm_config_fetch_retries: '5'
+        npm_config_fetch_retry_mintimeout: '10000'
+        npm_config_fetch_retry_maxtimeout: '60000'
