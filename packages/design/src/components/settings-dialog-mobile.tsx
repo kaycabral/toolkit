@@ -288,6 +288,7 @@ function AccountCard<K extends string>({
       className="bg-sheet-raised active:bg-muted flex cursor-pointer items-center gap-3 rounded-group p-4"
     >
       {content}
+      <ChevronRight aria-hidden className="text-muted-foreground size-5 shrink-0" />
     </button>
   )
 }
