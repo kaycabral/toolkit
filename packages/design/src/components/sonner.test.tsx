@@ -23,11 +23,11 @@ describe('Toaster', () => {
   it('keeps toasts clickable while a modal disables pointer events on the body', async () => {
     document.body.style.pointerEvents = 'none'
     render(<Toaster />)
-    await act(async () => {
+    act(() => {
       toast('Nova versão', { action: { label: 'Atualizar', onClick: () => {} } })
     })
-    const item = (await screen.findByText('Nova versão')).closest('[data-sonner-toast]')
-    expect(item?.className).toContain('pointer-events-auto')
+    await screen.findByText('Nova versão')
+    expect(screen.getByRole('listitem').className).toContain('pointer-events-auto')
     document.body.style.pointerEvents = ''
   })
 })
