@@ -44,7 +44,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       mobileOffset={TOASTER_MOBILE_OFFSET}
       toastOptions={{
         classNames: {
-          toast: 'cn-toast',
+          // An open modal sets `pointer-events: none` on <body> and the toaster inherits it, so a tap on a toast (and its action) fell through to the modal overlay. Sonner's own `[data-visible=false]` rule still wins while a toast leaves.
+          toast: 'cn-toast pointer-events-auto',
         },
       }}
       {...props}
