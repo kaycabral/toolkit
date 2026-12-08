@@ -1,5 +1,17 @@
 # @cbrl/design
 
+## 0.51.0
+
+### Minor Changes
+
+- [#241](https://github.com/kaycabral/toolkit/pull/241) [`6f220dc`](https://github.com/kaycabral/toolkit/commit/6f220dc8a9249bcb2a30d67820313a382a942319) Thanks [@kaycabral](https://github.com/kaycabral)! - SettingsDialog account card: `nameStatus` slot beside the name.
+
+- [#241](https://github.com/kaycabral/toolkit/pull/241) [`6f220dc`](https://github.com/kaycabral/toolkit/commit/6f220dc8a9249bcb2a30d67820313a382a942319) Thanks [@kaycabral](https://github.com/kaycabral)! - `SettingsDialog` `context`: on phones, a second card under `account` for the current workspace (e.g. business · unit), opening its section. Cards take `shape`, `colorSeed` and a `status` (e.g. a dot) after the second line.
+
+- [#241](https://github.com/kaycabral/toolkit/pull/241) [`6f220dc`](https://github.com/kaycabral/toolkit/commit/6f220dc8a9249bcb2a30d67820313a382a942319) Thanks [@kaycabral](https://github.com/kaycabral)! - `SettingsDialogSection.homeHidden`: on phones the section stays out of the home list and is reached from the `account` card (e.g. a workspace/unit switcher).
+
+- [#241](https://github.com/kaycabral/toolkit/pull/241) [`6f220dc`](https://github.com/kaycabral/toolkit/commit/6f220dc8a9249bcb2a30d67820313a382a942319) Thanks [@kaycabral](https://github.com/kaycabral)! - `DropdownMenuSubContent` opens with a small gap from the parent menu (`sideOffset` 8, first row level with the trigger), as in the Claude app — filters and account menus included. The phone settings' `account` card shows a chevron when it opens a section.
+
 ## 0.50.1
 
 ### Patch Changes
