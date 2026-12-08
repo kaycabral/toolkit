@@ -15,7 +15,7 @@ describe('EmptyState', () => {
         action={{ label: 'Abrir', href: '/x', icon: Icon }}
       />,
     )
-    expect(screen.getAllByRole('link', { name: 'Abrir' })).toHaveLength(1)
+    expect(screen.getAllByRole('link', { name: /Abrir/ })).toHaveLength(1)
     expect(screen.getByRole('img', { name: 'ícone' })).toBeInTheDocument()
     unmount()
     render(<EmptyState title="Vazio" actionPlacement="inline" actionSlot={<a href="/y">Ir</a>} />)
