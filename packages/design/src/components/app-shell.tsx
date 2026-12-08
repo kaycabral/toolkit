@@ -6,7 +6,7 @@ import { useMobileState } from '../hooks/use-mobile'
 import { useThemeRepaintKey } from '../hooks/use-theme-repaint-key'
 import { cn } from '../lib/cn'
 import { MOBILE_APP_BAR_ROW, MOBILE_BAR, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
-import { isActive, type NavRowActions, type NavSection } from '../lib/nav'
+import { isActive, type NavSection } from '../lib/nav'
 import { AppBarSlot, AppBarSlotProvider } from './app-bar'
 import { type AppShellMobileAccount, drawerAccount } from './app-shell-account'
 import { type AppShellAppName, DrawerTop } from './app-shell-drawer-top'
@@ -330,7 +330,6 @@ function ShellNav({
     icon: React.ComponentType
     label: string
     trailingIcon?: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
-    rowActions?: NavRowActions
   }) => (
     <>
       <item.icon />
@@ -341,7 +340,6 @@ function ShellNav({
           className="text-muted-foreground ms-auto size-3.5! group-data-[collapsible=icon]:hidden"
         />
       ) : null}
-      {item.rowActions && !mobile ? <NavRowActionsButton actions={item.rowActions} /> : null}
     </>
   )
 
@@ -380,6 +378,9 @@ function ShellNav({
                     >
                       {renderNavLink(item, { onNavigate, children: content(item) })}
                     </SidebarMenuButton>
+                    {item.rowActions && !mobile ? (
+                      <NavRowActionsButton actions={item.rowActions} />
+                    ) : null}
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>

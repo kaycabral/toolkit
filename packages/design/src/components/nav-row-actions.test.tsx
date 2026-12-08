@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Package, Tag, Users } from 'lucide-react'
 import { describe, expect, it, vi } from 'vitest'
@@ -55,7 +55,9 @@ describe('nav row actions', () => {
         ],
       },
     ])
-    const button = screen.getByRole('button', { name: 'Novo cliente' })
+    expect(screen.getByRole('link', { name: 'Clientes' })).toBeInTheDocument()
+    const button = screen.getByRole('button', { name: 'Novo em Clientes' })
+    expect(within(screen.getByRole('link', { name: 'Clientes' })).queryByRole('button')).toBeNull()
     expect(button).toHaveClass('opacity-0', 'size-6', 'hover:bg-nav-row-hover')
     await userEvent.click(button)
     expect(onSelect).toHaveBeenCalledOnce()
@@ -107,14 +109,17 @@ describe('nav row actions', () => {
               label: 'Clientes',
               icon: Users,
               match: 'prefix',
-              rowActions: { label: 'Novo', items: [{ label: 'Novo cliente', onSelect: vi.fn() }] },
+              rowActions: {
+                label: 'Novo em Clientes',
+                items: [{ label: 'Novo cliente', onSelect: vi.fn() }],
+              },
             },
           ],
         },
       ])
       await userEvent.click(screen.getByRole('button', { name: /menu|navega/i }))
       expect(screen.getAllByText('Clientes').length).toBeGreaterThan(0)
-      expect(screen.queryByRole('button', { name: 'Novo cliente' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Novo em Clientes' })).toBeNull()
     } finally {
       Object.defineProperty(window, 'innerWidth', {
         writable: true,

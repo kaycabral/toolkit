@@ -13,9 +13,10 @@ export type NavRowAction = {
 
 /**
  * Quick actions of a sidebar row: a "+" at the end of the row, shown on hover.
- * One action runs on click; several open a menu named by `label`.
+ * One action runs on click; several open a menu.
  */
 export type NavRowActions = {
+  /** Accessible name of the "+" (e.g. "Novo em Clientes"); also the tooltip when there are several actions. */
   label: string
   items: readonly NavRowAction[]
 }

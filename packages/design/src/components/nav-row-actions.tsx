@@ -15,36 +15,35 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip'
 
 const REVEAL =
-  'ms-auto -me-1 size-6 opacity-0 transition-opacity group-data-[collapsible=icon]:hidden group-hover/menu-button:opacity-100 group-has-[:focus-visible]/menu-button:opacity-100 data-[open=true]:opacity-100 hover:bg-nav-row-hover aria-expanded:bg-nav-row-hover [@media(hover:none)]:hidden [&_svg]:size-4'
+  'absolute top-1 right-1 size-6 opacity-0 transition-opacity group-data-[collapsible=icon]:hidden group-hover/menu-item:opacity-100 group-has-[:focus-visible]/menu-item:opacity-100 focus-visible:opacity-100 data-[open=true]:opacity-100 hover:bg-nav-row-hover aria-expanded:bg-nav-row-hover [@media(hover:none)]:hidden [&_svg]:size-4'
 
 const ROW_TOOLTIP = 'rounded-md px-2 py-[3px] text-[13px] dark:bg-[#303030] dark:text-foreground'
 
-function stop(event: React.SyntheticEvent): void {
-  event.preventDefault()
-  event.stopPropagation()
-}
-
 /**
- * The "+" at the end of a sidebar row (Claude): visible on row hover, focus or
- * while its menu is open; one action runs on click, several open a menu.
+ * The "+" at the end of a sidebar row (Claude), a sibling of the row link so it
+ * stays out of the link's name: visible on row hover, focus or while its menu
+ * is open; one action runs on click, several open a menu. Named by
+ * `actions.label`; the tooltip shows the single action's label.
  */
 export function NavRowActionsButton({ actions }: { actions: NavRowActions }) {
   const [open, setOpen] = React.useState(false)
   const [single] = actions.items
   if (!single) return null
   const many = actions.items.length > 1
-  const label = many ? actions.label : single.label
+  const hint = many ? actions.label : single.label
 
   const button = (
     <Button
       variant="ghost"
       size="icon"
-      aria-label={label}
+      aria-label={actions.label}
       data-open={open}
       data-slot="nav-row-action"
+      data-sidebar="menu-action"
       className={REVEAL}
       onClick={(event) => {
-        stop(event)
+        event.preventDefault()
+        event.stopPropagation()
         if (!many) single.onSelect()
       }}
       onPointerDown={(event) => event.stopPropagation()}
@@ -57,7 +56,7 @@ export function NavRowActionsButton({ actions }: { actions: NavRowActions }) {
     <Tooltip open={open ? false : undefined}>
       <TooltipTrigger asChild>{trigger}</TooltipTrigger>
       <TooltipContent side="top" sideOffset={4} arrow={false} className={ROW_TOOLTIP}>
-        {label}
+        {hint}
       </TooltipContent>
     </Tooltip>
   )
