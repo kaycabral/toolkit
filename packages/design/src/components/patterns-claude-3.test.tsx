@@ -210,7 +210,7 @@ describe('AppShell search', () => {
     expect(screen.getByRole('button', { name: 'Criar' })).toBeInTheDocument()
   })
 
-  it('on phones the search is only a round magnifier, not a drawer row', async () => {
+  it('on phones the search is a round magnifier right of the app name in the drawer', async () => {
     setViewportWidth(400)
     const onSelect = vi.fn()
     render(
@@ -218,19 +218,23 @@ describe('AppShell search', () => {
         sections={sections}
         pathname="/a"
         renderNavLink={renderNavLink}
+        appName={{ label: 'Oilio', href: '/inicio' }}
         search={{ label: 'Procurar', shortcut: '⌘K', onSelect }}
       >
         <main>x</main>
       </AppShell>,
     )
-    const button = screen.getByRole('button', { name: 'Procurar' })
-    expect(button).toHaveAttribute('data-slot', 'mobile-search')
-    expect(screen.queryByText('⌘K')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Procurar' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    const drawer = screen.getByRole('dialog')
+    const top = drawer.querySelector('[data-slot=mobile-drawer-top]')
+    const button = within(drawer).getByRole('button', { name: 'Procurar' })
+    expect(top).toContainElement(button)
+    expect(top).toContainElement(within(drawer).getByRole('link', { name: 'Oilio' }))
+    expect(within(drawer).queryByText('⌘K')).toBeNull()
     await userEvent.click(button)
     expect(onSelect).toHaveBeenCalled()
-    await userEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
-    const drawer = within(screen.getByRole('dialog'))
-    expect(drawer.queryByRole('button', { name: 'Procurar' })).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
     setViewportWidth(1024)
   })
 

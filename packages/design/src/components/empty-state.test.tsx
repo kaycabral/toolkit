@@ -6,6 +6,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EmptyState } from './empty-state'
 
 describe('EmptyState', () => {
+  it('inline placement keeps one button on every screen, no floating pill', () => {
+    const onClick = vi.fn()
+    const { container } = render(
+      <EmptyState
+        title="Relatórios são do Pro"
+        actionPlacement="inline"
+        action={{ label: 'Fazer upgrade', onClick }}
+      />,
+    )
+    const buttons = screen.getAllByRole('button', { name: 'Fazer upgrade' })
+    expect(buttons).toHaveLength(1)
+    expect(buttons[0]?.className).not.toContain('max-md:hidden')
+    expect(container.querySelector('[data-slot=floating-action]')).toBeNull()
+    buttons[0]?.click()
+    expect(onClick).toHaveBeenCalled()
+  })
+
   it('renders the title and nothing optional by default', () => {
     render(<EmptyState title="Nenhuma unidade cadastrada" />)
     expect(screen.getByText('Nenhuma unidade cadastrada')).toBeInTheDocument()

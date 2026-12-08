@@ -179,6 +179,7 @@ export function AppShell({
     <MobileSidebar
       brand={brand}
       appName={appName}
+      search={search}
       headerStart={headerStart}
       {...drawerAccount(drawerFooter, mobileAccount, account ?? footer)}
       primaryAction={primaryAction}
@@ -253,7 +254,6 @@ export function AppShell({
               <ShellScroll mobile={mobileState} underNotice={Boolean(notice)}>
                 {children}
               </ShellScroll>
-              {search && isMobile ? <MobileSearchButton search={search} /> : null}
             </SidebarInset>
           </AppBarSlotProvider>
         </SidebarPeekProvider>
@@ -458,21 +458,27 @@ function MobileHeader({
 }
 
 /**
- * Phones: the search as a round magnifier at the bottom left of the screen,
- * mirroring the create pill on the right (Claude's "Projetos").
+ * Phones: the search as a round magnifier at the right of the app name, on
+ * top of the drawer (Claude's drawer header).
  */
-function MobileSearchButton({ search }: { search: AppShellSearch }) {
+function MobileSearchButton({
+  search,
+  onNavigate,
+}: {
+  search: AppShellSearch
+  onNavigate: () => void
+}) {
   const Icon = search.icon ?? SearchIcon
   return (
     <button
       type="button"
       data-slot="mobile-search"
       aria-label={search.label}
-      className={cn(
-        MOBILE_ROUND_BUTTON,
-        'fixed bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] left-4 z-40 md:hidden',
-      )}
-      onClick={search.onSelect}
+      className={cn(MOBILE_ROUND_BUTTON, 'ml-auto')}
+      onClick={() => {
+        onNavigate()
+        search.onSelect()
+      }}
     >
       <Icon aria-hidden />
     </button>
@@ -497,6 +503,7 @@ function PrimaryPill({ item }: { item: AppShellAction }) {
 function MobileSidebar({
   brand,
   appName,
+  search,
   headerStart,
   account,
   accountClassName,
@@ -506,6 +513,7 @@ function MobileSidebar({
 }: {
   brand?: React.ReactNode
   appName?: { label: string; href: string }
+  search?: AppShellSearch
   headerStart?: React.ReactNode
   account?: React.ReactNode
   accountClassName: string
@@ -518,18 +526,25 @@ function MobileSidebar({
   return (
     <>
       <SidebarHeader className="gap-3 px-4 pt-4">
-        {brand ? (
-          <div className="flex min-h-11 items-center gap-2 text-2xl font-semibold">{brand}</div>
-        ) : null}
-        {appName && !brand ? (
-          <div data-slot="mobile-app-name" className="flex min-h-11 items-center">
-            {renderNavLink(
-              { href: appName.href, label: appName.label, icon: House, match: 'exact' },
-              {
-                onNavigate,
-                children: <span className="text-2xl font-semibold">{appName.label}</span>,
-              },
-            )}
+        {brand || appName || search ? (
+          <div data-slot="mobile-drawer-top" className="flex min-h-11 items-center gap-2">
+            {brand ? (
+              <div className="flex items-center gap-2 text-2xl font-semibold">{brand}</div>
+            ) : null}
+            {appName && !brand ? (
+              <div data-slot="mobile-app-name" className="flex min-w-0 items-center">
+                {renderNavLink(
+                  { href: appName.href, label: appName.label, icon: House, match: 'exact' },
+                  {
+                    onNavigate,
+                    children: (
+                      <span className="truncate text-2xl font-semibold">{appName.label}</span>
+                    ),
+                  },
+                )}
+              </div>
+            ) : null}
+            {search ? <MobileSearchButton search={search} onNavigate={onNavigate} /> : null}
           </div>
         ) : null}
         {headerStart ? <div className="flex items-center">{headerStart}</div> : null}
