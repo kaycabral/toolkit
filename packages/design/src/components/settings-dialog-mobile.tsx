@@ -78,6 +78,14 @@ export type SettingsDialogAccount<K extends string = string> = {
   /** E-mail / handle (and plan), the card's second line. */
   secondary?: string | null
   avatarUrl?: string | null
+  /** `square` for a business/workspace (`circle`, a person, by default). */
+  shape?: 'circle' | 'square'
+  /** Seeds the fallback color (e.g. the workspace id), as in its other avatars. */
+  colorSeed?: string
+  /** After the name, e.g. a dot for something elsewhere in the business. */
+  nameStatus?: React.ReactNode
+  /** After the second line, e.g. a status dot. */
+  status?: React.ReactNode
   /** Section the card opens (e.g. the profile). */
   section?: K
 }
@@ -89,6 +97,7 @@ type Section<K extends string> = {
   icon?: React.ComponentType<{ className?: string }>
   description?: React.ReactNode
   group?: string
+  homeHidden?: boolean
 }
 
 export type MobileSettingsLabels = {
@@ -159,6 +168,7 @@ export function MobileSettings<K extends string>({
   onOpen,
   onBack,
   account,
+  context,
   about,
   extras = {},
   labels,
@@ -170,6 +180,7 @@ export function MobileSettings<K extends string>({
   onOpen: (key: K) => void
   onBack: () => void
   account?: SettingsDialogAccount<K>
+  context?: SettingsDialogAccount<K>
   about?: SettingsAbout
   extras?: MobileSettingsExtras
   labels: MobileSettingsLabels
@@ -243,6 +254,7 @@ export function MobileSettings<K extends string>({
               label={labels.title}
               sections={sections}
               account={account}
+              context={context}
               extras={extras}
               onOpen={onOpen}
             />
@@ -262,14 +274,22 @@ function AccountCard<K extends string>({
 }) {
   const content = (
     <>
-      <Avatar className="size-12">
+      <Avatar className="size-12" shape={account.shape}>
         {account.avatarUrl ? <AvatarImage src={account.avatarUrl} alt="" /> : null}
-        <AvatarFallback>{initials(account.name, account.secondary ?? null)}</AvatarFallback>
+        <AvatarFallback colorSeed={account.colorSeed}>
+          {initials(account.name, account.secondary ?? null)}
+        </AvatarFallback>
       </Avatar>
       <span className="grid min-w-0 flex-1 text-left">
-        <span className="truncate text-base">{account.name}</span>
+        <span className="flex items-center gap-1.5">
+          <span className="truncate text-base">{account.name}</span>
+          {account.nameStatus}
+        </span>
         {account.secondary ? (
-          <span className="text-muted-foreground truncate text-sm">{account.secondary}</span>
+          <span className="text-muted-foreground flex items-center gap-1.5 text-sm">
+            <span className="truncate">{account.secondary}</span>
+            {account.status}
+          </span>
         ) : null}
       </span>
     </>
@@ -287,6 +307,7 @@ function AccountCard<K extends string>({
       className="bg-sheet-raised active:bg-muted flex cursor-pointer items-center gap-3 rounded-group p-4"
     >
       {content}
+      <ChevronRight aria-hidden className="text-muted-foreground size-5 shrink-0" />
     </button>
   )
 }
@@ -296,12 +317,14 @@ function SettingsHome<K extends string>({
   label,
   sections,
   account,
+  context,
   extras,
   onOpen,
 }: {
   label: string
   sections: readonly Section<K>[]
   account?: SettingsDialogAccount<K>
+  context?: SettingsDialogAccount<K>
   extras: MobileSettingsExtras
   onOpen: (key: K) => void
 }) {
@@ -312,7 +335,8 @@ function SettingsHome<K extends string>({
   return (
     <nav aria-label={label} className="grid gap-6 px-4 pt-2 pb-8">
       {top}
-      {groupSections(sections).map((group, index) => (
+      {context ? <AccountCard account={context} onOpen={onOpen} /> : null}
+      {groupSections(sections.filter((s) => !s.homeHidden)).map((group, index) => (
         <section key={group.label ?? index} className="grid gap-2">
           {group.label ? (
             <h3 className="text-muted-foreground px-4 text-sm first-letter:uppercase">

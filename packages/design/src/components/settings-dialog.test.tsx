@@ -224,6 +224,57 @@ describe('SettingsDialog on phones', () => {
     expect(screen.getByRole('dialog', { name: 'Profile' })).toBeInTheDocument()
   })
 
+  it('leaves homeHidden sections out of the home, reachable from the account card', async () => {
+    setWidth(400)
+    const user = userEvent.setup()
+    render(
+      <SettingsDialog
+        defaultOpen
+        sections={[
+          ...GROUPED,
+          { key: 'workspace', label: 'Negócio e unidade', group: 'Conta', homeHidden: true },
+        ]}
+        account={{ name: 'Barbearia', secondary: 'Centro', section: 'workspace' }}
+      >
+        body
+      </SettingsDialog>,
+    )
+    const dialog = within(screen.getByRole('dialog', { name: 'Configurações' }))
+    expect(dialog.queryByRole('button', { name: 'Negócio e unidade' })).not.toBeInTheDocument()
+    await user.click(dialog.getByRole('button', { name: /Barbearia/ }))
+    expect(screen.getByRole('region', { name: 'Negócio e unidade' })).toHaveTextContent('body')
+  })
+
+  it('shows a static identity card and, under it, a context card that opens its section', async () => {
+    setWidth(400)
+    const user = userEvent.setup()
+    render(
+      <SettingsDialog
+        defaultOpen
+        sections={[
+          ...GROUPED,
+          { key: 'workspace', label: 'Negócio e unidade', group: 'Conta', homeHidden: true },
+        ]}
+        account={{ name: 'Ana Souza', secondary: 'ana@x.com' }}
+        context={{
+          name: 'Barbearia',
+          secondary: 'Centro',
+          shape: 'square',
+          status: <span role="img" aria-label="Pendente" />,
+          section: 'workspace',
+        }}
+      >
+        body
+      </SettingsDialog>,
+    )
+    const dialog = within(screen.getByRole('dialog', { name: 'Configurações' }))
+    expect(dialog.queryByRole('button', { name: /Ana Souza/ })).not.toBeInTheDocument()
+    expect(dialog.getByText('ana@x.com')).toBeInTheDocument()
+    expect(dialog.getByRole('img', { name: 'Pendente' })).toBeInTheDocument()
+    await user.click(dialog.getByRole('button', { name: /Barbearia/ }))
+    expect(screen.getByRole('region', { name: 'Negócio e unidade' })).toHaveTextContent('body')
+  })
+
   it('closes from the X and starts at the list again', async () => {
     setWidth(400)
     const user = userEvent.setup()

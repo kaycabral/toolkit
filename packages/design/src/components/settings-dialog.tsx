@@ -40,6 +40,11 @@ export type SettingsDialogSection<K extends string = string> = {
   keywords?: readonly string[]
   /** Sections sharing a group sit together; a divider separates groups. */
   group?: string
+  /**
+   * Phones: left out of the home list — the section is reached from the
+   * `account` card (its `section`) instead, e.g. a workspace/unit switcher.
+   */
+  homeHidden?: boolean
 }
 
 export type SettingsDialogLabels = {
@@ -100,6 +105,11 @@ export type SettingsDialogProps<K extends string = string> = {
    * `section`, tapping it opens that section (e.g. the profile).
    */
   account?: SettingsDialogAccount<K>
+  /**
+   * Phones: a second card under `account`, for the current workspace (e.g.
+   * business · unit); with `section`, tapping it opens that section.
+   */
+  context?: SettingsDialogAccount<K>
   /** Phones: the (i) menu in the header — app version, policies, support. */
   about?: SettingsAbout
   /** Phones: the workspace switcher on top (replaces the `account` card). */
@@ -181,6 +191,7 @@ export function SettingsDialog<K extends string>({
   onValueChange,
   labels: labelsProp,
   account,
+  context,
   about,
   workspaces,
   appearance,
@@ -255,6 +266,7 @@ export function SettingsDialog<K extends string>({
             }}
             onBack={() => setMobileView('list')}
             account={account}
+            context={context}
             about={about}
             labels={labels}
           >
