@@ -1,5 +1,6 @@
 'use client'
 
+import { House, SearchIcon } from 'lucide-react'
 import type * as React from 'react'
 
 import { useMobileState } from '../hooks/use-mobile'
@@ -93,8 +94,17 @@ export type AppShellProps = {
    * On phones it is the pill at the bottom of the drawer, beside the account.
    */
   primaryAction?: AppShellAction
-  /** Search row under the primary action ("Procurar" + shortcut hint). */
+  /**
+   * Search entry. On md+ a row under the primary action ("Procurar" +
+   * shortcut hint); on phones only a round magnifier floating at the bottom
+   * left of the screen, as in the Claude app.
+   */
   search?: AppShellSearch
+  /**
+   * Phones only: the app's name on top of the drawer (Claude's "Claude"),
+   * linking to the app's home through `renderNavLink`. Desktop has none.
+   */
+  appName?: { label: string; href: string }
   /**
    * Sidebar collapse behavior. Defaults to `offcanvas`, the Claude-app chrome:
    * a fixed toolbar (toggle, back, forward), the sidebar fully hidden when
@@ -141,6 +151,7 @@ export function AppShell({
   notice,
   primaryAction,
   search,
+  appName,
   collapsible = 'offcanvas',
   toolbarLabels,
   navLabel = 'Navegação principal',
@@ -167,6 +178,7 @@ export function AppShell({
   const sidebar = isMobile ? (
     <MobileSidebar
       brand={brand}
+      appName={appName}
       headerStart={headerStart}
       {...drawerAccount(drawerFooter, mobileAccount, account ?? footer)}
       primaryAction={primaryAction}
@@ -177,7 +189,6 @@ export function AppShell({
         pathname={pathname}
         renderNavLink={renderNavLink}
         navLabel={navLabel}
-        search={search}
         labelTooltips={false}
         mobile
       />
@@ -242,6 +253,7 @@ export function AppShell({
               <ShellScroll mobile={mobileState} underNotice={Boolean(notice)}>
                 {children}
               </ShellScroll>
+              {search && isMobile ? <MobileSearchButton search={search} /> : null}
             </SidebarInset>
           </AppBarSlotProvider>
         </SidebarPeekProvider>
@@ -445,6 +457,28 @@ function MobileHeader({
   )
 }
 
+/**
+ * Phones: the search as a round magnifier at the bottom left of the screen,
+ * mirroring the create pill on the right (Claude's "Projetos").
+ */
+function MobileSearchButton({ search }: { search: AppShellSearch }) {
+  const Icon = search.icon ?? SearchIcon
+  return (
+    <button
+      type="button"
+      data-slot="mobile-search"
+      aria-label={search.label}
+      className={cn(
+        MOBILE_ROUND_BUTTON,
+        'fixed bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] left-4 z-40 md:hidden',
+      )}
+      onClick={search.onSelect}
+    >
+      <Icon aria-hidden />
+    </button>
+  )
+}
+
 /** The create action as a pill (Claude's "Nova conversa" / "Novo projeto"). */
 function PrimaryPill({ item }: { item: AppShellAction }) {
   return (
@@ -462,6 +496,7 @@ function PrimaryPill({ item }: { item: AppShellAction }) {
  */
 function MobileSidebar({
   brand,
+  appName,
   headerStart,
   account,
   accountClassName,
@@ -470,6 +505,7 @@ function MobileSidebar({
   children,
 }: {
   brand?: React.ReactNode
+  appName?: { label: string; href: string }
   headerStart?: React.ReactNode
   account?: React.ReactNode
   accountClassName: string
@@ -484,6 +520,17 @@ function MobileSidebar({
       <SidebarHeader className="gap-3 px-4 pt-4">
         {brand ? (
           <div className="flex min-h-11 items-center gap-2 text-2xl font-semibold">{brand}</div>
+        ) : null}
+        {appName && !brand ? (
+          <div data-slot="mobile-app-name" className="flex min-h-11 items-center">
+            {renderNavLink(
+              { href: appName.href, label: appName.label, icon: House, match: 'exact' },
+              {
+                onNavigate,
+                children: <span className="text-2xl font-semibold">{appName.label}</span>,
+              },
+            )}
+          </div>
         ) : null}
         {headerStart ? <div className="flex items-center">{headerStart}</div> : null}
       </SidebarHeader>

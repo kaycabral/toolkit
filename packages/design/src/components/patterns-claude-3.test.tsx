@@ -210,7 +210,7 @@ describe('AppShell search', () => {
     expect(screen.getByRole('button', { name: 'Criar' })).toBeInTheDocument()
   })
 
-  it('on phones the drawer shows the search row and closes on select', async () => {
+  it('on phones the search is only a round magnifier, not a drawer row', async () => {
     setViewportWidth(400)
     const onSelect = vi.fn()
     render(
@@ -223,12 +223,44 @@ describe('AppShell search', () => {
         <main>x</main>
       </AppShell>,
     )
+    const button = screen.getByRole('button', { name: 'Procurar' })
+    expect(button).toHaveAttribute('data-slot', 'mobile-search')
+    expect(screen.queryByText('⌘K')).toBeNull()
+    await userEvent.click(button)
+    expect(onSelect).toHaveBeenCalled()
     await userEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
     const drawer = within(screen.getByRole('dialog'))
-    expect(drawer.queryByText('⌘K')).toBeNull()
-    await userEvent.click(drawer.getByRole('button', { name: 'Procurar' }))
-    expect(onSelect).toHaveBeenCalled()
-    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(drawer.queryByRole('button', { name: 'Procurar' })).toBeNull()
     setViewportWidth(1024)
+  })
+
+  it('on phones the drawer shows the app name linking home; desktop has none', async () => {
+    setViewportWidth(400)
+    const { unmount } = render(
+      <AppShell
+        sections={sections}
+        pathname="/a"
+        renderNavLink={renderNavLink}
+        appName={{ label: 'Oilio', href: '/inicio' }}
+      >
+        <main>x</main>
+      </AppShell>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    const drawer = within(screen.getByRole('dialog'))
+    expect(drawer.getByRole('link', { name: 'Oilio' })).toHaveAttribute('href', '/inicio')
+    unmount()
+    setViewportWidth(1024)
+    render(
+      <AppShell
+        sections={sections}
+        pathname="/a"
+        renderNavLink={renderNavLink}
+        appName={{ label: 'Oilio', href: '/inicio' }}
+      >
+        <main>x</main>
+      </AppShell>,
+    )
+    expect(screen.queryByText('Oilio')).toBeNull()
   })
 })

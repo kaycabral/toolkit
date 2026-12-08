@@ -1,12 +1,18 @@
 'use client'
 
 import { Command as CommandPrimitive } from 'cmdk'
-import { SearchIcon } from 'lucide-react'
+import { SearchIcon, X } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import * as React from 'react'
 
+import { useMobileState } from '../hooks/use-mobile'
 import { cn } from '../lib/cn'
+import { MOBILE_ROUND_BUTTON, MOBILE_SHEET_CONTENT } from '../lib/mobile-chrome'
 import { Dialog, DialogContent } from './dialog'
+
+// Inside a phone `CommandDialog`: the input becomes a pill beside a round ✕
+// and the list fills the sheet.
+const PhoneSheetContext = React.createContext(false)
 
 /** Searchable list of actions (shadcn `command`, built on cmdk). */
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
@@ -25,7 +31,34 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 function CommandInput({
   className,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: React.ComponentProps<typeof CommandPrimitive.Input> & {
+  /** Accessible name of the ✕ that closes the phone sheet. */
+  closeLabel?: string
+}) {
+  const phone = React.useContext(PhoneSheetContext)
+  const { closeLabel = 'Fechar', ...inputProps } = props
+  if (phone) {
+    return (
+      // Claude's phone search: the search pill and, aligned on its right,
+      // the round ✕ that closes the sheet.
+      <div data-slot="command-input-wrapper" className="flex shrink-0 items-center gap-2 px-4 py-2">
+        <div className="bg-sheet-raised flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-4">
+          <SearchIcon aria-hidden className="text-muted-foreground size-5 shrink-0" />
+          <CommandPrimitive.Input
+            data-slot="command-input"
+            className={cn(
+              'placeholder:text-muted-foreground flex h-full w-full min-w-0 bg-transparent text-base outline-none disabled:cursor-not-allowed disabled:opacity-50',
+              className,
+            )}
+            {...inputProps}
+          />
+        </div>
+        <DialogPrimitive.Close aria-label={closeLabel} className={MOBILE_ROUND_BUTTON}>
+          <X aria-hidden />
+        </DialogPrimitive.Close>
+      </div>
+    )
+  }
   return (
     <div
       data-slot="command-input-wrapper"
@@ -38,18 +71,20 @@ function CommandInput({
           'placeholder:text-muted-foreground text-input flex h-full w-full bg-transparent outline-none disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
-        {...props}
+        {...inputProps}
       />
     </div>
   )
 }
 
 function CommandList({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) {
+  const phone = React.useContext(PhoneSheetContext)
   return (
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
-        'max-h-[min(60dvh,26rem)] scroll-py-2 overflow-x-hidden overflow-y-auto p-2',
+        'scroll-py-2 overflow-x-hidden overflow-y-auto p-2',
+        phone ? 'pb-safe min-h-0 flex-1 px-3' : 'max-h-[min(60dvh,26rem)]',
         className,
       )}
       {...props}
@@ -100,11 +135,14 @@ function CommandSeparator({
 }
 
 function CommandItem({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Item>) {
+  const phone = React.useContext(PhoneSheetContext)
   return (
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
         "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg:not([class*='text-'])]:text-muted-foreground relative flex min-h-9 cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-ui outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        // Phones: native-size rows, as the drawer's.
+        phone && "min-h-12 gap-3 rounded-xl px-3 text-base [&_svg:not([class*='size-'])]:size-5",
         className,
       )}
       {...props}
@@ -146,7 +184,11 @@ type CommandDialogProps = React.ComponentProps<typeof Dialog> & {
   children: React.ReactNode
 }
 
-/** Global ⌘K palette: Command inside a centered dialog. */
+/**
+ * Global ⌘K palette: Command inside a centered dialog. On phones a full sheet
+ * (the DS modal): the search pill on top with the round ✕ on its right, and
+ * the results filling the rest.
+ */
 function CommandDialog({
   title = 'Paleta de comandos',
   description = 'Busque uma ação ou página',
@@ -155,19 +197,32 @@ function CommandDialog({
   children,
   ...props
 }: CommandDialogProps) {
+  const phone = useMobileState() === true
   return (
     <Dialog {...props}>
       <DialogContent
         showCloseButton={false}
         aria-describedby={undefined}
         className={cn(
-          'top-[15dvh] translate-y-0 gap-0 overflow-hidden p-0 shadow-lg sm:max-w-xl',
+          phone
+            ? MOBILE_SHEET_CONTENT
+            : 'top-[15dvh] translate-y-0 gap-0 overflow-hidden p-0 shadow-lg sm:max-w-xl',
           className,
         )}
       >
         <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
         <DialogPrimitive.Description className="sr-only">{description}</DialogPrimitive.Description>
-        <Command {...commandProps}>{children}</Command>
+        <PhoneSheetContext.Provider value={phone}>
+          <Command
+            {...commandProps}
+            className={cn(
+              phone && 'bg-sheet min-h-0 flex-1 rounded-none pt-2',
+              commandProps?.className,
+            )}
+          >
+            {children}
+          </Command>
+        </PhoneSheetContext.Provider>
       </DialogContent>
     </Dialog>
   )
