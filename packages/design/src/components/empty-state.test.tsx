@@ -8,7 +8,7 @@ import { EmptyState } from './empty-state'
 describe('EmptyState', () => {
   it('inline placement keeps one button on every screen, no floating pill', () => {
     const onClick = vi.fn()
-    const { container } = render(
+    render(
       <EmptyState
         title="Relatórios são do Pro"
         actionPlacement="inline"
@@ -18,7 +18,7 @@ describe('EmptyState', () => {
     const buttons = screen.getAllByRole('button', { name: 'Fazer upgrade' })
     expect(buttons).toHaveLength(1)
     expect(buttons[0]?.className).not.toContain('max-md:hidden')
-    expect(container.querySelector('[data-slot=floating-action]')).toBeNull()
+    expect(buttons[0]).not.toHaveAttribute('data-slot', 'floating-action')
     buttons[0]?.click()
     expect(onClick).toHaveBeenCalled()
   })

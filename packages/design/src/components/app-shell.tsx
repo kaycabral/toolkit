@@ -1,6 +1,5 @@
 'use client'
 
-import { House, SearchIcon } from 'lucide-react'
 import type * as React from 'react'
 
 import { useMobileState } from '../hooks/use-mobile'
@@ -10,6 +9,7 @@ import { MOBILE_APP_BAR_ROW, MOBILE_BAR, MOBILE_ROUND_BUTTON } from '../lib/mobi
 import { isActive, type NavSection } from '../lib/nav'
 import { AppBarSlot, AppBarSlotProvider } from './app-bar'
 import { type AppShellMobileAccount, drawerAccount } from './app-shell-account'
+import { type AppShellAppName, DrawerTop } from './app-shell-drawer-top'
 import {
   type AppShellAction,
   type AppShellNavLink,
@@ -104,7 +104,7 @@ export type AppShellProps = {
    * Phones only: the app's name on top of the drawer (Claude's "Claude"),
    * linking to the app's home through `renderNavLink`. Desktop has none.
    */
-  appName?: { label: string; href: string }
+  appName?: AppShellAppName
   /**
    * Sidebar collapse behavior. Defaults to `offcanvas`, the Claude-app chrome:
    * a fixed toolbar (toggle, back, forward), the sidebar fully hidden when
@@ -457,34 +457,6 @@ function MobileHeader({
   )
 }
 
-/**
- * Phones: the search as a round magnifier at the right of the app name, on
- * top of the drawer (Claude's drawer header).
- */
-function MobileSearchButton({
-  search,
-  onNavigate,
-}: {
-  search: AppShellSearch
-  onNavigate: () => void
-}) {
-  const Icon = search.icon ?? SearchIcon
-  return (
-    <button
-      type="button"
-      data-slot="mobile-search"
-      aria-label={search.label}
-      className={cn(MOBILE_ROUND_BUTTON, 'ml-auto')}
-      onClick={() => {
-        onNavigate()
-        search.onSelect()
-      }}
-    >
-      <Icon aria-hidden />
-    </button>
-  )
-}
-
 /** The create action as a pill (Claude's "Nova conversa" / "Novo projeto"). */
 function PrimaryPill({ item }: { item: AppShellAction }) {
   return (
@@ -512,7 +484,7 @@ function MobileSidebar({
   children,
 }: {
   brand?: React.ReactNode
-  appName?: { label: string; href: string }
+  appName?: AppShellAppName
   search?: AppShellSearch
   headerStart?: React.ReactNode
   account?: React.ReactNode
@@ -526,27 +498,13 @@ function MobileSidebar({
   return (
     <>
       <SidebarHeader className="gap-3 px-4 pt-4">
-        {brand || appName || search ? (
-          <div data-slot="mobile-drawer-top" className="flex min-h-11 items-center gap-2">
-            {brand ? (
-              <div className="flex items-center gap-2 text-2xl font-semibold">{brand}</div>
-            ) : null}
-            {appName && !brand ? (
-              <div data-slot="mobile-app-name" className="flex min-w-0 items-center">
-                {renderNavLink(
-                  { href: appName.href, label: appName.label, icon: House, match: 'exact' },
-                  {
-                    onNavigate,
-                    children: (
-                      <span className="truncate text-2xl font-semibold">{appName.label}</span>
-                    ),
-                  },
-                )}
-              </div>
-            ) : null}
-            {search ? <MobileSearchButton search={search} onNavigate={onNavigate} /> : null}
-          </div>
-        ) : null}
+        <DrawerTop
+          brand={brand}
+          appName={appName}
+          search={search}
+          renderNavLink={renderNavLink}
+          onNavigate={onNavigate}
+        />
         {headerStart ? <div className="flex items-center">{headerStart}</div> : null}
       </SidebarHeader>
       <SidebarContent className="px-2">{children}</SidebarContent>

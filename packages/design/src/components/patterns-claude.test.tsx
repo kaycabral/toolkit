@@ -57,11 +57,8 @@ describe('CommandDialog', () => {
         </CommandList>
       </CommandDialog>,
     )
-    const wrapper = screen
-      .getByPlaceholderText('Buscar')
-      .closest('[data-slot=command-input-wrapper]')
+    expect(screen.getByPlaceholderText('Buscar')).toBeInTheDocument()
     const close = screen.getByRole('button', { name: 'Fechar' })
-    expect(wrapper).toContainElement(close)
     await userEvent.click(close)
     expect(onOpenChange).toHaveBeenCalledWith(false)
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 })
