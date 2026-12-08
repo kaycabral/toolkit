@@ -1,5 +1,13 @@
 # @cbrl/design
 
+## 0.52.0
+
+### Minor Changes
+
+- [#245](https://github.com/kaycabral/toolkit/pull/245) [`1365961`](https://github.com/kaycabral/toolkit/commit/1365961c9530389095fe0e460b1b48ddadabf009) Thanks [@kaycabral](https://github.com/kaycabral)! - AppShell on phones: search becomes a round magnifier right of the app name on top of the drawer (no list row) and a new `appName` prop shows the app name on top of the drawer, linking home. CommandDialog on phones opens as a full sheet with the search pill and a round ✕ on its right.
+  
+  EmptyState gets `actionPlacement="inline"` to keep the action button in place on phones too (no floating pill).
+
 ## 0.51.0
 
 ### Minor Changes

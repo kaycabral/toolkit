@@ -46,7 +46,7 @@
   },
   "peerDependencies": {
     "@vercel/analytics": ">=2.0.0",
-    "@cbrl/design": ">=0.51.0",
+    "@cbrl/design": ">=0.52.0",
     "lucide-react": ">=0.400.0",
     "next": "^16.0.0",
     "react": "^19.0.0"
