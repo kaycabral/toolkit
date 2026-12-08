@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.53.0
+
+### Minor Changes
+
+- [#247](https://github.com/kaycabral/toolkit/pull/247) [`7e6df0a`](https://github.com/kaycabral/toolkit/commit/7e6df0aca9c55e73f47d1d50f684286c9fd631d3) Thanks [@kaycabral](https://github.com/kaycabral)! - Claude-style sidebar rows and list details: `--nav-row-hover`/`--nav-row-selected` tokens drive sidebar row fills (hover, selected, selected + hover layered); shortcut hints in sidebar rows show only on hover or focus; `NavItem.rowActions` adds a "+" at the end of a desktop row (one action runs, several open a menu); `TooltipContent` takes `arrow={false}`; line tabs keep the text color on hover and show a muted underline; vertical `Field` puts 8px between label and control; `List` takes `keepHeaderWhenEmpty`.
+
 ## 0.52.0
 
 ### Minor Changes
