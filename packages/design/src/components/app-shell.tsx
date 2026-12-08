@@ -18,6 +18,7 @@ import {
   renderAction,
   ShellTopGroup,
 } from './app-shell-top'
+import { NavRowActionsButton } from './nav-row-actions'
 import {
   Sidebar,
   SidebarContent,
@@ -377,6 +378,9 @@ function ShellNav({
                     >
                       {renderNavLink(item, { onNavigate, children: content(item) })}
                     </SidebarMenuButton>
+                    {item.rowActions && !mobile ? (
+                      <NavRowActionsButton actions={item.rowActions} />
+                    ) : null}
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>

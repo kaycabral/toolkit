@@ -2,6 +2,25 @@ import type { LucideIcon } from 'lucide-react'
 
 export type NavMatch = 'exact' | 'prefix'
 
+/** One quick action offered at the end of a sidebar row (e.g. "Novo cliente"). */
+export type NavRowAction = {
+  label: string
+  icon?: LucideIcon
+  onSelect: () => void
+  /** Draws a divider above this action in the menu. */
+  separatorBefore?: boolean
+}
+
+/**
+ * Quick actions of a sidebar row: a "+" at the end of the row, shown on hover.
+ * One action runs on click; several open a menu.
+ */
+export type NavRowActions = {
+  /** Accessible name of the "+" (e.g. "Novo em Clientes"); also the tooltip when there are several actions. */
+  label: string
+  items: readonly NavRowAction[]
+}
+
 export type NavItem = {
   href: string
   label: string
@@ -9,6 +28,8 @@ export type NavItem = {
   /** Small marker after the label (e.g. a lock on a plan-gated page); the page icon stays. */
   trailingIcon?: LucideIcon
   match: NavMatch
+  /** Desktop-only "+" at the end of the row (callbacks only, no routing). */
+  rowActions?: NavRowActions
   children?: NavItem[]
 }
 
