@@ -350,7 +350,6 @@ function ShellNav({
         renderNavLink={renderNavLink}
         onNavigate={onNavigate}
         labelTooltips={labelTooltips}
-        mobile={mobile}
       />
       <nav aria-label={navLabel}>
         {sections.map((section, index) => (

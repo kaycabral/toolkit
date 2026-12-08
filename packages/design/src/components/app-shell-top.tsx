@@ -76,21 +76,22 @@ const content = (item: { icon: React.ComponentType; label: string }) => (
   </>
 )
 
-/** Top of the sidebar list: the primary action row, then the search row. */
+/**
+ * Top of the sidebar list on md+: the primary action row, then the search
+ * row. Phones take the search in the drawer's top row instead.
+ */
 export function ShellTopGroup({
   primaryAction,
   search,
   renderNavLink,
   onNavigate,
   labelTooltips,
-  mobile,
 }: {
   primaryAction?: AppShellAction
   search?: AppShellSearch
   renderNavLink: AppShellNavLink
   onNavigate: () => void
   labelTooltips: boolean
-  mobile: boolean
 }) {
   if (!primaryAction && !search) return null
   return (
@@ -100,7 +101,7 @@ export function ShellTopGroup({
     // padding and the first nav group no top padding, so the gap to the
     // first route is a row gap, not two group paddings.
     <SidebarGroup className="pb-0.5">
-      <SidebarMenu className={mobile ? 'gap-1' : 'gap-0.5'}>
+      <SidebarMenu className="gap-0.5">
         {primaryAction ? (
           <SidebarMenuItem>
             <SidebarMenuButton
@@ -116,7 +117,6 @@ export function ShellTopGroup({
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip={labelTooltips ? search.label : undefined}
-              className={mobile ? MOBILE_NAV_ROW : undefined}
               aria-keyshortcuts={search.shortcut}
               onClick={() => {
                 onNavigate()
@@ -124,7 +124,7 @@ export function ShellTopGroup({
               }}
             >
               {content({ icon: search.icon ?? SearchIcon, label: search.label })}
-              {search.shortcut && !mobile ? (
+              {search.shortcut ? (
                 <Kbd aria-hidden className="ms-auto group-data-[collapsible=icon]:hidden">
                   {search.shortcut}
                 </Kbd>
