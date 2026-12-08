@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.50.1
+
+### Patch Changes
+
+- [#242](https://github.com/kaycabral/toolkit/pull/242) [`4702b0a`](https://github.com/kaycabral/toolkit/commit/4702b0a7fd11cece51d768baf960b86d8671be05) Thanks [@kaycabral](https://github.com/kaycabral)! - Toasts stay tappable while a modal is open: the toaster no longer inherits the `pointer-events: none` an open dialog sets on the body, so a toast action (e.g. "Atualizar") works on the first tap.
+
 ## 0.50.0
 
 ### Minor Changes
