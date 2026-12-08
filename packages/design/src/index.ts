@@ -5,6 +5,8 @@ export {
   isActive as isNavItemActive,
   type NavItem,
   type NavMatch,
+  type NavRowAction,
+  type NavRowActions,
   type NavSection,
 } from './lib/nav'
 

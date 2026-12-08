@@ -91,10 +91,12 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
         "relative inline-flex shrink-0 items-center justify-center gap-1.5 text-sm font-medium whitespace-nowrap transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         // default (pill): focus ring around the pill
         'group-data-[variant=default]/tabs-list:text-foreground group-data-[variant=default]/tabs-list:focus-visible:ring-ring/50 group-data-[variant=default]/tabs-list:data-[state=active]:bg-background group-data-[variant=default]/tabs-list:rounded-md group-data-[variant=default]/tabs-list:px-2 group-data-[variant=default]/tabs-list:py-1 group-data-[variant=default]/tabs-list:focus-visible:ring-[3px] group-data-[variant=default]/tabs-list:data-[state=active]:shadow',
-        // line (as shadcn's): an underline that fades in on the active tab; focus
-        // shows as a muted underline instead of a ring (a ring around an
-        // underlined tab reads as a stray mark beside it).
-        'after:bg-foreground group-data-[variant=line]/tabs-list:hover:text-foreground group-data-[variant=line]/tabs-list:focus-visible:text-foreground group-data-[variant=line]/tabs-list:data-[state=active]:text-foreground h-full after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:opacity-0 after:transition-opacity group-data-[variant=default]/tabs-list:after:hidden group-data-[variant=line]/tabs-list:focus-visible:after:opacity-40 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100',
+        // line (Claude): foreground text, medium only when active, and an
+        // underline that fades in on the active tab; hovering an inactive tab
+        // shows only a muted underline. Focus shows as a muted underline
+        // instead of a ring (a ring around an underlined tab reads as a stray mark).
+        'group-data-[variant=line]/tabs-list:text-foreground group-data-[variant=line]/tabs-list:font-normal group-data-[variant=line]/tabs-list:data-[state=active]:font-medium group-data-[variant=line]/tabs-list:not-data-[state=active]:hover:after:bg-muted-foreground group-data-[variant=line]/tabs-list:not-data-[state=active]:hover:after:opacity-60',
+        'after:bg-foreground h-full after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:opacity-0 after:transition-opacity group-data-[variant=default]/tabs-list:after:hidden group-data-[variant=line]/tabs-list:focus-visible:after:opacity-40 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100',
         className,
       )}
       {...props}

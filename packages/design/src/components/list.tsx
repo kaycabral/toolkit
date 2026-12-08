@@ -323,6 +323,11 @@ type ListProps<T> = Omit<React.ComponentProps<'ul'>, 'children'> &
      * the `empty` protagonist owns the screen.
      */
     header?: React.ReactNode
+    /**
+     * Keep `header` and the toolbar above the `empty` state when the list is
+     * truly empty (e.g. tabs that switch to a sibling view). Defaults to `false`.
+     */
+    keepHeaderWhenEmpty?: boolean
     /** Opt-in search box rendered in the toolbar above the list. */
     search?: ListSearchConfig
     /** Opt-in filter dropdowns rendered in the toolbar above the list. */
@@ -508,6 +513,7 @@ function List<T>({
   loadingLeading = true,
   empty,
   header,
+  keepHeaderWhenEmpty = false,
   search,
   filters,
   pagination,
@@ -587,6 +593,15 @@ function List<T>({
           <React.Fragment key="list-header">{header}</React.Fragment>
           {toolbar}
           {renderEmptyContent(filteredEmpty ?? { title: 'No results' })}
+        </>,
+      )
+    }
+    if (keepHeaderWhenEmpty && (header != null || hasToolbar)) {
+      return shell(
+        <>
+          <React.Fragment key="list-header">{header}</React.Fragment>
+          {toolbar}
+          {empty != null ? renderEmptyContent(empty) : null}
         </>,
       )
     }
