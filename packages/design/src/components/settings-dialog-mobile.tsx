@@ -89,6 +89,7 @@ type Section<K extends string> = {
   icon?: React.ComponentType<{ className?: string }>
   description?: React.ReactNode
   group?: string
+  homeHidden?: boolean
 }
 
 export type MobileSettingsLabels = {
@@ -312,7 +313,7 @@ function SettingsHome<K extends string>({
   return (
     <nav aria-label={label} className="grid gap-6 px-4 pt-2 pb-8">
       {top}
-      {groupSections(sections).map((group, index) => (
+      {groupSections(sections.filter((s) => !s.homeHidden)).map((group, index) => (
         <section key={group.label ?? index} className="grid gap-2">
           {group.label ? (
             <h3 className="text-muted-foreground px-4 text-sm first-letter:uppercase">

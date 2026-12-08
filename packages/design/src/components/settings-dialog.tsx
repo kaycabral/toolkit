@@ -40,6 +40,11 @@ export type SettingsDialogSection<K extends string = string> = {
   keywords?: readonly string[]
   /** Sections sharing a group sit together; a divider separates groups. */
   group?: string
+  /**
+   * Phones: left out of the home list — the section is reached from the
+   * `account` card (its `section`) instead, e.g. a workspace/unit switcher.
+   */
+  homeHidden?: boolean
 }
 
 export type SettingsDialogLabels = {

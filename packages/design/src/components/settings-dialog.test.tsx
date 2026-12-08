@@ -224,6 +224,27 @@ describe('SettingsDialog on phones', () => {
     expect(screen.getByRole('dialog', { name: 'Profile' })).toBeInTheDocument()
   })
 
+  it('leaves homeHidden sections out of the home, reachable from the account card', async () => {
+    setWidth(400)
+    const user = userEvent.setup()
+    render(
+      <SettingsDialog
+        defaultOpen
+        sections={[
+          ...GROUPED,
+          { key: 'workspace', label: 'Negócio e unidade', group: 'Conta', homeHidden: true },
+        ]}
+        account={{ name: 'Barbearia', secondary: 'Centro', section: 'workspace' }}
+      >
+        body
+      </SettingsDialog>,
+    )
+    const dialog = within(screen.getByRole('dialog', { name: 'Configurações' }))
+    expect(dialog.queryByRole('button', { name: 'Negócio e unidade' })).not.toBeInTheDocument()
+    await user.click(dialog.getByRole('button', { name: /Barbearia/ }))
+    expect(screen.getByRole('region', { name: 'Negócio e unidade' })).toHaveTextContent('body')
+  })
+
   it('closes from the X and starts at the list again', async () => {
     setWidth(400)
     const user = userEvent.setup()
