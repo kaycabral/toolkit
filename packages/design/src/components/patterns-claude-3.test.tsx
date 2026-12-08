@@ -237,6 +237,40 @@ describe('AppShell search', () => {
     setViewportWidth(1024)
   })
 
+  it('on phones the brand wins over the app name; search alone keeps its custom icon', async () => {
+    setViewportWidth(400)
+    const { unmount } = render(
+      <AppShell
+        sections={sections}
+        pathname="/a"
+        renderNavLink={renderNavLink}
+        brand={<span>Marca</span>}
+        appName={{ label: 'Oilio', href: '/inicio' }}
+      >
+        <main>x</main>
+      </AppShell>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    let drawer = within(screen.getByRole('dialog'))
+    expect(drawer.getByText('Marca')).toBeInTheDocument()
+    expect(drawer.queryByRole('link', { name: 'Oilio' })).toBeNull()
+    unmount()
+    render(
+      <AppShell
+        sections={sections}
+        pathname="/a"
+        renderNavLink={renderNavLink}
+        search={{ label: 'Buscar', icon: Search, onSelect: () => {} }}
+      >
+        <main>x</main>
+      </AppShell>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    drawer = within(screen.getByRole('dialog'))
+    expect(drawer.getByRole('button', { name: 'Buscar' })).toBeInTheDocument()
+    setViewportWidth(1024)
+  })
+
   it('on phones the drawer shows the app name linking home; desktop has none', async () => {
     setViewportWidth(400)
     const { unmount } = render(

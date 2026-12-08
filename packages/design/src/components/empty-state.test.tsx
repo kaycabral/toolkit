@@ -6,6 +6,27 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EmptyState } from './empty-state'
 
 describe('EmptyState', () => {
+  it('inline placement renders a link action, with its icon, or a slot', () => {
+    const Icon = () => <svg data-testid="icon" />
+    const { unmount } = render(
+      <EmptyState
+        title="Vazio"
+        actionPlacement="inline"
+        action={{ label: 'Abrir', href: '/x', icon: Icon }}
+      />,
+    )
+    expect(screen.getAllByRole('link', { name: 'Abrir' })).toHaveLength(1)
+    expect(screen.getByTestId('icon')).toBeInTheDocument()
+    unmount()
+    render(<EmptyState title="Vazio" actionPlacement="inline" actionSlot={<a href="/y">Ir</a>} />)
+    expect(screen.getAllByRole('link', { name: 'Ir' })).toHaveLength(1)
+  })
+
+  it('inline placement without an action renders no button', () => {
+    render(<EmptyState title="Vazio" actionPlacement="inline" />)
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
   it('inline placement keeps one button on every screen, no floating pill', () => {
     const onClick = vi.fn()
     render(
