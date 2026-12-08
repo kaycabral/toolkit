@@ -7,7 +7,7 @@ import { EmptyState } from './empty-state'
 
 describe('EmptyState', () => {
   it('inline placement renders a link action, with its icon, or a slot', () => {
-    const Icon = () => <svg data-testid="icon" />
+    const Icon = () => <svg role="img" aria-label="ícone" />
     const { unmount } = render(
       <EmptyState
         title="Vazio"
@@ -16,7 +16,7 @@ describe('EmptyState', () => {
       />,
     )
     expect(screen.getAllByRole('link', { name: 'Abrir' })).toHaveLength(1)
-    expect(screen.getByTestId('icon')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'ícone' })).toBeInTheDocument()
     unmount()
     render(<EmptyState title="Vazio" actionPlacement="inline" actionSlot={<a href="/y">Ir</a>} />)
     expect(screen.getAllByRole('link', { name: 'Ir' })).toHaveLength(1)
