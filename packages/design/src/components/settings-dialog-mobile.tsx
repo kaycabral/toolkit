@@ -82,6 +82,8 @@ export type SettingsDialogAccount<K extends string = string> = {
   shape?: 'circle' | 'square'
   /** Seeds the fallback color (e.g. the workspace id), as in its other avatars. */
   colorSeed?: string
+  /** After the name, e.g. a dot for something elsewhere in the business. */
+  nameStatus?: React.ReactNode
   /** After the second line, e.g. a status dot. */
   status?: React.ReactNode
   /** Section the card opens (e.g. the profile). */
@@ -279,7 +281,10 @@ function AccountCard<K extends string>({
         </AvatarFallback>
       </Avatar>
       <span className="grid min-w-0 flex-1 text-left">
-        <span className="truncate text-base">{account.name}</span>
+        <span className="flex items-center gap-1.5">
+          <span className="truncate text-base">{account.name}</span>
+          {account.nameStatus}
+        </span>
         {account.secondary ? (
           <span className="text-muted-foreground flex items-center gap-1.5 text-sm">
             <span className="truncate">{account.secondary}</span>
