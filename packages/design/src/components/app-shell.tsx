@@ -9,6 +9,7 @@ import { MOBILE_APP_BAR_ROW, MOBILE_BAR, MOBILE_ROUND_BUTTON } from '../lib/mobi
 import { isActive, type NavSection } from '../lib/nav'
 import { AppBarSlot, AppBarSlotProvider } from './app-bar'
 import { type AppShellMobileAccount, drawerAccount } from './app-shell-account'
+import { type AppShellAppName, DrawerTop } from './app-shell-drawer-top'
 import {
   type AppShellAction,
   type AppShellNavLink,
@@ -93,8 +94,17 @@ export type AppShellProps = {
    * On phones it is the pill at the bottom of the drawer, beside the account.
    */
   primaryAction?: AppShellAction
-  /** Search row under the primary action ("Procurar" + shortcut hint). */
+  /**
+   * Search entry. On md+ a row under the primary action ("Procurar" +
+   * shortcut hint); on phones only a round magnifier floating at the bottom
+   * left of the screen, as in the Claude app.
+   */
   search?: AppShellSearch
+  /**
+   * Phones only: the app's name on top of the drawer (Claude's "Claude"),
+   * linking to the app's home through `renderNavLink`. Desktop has none.
+   */
+  appName?: AppShellAppName
   /**
    * Sidebar collapse behavior. Defaults to `offcanvas`, the Claude-app chrome:
    * a fixed toolbar (toggle, back, forward), the sidebar fully hidden when
@@ -141,6 +151,7 @@ export function AppShell({
   notice,
   primaryAction,
   search,
+  appName,
   collapsible = 'offcanvas',
   toolbarLabels,
   navLabel = 'Navegação principal',
@@ -167,6 +178,8 @@ export function AppShell({
   const sidebar = isMobile ? (
     <MobileSidebar
       brand={brand}
+      appName={appName}
+      search={search}
       headerStart={headerStart}
       {...drawerAccount(drawerFooter, mobileAccount, account ?? footer)}
       primaryAction={primaryAction}
@@ -177,7 +190,6 @@ export function AppShell({
         pathname={pathname}
         renderNavLink={renderNavLink}
         navLabel={navLabel}
-        search={search}
         labelTooltips={false}
         mobile
       />
@@ -338,7 +350,6 @@ function ShellNav({
         renderNavLink={renderNavLink}
         onNavigate={onNavigate}
         labelTooltips={labelTooltips}
-        mobile={mobile}
       />
       <nav aria-label={navLabel}>
         {sections.map((section, index) => (
@@ -462,6 +473,8 @@ function PrimaryPill({ item }: { item: AppShellAction }) {
  */
 function MobileSidebar({
   brand,
+  appName,
+  search,
   headerStart,
   account,
   accountClassName,
@@ -470,6 +483,8 @@ function MobileSidebar({
   children,
 }: {
   brand?: React.ReactNode
+  appName?: AppShellAppName
+  search?: AppShellSearch
   headerStart?: React.ReactNode
   account?: React.ReactNode
   accountClassName: string
@@ -482,9 +497,13 @@ function MobileSidebar({
   return (
     <>
       <SidebarHeader className="gap-3 px-4 pt-4">
-        {brand ? (
-          <div className="flex min-h-11 items-center gap-2 text-2xl font-semibold">{brand}</div>
-        ) : null}
+        <DrawerTop
+          brand={brand}
+          appName={appName}
+          search={search}
+          renderNavLink={renderNavLink}
+          onNavigate={onNavigate}
+        />
         {headerStart ? <div className="flex items-center">{headerStart}</div> : null}
       </SidebarHeader>
       <SidebarContent className="px-2">{children}</SidebarContent>

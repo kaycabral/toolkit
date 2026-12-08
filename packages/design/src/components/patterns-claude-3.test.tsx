@@ -210,7 +210,7 @@ describe('AppShell search', () => {
     expect(screen.getByRole('button', { name: 'Criar' })).toBeInTheDocument()
   })
 
-  it('on phones the drawer shows the search row and closes on select', async () => {
+  it('on phones the search is a round magnifier right of the app name in the drawer', async () => {
     setViewportWidth(400)
     const onSelect = vi.fn()
     render(
@@ -218,17 +218,86 @@ describe('AppShell search', () => {
         sections={sections}
         pathname="/a"
         renderNavLink={renderNavLink}
+        appName={{ label: 'Oilio', href: '/inicio' }}
         search={{ label: 'Procurar', shortcut: '⌘K', onSelect }}
+      >
+        <main>x</main>
+      </AppShell>,
+    )
+    expect(screen.queryByRole('button', { name: 'Procurar' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    const drawer = within(screen.getByRole('dialog'))
+    const button = drawer.getByRole('button', { name: 'Procurar' })
+    expect(button).toHaveAttribute('data-slot', 'mobile-search')
+    expect(drawer.getByRole('link', { name: 'Oilio' })).toBeInTheDocument()
+    expect(drawer.queryByText('⌘K')).toBeNull()
+    await userEvent.click(button)
+    expect(onSelect).toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    setViewportWidth(1024)
+  })
+
+  it('on phones the brand wins over the app name; search alone keeps its custom icon', async () => {
+    setViewportWidth(400)
+    const { unmount } = render(
+      <AppShell
+        sections={sections}
+        pathname="/a"
+        renderNavLink={renderNavLink}
+        brand={<span>Marca</span>}
+        appName={{ label: 'Oilio', href: '/inicio' }}
+      >
+        <main>x</main>
+      </AppShell>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    let drawer = within(screen.getByRole('dialog'))
+    expect(drawer.getByText('Marca')).toBeInTheDocument()
+    expect(drawer.queryByRole('link', { name: 'Oilio' })).toBeNull()
+    unmount()
+    render(
+      <AppShell
+        sections={sections}
+        pathname="/a"
+        renderNavLink={renderNavLink}
+        search={{ label: 'Buscar', icon: Search, onSelect: () => {} }}
+      >
+        <main>x</main>
+      </AppShell>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    drawer = within(screen.getByRole('dialog'))
+    expect(drawer.getByRole('button', { name: 'Buscar' })).toBeInTheDocument()
+    setViewportWidth(1024)
+  })
+
+  it('on phones the drawer shows the app name linking home; desktop has none', async () => {
+    setViewportWidth(400)
+    const { unmount } = render(
+      <AppShell
+        sections={sections}
+        pathname="/a"
+        renderNavLink={renderNavLink}
+        appName={{ label: 'Oilio', href: '/inicio' }}
       >
         <main>x</main>
       </AppShell>,
     )
     await userEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
     const drawer = within(screen.getByRole('dialog'))
-    expect(drawer.queryByText('⌘K')).toBeNull()
-    await userEvent.click(drawer.getByRole('button', { name: 'Procurar' }))
-    expect(onSelect).toHaveBeenCalled()
-    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(drawer.getByRole('link', { name: 'Oilio' })).toHaveAttribute('href', '/inicio')
+    unmount()
     setViewportWidth(1024)
+    render(
+      <AppShell
+        sections={sections}
+        pathname="/a"
+        renderNavLink={renderNavLink}
+        appName={{ label: 'Oilio', href: '/inicio' }}
+      >
+        <main>x</main>
+      </AppShell>,
+    )
+    expect(screen.queryByText('Oilio')).toBeNull()
   })
 })

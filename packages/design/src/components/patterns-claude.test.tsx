@@ -45,6 +45,26 @@ describe('CommandDialog', () => {
     expect(screen.getByText('Nada')).toBeInTheDocument()
   })
 
+  it('on phones is a full sheet: search pill with the round ✕ on its right', async () => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 400 })
+    window.dispatchEvent(new Event('resize'))
+    const onOpenChange = vi.fn()
+    render(
+      <CommandDialog open onOpenChange={onOpenChange}>
+        <CommandInput placeholder="Buscar" />
+        <CommandList>
+          <CommandItem>Projetos</CommandItem>
+        </CommandList>
+      </CommandDialog>,
+    )
+    expect(screen.getByPlaceholderText('Buscar')).toBeInTheDocument()
+    const close = screen.getByRole('button', { name: 'Fechar' })
+    await userEvent.click(close)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 })
+    window.dispatchEvent(new Event('resize'))
+  })
+
   it('toggles with Ctrl+K and ignores other keys', () => {
     const { result } = renderHook(() => useCommandShortcut())
     fireEvent.keyDown(document, { key: 'j', ctrlKey: true })

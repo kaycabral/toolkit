@@ -48,6 +48,12 @@ type EmptyStateProps = React.ComponentProps<'div'> & {
   suggestions?: EmptyStateSuggestion[]
   /** Accessible name of the suggestion list. */
   suggestionsLabel?: string
+  /**
+   * Where the action goes on phones: `floating` (default) moves it to the
+   * floating pill; `inline` keeps the button under the copy on every screen
+   * (e.g. an upgrade call that must never hide behind the page's own pill).
+   */
+  actionPlacement?: 'floating' | 'inline'
 }
 
 function SuggestionBody({ suggestion }: { suggestion: EmptyStateSuggestion }) {
@@ -123,7 +129,9 @@ const EMPTY_FAB = '[body:has([data-slot=floating-action]:not([data-empty-action]
 function renderAction(
   action: EmptyStateAction | undefined,
   actionSlot: React.ReactNode | undefined,
+  inline = false,
 ): React.ReactNode {
+  if (inline) return renderInlineAction(action, actionSlot)
   if (actionSlot) {
     return (
       <>
@@ -173,6 +181,39 @@ function renderAction(
   )
 }
 
+function renderInlineAction(
+  action: EmptyStateAction | undefined,
+  actionSlot: React.ReactNode | undefined,
+): React.ReactNode {
+  if (actionSlot) {
+    return (
+      <Button asChild variant="secondary" className="mt-4">
+        {actionSlot}
+      </Button>
+    )
+  }
+  if (!action) return null
+  const Icon = action.icon
+  const content = (
+    <>
+      {Icon ? <Icon aria-hidden /> : null}
+      {action.label}
+    </>
+  )
+  if (action.href) {
+    return (
+      <Button asChild variant="secondary" className="mt-4">
+        <a href={action.href}>{content}</a>
+      </Button>
+    )
+  }
+  return (
+    <Button type="button" variant="secondary" onClick={action.onClick} className="mt-4">
+      {content}
+    </Button>
+  )
+}
+
 function EmptyState({
   title,
   description,
@@ -182,6 +223,7 @@ function EmptyState({
   illustration,
   suggestions,
   suggestionsLabel,
+  actionPlacement = 'floating',
   className,
   ...props
 }: EmptyStateProps) {
@@ -222,7 +264,7 @@ function EmptyState({
           </p>
         ) : null}
       </div>
-      {renderAction(action, actionSlot)}
+      {renderAction(action, actionSlot, actionPlacement === 'inline')}
       {suggestions?.length ? <Suggestions items={suggestions} label={suggestionsLabel} /> : null}
     </div>
   )
