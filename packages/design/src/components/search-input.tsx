@@ -19,6 +19,7 @@ type SearchInputProps = Omit<React.ComponentProps<'input'>, 'type'> & {
  * The one search field of the DS: magnifier, soft fill, optional clear "X".
  * A pill 44pt tall on phones (Claude iOS "Pesquisar") and a toolbar-height
  * box on `md+` (Claude web). Give it an `aria-label` (or a visible `Label`).
+ * The browser never suggests past searches (`autoComplete="off"`, overridable).
  */
 function SearchInput({
   className,
@@ -39,6 +40,7 @@ function SearchInput({
       <Search aria-hidden className="size-5 shrink-0 md:size-4" />
       <input
         type="search"
+        autoComplete="off"
         className={cn(
           'text-foreground placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent text-base outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none',
           className,
