@@ -6,6 +6,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { SearchInput, ToolbarSearch } from './search-input'
 
 describe('SearchInput', () => {
+  it('keeps the browser from suggesting past searches, unless asked', () => {
+    const { rerender } = render(<SearchInput aria-label="Buscar" />)
+    expect(screen.getByRole('searchbox')).toHaveAttribute('autocomplete', 'off')
+    rerender(<SearchInput aria-label="Buscar" autoComplete="on" />)
+    expect(screen.getByRole('searchbox')).toHaveAttribute('autocomplete', 'on')
+  })
+
   it('shows no clear button without onClear, nor while empty', () => {
     const { rerender } = render(<SearchInput aria-label="Buscar" defaultValue="x" />)
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
