@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.53.1
+
+### Patch Changes
+
+- [#249](https://github.com/kaycabral/toolkit/pull/249) [`1a96c2e`](https://github.com/kaycabral/toolkit/commit/1a96c2e37341795f6a242b4441b121fe110b0031) Thanks [@kaycabral](https://github.com/kaycabral)! - `SearchInput` (and so `ToolbarSearch`) sets `autoComplete="off"`: the browser no longer suggests past searches over a list filter. Callers can still pass `autoComplete`.
+
 ## 0.53.0
 
 ### Minor Changes
