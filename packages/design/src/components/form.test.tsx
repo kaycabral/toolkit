@@ -136,4 +136,12 @@ describe('Form', () => {
     }
     expect(() => render(<NoItem />)).toThrow('within <FormItem>')
   })
+
+  it('leaves the control and label their own slots, so container styles reach them', () => {
+    render(<Example />)
+    const input = screen.getByRole('textbox', { name: 'Nome' })
+    expect(input).toHaveAttribute('data-slot', 'input')
+    expect(input).toHaveAttribute('data-form-control')
+    expect(screen.getByText('Nome')).toHaveAttribute('data-slot', 'label')
+  })
 })
