@@ -118,13 +118,21 @@ export function SheetBar({
         backLabel={backLabel}
         onBack={onBack}
       />
-      <DialogTitle className="pointer-events-none absolute inset-x-20 truncate text-center text-base font-semibold">
+      {/* Centered over the bar; with extra icon buttons there is no room on
+          both sides, so the title takes the space between them instead of
+          sliding under them. */}
+      <DialogTitle
+        className={cn(
+          'pointer-events-none truncate text-center text-base font-semibold',
+          actions ? 'min-w-0 flex-1' : 'absolute inset-x-20',
+        )}
+      >
         {title}
       </DialogTitle>
       {description ? (
         <DialogDescription className="sr-only">{description}</DialogDescription>
       ) : null}
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         {actions}
         {submitLabel ? (
           <button
