@@ -1,6 +1,6 @@
 {
   "name": "@cbrl/design",
-  "version": "0.53.1",
+  "version": "0.54.0",
   "description": "Design system on Radix + Tailwind v4: shadcn-style components, layout shells and design tokens with an overridable brand accent.",
   "license": "MIT",
   "author": "Kayron Cabral",

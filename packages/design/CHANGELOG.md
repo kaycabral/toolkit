@@ -1,5 +1,27 @@
 # @cbrl/design
 
+## 0.54.0
+
+### Minor Changes
+
+- [#251](https://github.com/kaycabral/toolkit/pull/251) [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8) Thanks [@kaycabral](https://github.com/kaycabral)! - Banner: new `icon` prop draws a leading icon sized and tinted by the tone (children icons inside the content were never styled).
+
+- [#251](https://github.com/kaycabral/toolkit/pull/251) [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8) Thanks [@kaycabral](https://github.com/kaycabral)! - AppShell: new `DrawerAccountButton` — the wide account card (avatar, two lines, chevron) for `drawerFooter` on phones; closes the drawer and runs `onOpen`.
+
+- [#251](https://github.com/kaycabral/toolkit/pull/251) [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8) Thanks [@kaycabral](https://github.com/kaycabral)! - Dropzone: new `DropzonePreviews`/`DropzonePreview` — a grid of square thumbnails with a round remove ✕ and a pending (uploading) state.
+
+- [#251](https://github.com/kaycabral/toolkit/pull/251) [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8) Thanks [@kaycabral](https://github.com/kaycabral)! - EmptyState: without `actionPlacement`, the phone floating pill is used only for a creation ("Criar…", "Adicionar…", "Novo…" or an action with its own `icon`) and never inside a card or dialog; "Tentar de novo" and the like stay inline. An explicit `actionPlacement` still wins.
+
+- [#251](https://github.com/kaycabral/toolkit/pull/251) [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8) Thanks [@kaycabral](https://github.com/kaycabral)! - PageHeaderSkeleton: accepts the real `title` (and `titleSize`) and reserves the create action with `action`, so the header does not flash or jump on load.
+
+### Patch Changes
+
+- [#251](https://github.com/kaycabral/toolkit/pull/251) [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8) Thanks [@kaycabral](https://github.com/kaycabral)! - Card: `CardAction` drops below the title and description when the header is narrower than 24rem (phones), instead of squeezing the title.
+
+- [#251](https://github.com/kaycabral/toolkit/pull/251) [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8) Thanks [@kaycabral](https://github.com/kaycabral)! - Form: `FormControl` and `FormLabel` no longer overwrite the child's `data-slot` (they mark it with `data-form-control`/`data-form-label`), so CreateDialog's phone pill fields and labels reach react-hook-form fields too.
+
+- [#251](https://github.com/kaycabral/toolkit/pull/251) [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8) Thanks [@kaycabral](https://github.com/kaycabral)! - PageHeader: with no tabs or toolbar, the actions and the create button sit at the end of the title row on desktop instead of alone on a row under it (Claude keeps the button on the tabs/search row when there is one).
+
 ## 0.53.1
 
 ### Patch Changes
