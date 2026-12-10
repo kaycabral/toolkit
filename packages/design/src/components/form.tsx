@@ -88,8 +88,10 @@ function FormLabel({ className, ...props }: React.ComponentProps<typeof LabelPri
   const { error, formItemId } = useFormField()
 
   return (
+    // Keeps Label's own data-slot="label" so container styles that target
+    // labels (CreateDialog's phone fields) reach form labels too.
     <Label
-      data-slot="form-label"
+      data-form-label=""
       data-error={!!error}
       className={cn('data-[error=true]:text-destructive', className)}
       htmlFor={formItemId}
@@ -102,8 +104,11 @@ function FormControl({ ...props }: React.ComponentProps<typeof Slot.Root>) {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
 
   return (
+    // No data-slot here: Slot merges it onto the child, which would hide the
+    // child's own slot (input, textarea, select-trigger…) from the styles that
+    // target it, e.g. CreateDialog's pill fields on phones.
     <Slot.Root
-      data-slot="form-control"
+      data-form-control=""
       id={formItemId}
       aria-describedby={!error ? `${formDescriptionId}` : `${formDescriptionId} ${formMessageId}`}
       aria-invalid={!!error}

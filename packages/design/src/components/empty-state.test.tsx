@@ -119,6 +119,56 @@ describe('EmptyState', () => {
       })
     })
 
+    it('floats a custom action slot, which it cannot read', async () => {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: 390,
+      })
+      render(<EmptyState title="Vazio" actionSlot={<a href="/novo">Novo item</a>} />)
+      expect(await screen.findAllByRole('link', { name: 'Novo item' })).toHaveLength(2)
+    })
+
+    it('keeps a non-creation action (retry) inline, with no "+" pill', async () => {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: 390,
+      })
+      render(<EmptyState title="Falhou" action={{ label: 'Tentar de novo', onClick: () => {} }} />)
+      const buttons = await screen.findAllByRole('button', { name: 'Tentar de novo' })
+      expect(buttons).toHaveLength(1)
+      expect(buttons[0]).not.toHaveAttribute('data-slot', 'floating-action')
+    })
+
+    it('still floats a retry when asked explicitly', async () => {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: 390,
+      })
+      render(
+        <EmptyState
+          title="Falhou"
+          actionPlacement="floating"
+          action={{ label: 'Tentar de novo', onClick: () => {} }}
+        />,
+      )
+      expect(await screen.findAllByRole('button', { name: 'Tentar de novo' })).toHaveLength(2)
+    })
+
+    it('marks a deduced placement, so a card or dialog keeps the action inline', () => {
+      render(
+        <EmptyState
+          role="region"
+          aria-label="Vazio"
+          title="Vazio"
+          action={{ label: 'Criar', onClick: () => {} }}
+        />,
+      )
+      expect(screen.getByRole('region', { name: 'Vazio' })).toHaveAttribute('data-auto-placement')
+    })
+
     it('moves the action to the floating pill', async () => {
       Object.defineProperty(window, 'innerWidth', {
         configurable: true,

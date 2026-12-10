@@ -49,9 +49,12 @@ type EmptyStateProps = React.ComponentProps<'div'> & {
   /** Accessible name of the suggestion list. */
   suggestionsLabel?: string
   /**
-   * Where the action goes on phones: `floating` (default) moves it to the
-   * floating pill; `inline` keeps the button under the copy on every screen
-   * (e.g. an upgrade call that must never hide behind the page's own pill).
+   * Where the action goes on phones: `floating` moves it to the floating pill;
+   * `inline` keeps the button under the copy on every screen (e.g. an upgrade
+   * call that must never hide behind the page's own pill). Left out, the DS
+   * deduces it: only a creation (a label like "Criar…", "Adicionar…", "Novo…",
+   * or an action with its own `icon`) floats, and never from inside a card,
+   * dialog or sheet — "Tentar de novo" or "Limpar filtros" stay inline.
    */
   actionPlacement?: 'floating' | 'inline'
 }
@@ -124,7 +127,26 @@ function Suggestions({ items, label }: { items: EmptyStateSuggestion[]; label?: 
  */
 // Phones: the action is the floating pill, as every other screen action —
 // unless the page already floats one (its create action), which then wins.
-const EMPTY_FAB = '[body:has([data-slot=floating-action]:not([data-empty-action]))_&]:hidden'
+const EMPTY_FAB = cn(
+  '[body:has([data-slot=floating-action]:not([data-empty-action]))_&]:hidden',
+  // Deduced placement only: an empty state inside a card or dialog is a
+  // section, not the screen — its action stays with it.
+  'group-data-[auto-placement]/empty-state:[[data-slot=card]_&]:hidden group-data-[auto-placement]/empty-state:[[role=dialog]_&]:hidden',
+)
+// The phone button that comes back when the pill is held back above.
+const EMPTY_BUTTON = cn(
+  'mt-4 max-md:hidden',
+  'group-data-[auto-placement]/empty-state:max-md:[[data-slot=card]_&]:inline-flex group-data-[auto-placement]/empty-state:max-md:[[role=dialog]_&]:inline-flex',
+)
+
+// Verbs (pt-BR and en) that start a creation — what the floating "+" means.
+const CREATE_LABEL =
+  /^(criar|crie|adicionar|adicione|novo|nova|cadastrar|cadastre|convidar|convide|agendar|agende|importar|importe|registrar|registre|lançar|lance|abrir|create|add|new|invite|import|schedule)\b/i
+
+function deducePlacement(action: EmptyStateAction | undefined): 'floating' | 'inline' {
+  if (!action) return 'floating'
+  return action.icon || CREATE_LABEL.test(action.label.trim()) ? 'floating' : 'inline'
+}
 
 function renderAction(
   action: EmptyStateAction | undefined,
@@ -135,7 +157,7 @@ function renderAction(
   if (actionSlot) {
     return (
       <>
-        <Button asChild variant="secondary" className="mt-4 max-md:hidden">
+        <Button asChild variant="secondary" className={EMPTY_BUTTON}>
           {actionSlot}
         </Button>
         <FloatingAction asChild data-empty-action="" className={EMPTY_FAB}>
@@ -155,7 +177,7 @@ function renderAction(
   if (action.href) {
     return (
       <>
-        <Button asChild variant="secondary" className="mt-4 max-md:hidden">
+        <Button asChild variant="secondary" className={EMPTY_BUTTON}>
           <a href={action.href}>{action.label}</a>
         </Button>
         <FloatingAction asChild data-empty-action="" className={EMPTY_FAB}>
@@ -166,12 +188,7 @@ function renderAction(
   }
   return (
     <>
-      <Button
-        type="button"
-        variant="secondary"
-        onClick={action.onClick}
-        className="mt-4 max-md:hidden"
-      >
+      <Button type="button" variant="secondary" onClick={action.onClick} className={EMPTY_BUTTON}>
         {action.label}
       </Button>
       <FloatingAction data-empty-action="" className={EMPTY_FAB} onClick={action.onClick}>
@@ -223,14 +240,17 @@ function EmptyState({
   illustration,
   suggestions,
   suggestionsLabel,
-  actionPlacement = 'floating',
+  actionPlacement,
   className,
   ...props
 }: EmptyStateProps) {
+  const placement = actionPlacement ?? deducePlacement(action)
   return (
     <div
       data-slot="empty-state"
+      data-auto-placement={actionPlacement ? undefined : ''}
       className={cn(
+        'group/empty-state',
         // `w-full` so it always fills its container (max width available) and
         // never shrinks to content width inside a flex `items-center` parent —
         // every empty state renders at the same width across the app.
@@ -264,7 +284,7 @@ function EmptyState({
           </p>
         ) : null}
       </div>
-      {renderAction(action, actionSlot, actionPlacement === 'inline')}
+      {renderAction(action, actionSlot, placement === 'inline')}
       {suggestions?.length ? <Suggestions items={suggestions} label={suggestionsLabel} /> : null}
     </div>
   )

@@ -20,16 +20,18 @@ type ScreenProps = {
 function Screen({ icon, title, description, role, children }: ScreenProps) {
   return (
     <main className="bg-background text-foreground flex min-h-svh items-center justify-center p-5">
+      {/* No box: the same open layout as the DS EmptyState (Claude's empty pages). */}
       <div
         role={role}
-        className="border-border bg-card text-card-foreground flex w-full max-w-md flex-col items-center gap-3 rounded-xl border px-6 py-16 text-center"
+        data-slot="page-state"
+        className="flex w-full max-w-sm flex-col items-center gap-2 py-16 text-center"
       >
-        <div aria-hidden className="text-muted-foreground [&_svg]:size-9">
+        <div aria-hidden className="text-foreground/80 mb-2 [&_svg]:size-14">
           {icon}
         </div>
-        <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
-        <p className="text-muted-foreground text-sm">{description}</p>
-        <div className="mt-2 flex flex-wrap justify-center gap-2">{children}</div>
+        <h1 className="text-base font-medium">{title}</h1>
+        <p className="text-muted-foreground text-sm text-balance">{description}</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">{children}</div>
       </div>
     </main>
   )
@@ -65,7 +67,7 @@ export function ErrorPage({
       <Button type="button" onClick={reset}>
         {retryLabel}
       </Button>
-      <Button asChild variant="outline">
+      <Button asChild variant="ghost">
         <Link href={homeHref}>{homeLabel}</Link>
       </Button>
     </Screen>
@@ -127,7 +129,7 @@ export function GlobalError({
           <Button type="button" onClick={reset}>
             {retryLabel}
           </Button>
-          <Button asChild variant="outline">
+          <Button asChild variant="ghost">
             <a href={homeHref}>{homeLabel}</a>
           </Button>
         </Screen>

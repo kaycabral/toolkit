@@ -60,4 +60,53 @@ describe('PageHeaderSkeleton', () => {
     expect(html.match(/data-slot="skeleton"/g)).toHaveLength(1)
     expect(html).toMatch(/h-6 md:h-7 w-24/)
   })
+
+  it('draws the real title and reserves the create action', () => {
+    render(<PageHeaderSkeleton title="Imóveis" action role="status" aria-label="Carregando" />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Imóveis' })).toBeInTheDocument()
+    const html = screen.getByRole('status', { name: 'Carregando' }).outerHTML
+    // Only the action is a placeholder; the title is real.
+    expect(html.match(/data-slot="skeleton"/g)).toHaveLength(1)
+    expect(html).toMatch(/data-part="action"/)
+  })
+})
+
+describe('PageHeader layout', () => {
+  it('keeps a lone create action on the title row', () => {
+    render(
+      <PageHeader
+        role="group"
+        aria-label="Cabeçalho"
+        title="Leads"
+        primaryAction={{ label: 'Novo lead', onSelect: () => {} }}
+      />,
+    )
+    const html = screen.getByRole('group', { name: 'Cabeçalho' }).outerHTML
+    expect(html).not.toMatch(/page-header-actions"[^>]*basis-full/)
+  })
+
+  it('moves it to the row under the title when there is a toolbar', () => {
+    render(
+      <PageHeader
+        role="group"
+        aria-label="Cabeçalho"
+        title="Leads"
+        toolbar={<button type="button">Filtrar</button>}
+        primaryAction={{ label: 'Novo lead', onSelect: () => {} }}
+      />,
+    )
+    expect(screen.getByRole('group', { name: 'Cabeçalho' }).outerHTML).toMatch(
+      /page-header-actions"[^>]*basis-full/,
+    )
+  })
+
+  describe('PageHeaderSkeleton sizes', () => {
+    it('follows the display title size, with or without the real title', () => {
+      const { unmount } = render(<PageHeaderSkeleton titleSize="display" title="Painel" />)
+      expect(screen.getByRole('heading', { level: 1, name: 'Painel' })).toHaveClass('text-display')
+      unmount()
+      render(<PageHeaderSkeleton titleSize="display" role="status" aria-label="Carregando" />)
+      expect(screen.getByRole('status', { name: 'Carregando' }).outerHTML).toMatch(/h-9/)
+    })
+  })
 })

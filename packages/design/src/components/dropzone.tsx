@@ -1,9 +1,10 @@
 'use client'
 
-import { UploadIcon } from 'lucide-react'
+import { UploadIcon, XIcon } from 'lucide-react'
 import * as React from 'react'
 
 import { cn } from '../lib/cn'
+import { Spinner } from './spinner'
 
 type DropzoneRejection = { file: File; reason: 'type' | 'size' | 'count' }
 
@@ -151,4 +152,79 @@ function Dropzone({
   )
 }
 
-export { Dropzone, type DropzoneProps, type DropzoneRejection }
+/**
+ * Grid of what was already picked (photos of a listing, attachments), shown
+ * above or below the `Dropzone`: three square tiles per row on phones, four
+ * from `md`. Fill it with `DropzonePreview`s.
+ */
+function DropzonePreviews({ className, ...props }: React.ComponentProps<'ul'>) {
+  return (
+    <ul
+      data-slot="dropzone-previews"
+      className={cn('grid grid-cols-3 gap-2 md:grid-cols-4 md:gap-3', className)}
+      {...props}
+    />
+  )
+}
+
+type DropzonePreviewProps = Omit<React.ComponentProps<'li'>, 'children'> & {
+  /** The thumbnail: an `<img>` or `next/image` with `fill`; covers the tile. */
+  children: React.ReactNode
+  /** Shows the round ✕ in the corner and calls this on click. */
+  onRemove?: () => void
+  /** Accessible name of the ✕; name the file when there are several. */
+  removeLabel?: string
+  /** Still uploading: dims the tile, shows a spinner and hides the ✕. */
+  pending?: boolean
+}
+
+/** One square tile of `DropzonePreviews`, with an optional remove ✕. */
+function DropzonePreview({
+  children,
+  onRemove,
+  removeLabel = 'Remover',
+  pending = false,
+  className,
+  ...props
+}: DropzonePreviewProps) {
+  return (
+    <li
+      data-slot="dropzone-preview"
+      data-pending={pending || undefined}
+      aria-busy={pending || undefined}
+      className={cn(
+        'bg-muted relative aspect-square overflow-hidden rounded-xl',
+        '[&_img]:size-full [&_img]:object-cover data-pending:[&_img]:opacity-50',
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      {pending ? (
+        <span className="absolute inset-0 flex items-center justify-center">
+          <Spinner className="size-5" />
+        </span>
+      ) : null}
+      {onRemove && !pending ? (
+        <button
+          type="button"
+          aria-label={removeLabel}
+          onClick={onRemove}
+          // 24px disc, 44px hit area (the ::after) for touch.
+          className="bg-foreground/70 text-background hover:bg-foreground/85 focus-visible:ring-ring/50 absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full outline-none backdrop-blur-sm transition-colors after:absolute after:-inset-2.5 focus-visible:ring-3"
+        >
+          <XIcon aria-hidden className="size-3.5" />
+        </button>
+      ) : null}
+    </li>
+  )
+}
+
+export {
+  Dropzone,
+  DropzonePreview,
+  DropzonePreviews,
+  type DropzonePreviewProps,
+  type DropzoneProps,
+  type DropzoneRejection,
+}

@@ -7,11 +7,12 @@ import type * as React from 'react'
 import { cn } from '../lib/cn'
 
 const bannerVariants = cva(
-  'relative flex w-full items-start gap-3 rounded-lg border p-3 text-ui [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0',
+  'relative flex w-full items-start gap-3 rounded-lg border p-3 text-ui [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0 [&>[data-slot=banner-icon]>svg]:size-4',
   {
     variants: {
       tone: {
-        neutral: 'bg-card border-border text-foreground [&>svg]:text-muted-foreground',
+        neutral:
+          'bg-card border-border text-foreground [&>svg]:text-muted-foreground [&>[data-slot=banner-icon]]:text-muted-foreground',
         info: 'bg-info-muted border-transparent text-info-muted-foreground',
         success: 'bg-success-muted border-transparent text-success-muted-foreground',
         warning: 'bg-warning-muted border-transparent text-warning-muted-foreground',
@@ -28,6 +29,8 @@ const bannerVariants = cva(
 
 type BannerProps = React.ComponentProps<'div'> &
   VariantProps<typeof bannerVariants> & {
+    /** Leading icon (a lucide icon element), sized and tinted by the tone. */
+    icon?: React.ReactNode
     /** Trailing action (e.g. a small Button). */
     action?: React.ReactNode
     /** Shows a dismiss ✕ and calls this on click. */
@@ -44,6 +47,7 @@ function Banner({
   className,
   tone,
   bar,
+  icon,
   action,
   onDismiss,
   dismissLabel = 'Dispensar',
@@ -58,7 +62,16 @@ function Banner({
       className={cn(bannerVariants({ tone, bar }), className)}
       {...props}
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5 [svg+&]:-ml-0">{children}</div>
+      {icon ? (
+        <span
+          data-slot="banner-icon"
+          aria-hidden="true"
+          className={cn('flex h-lh shrink-0 items-center', bar && 'h-auto')}
+        >
+          {icon}
+        </span>
+      ) : null}
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</div>
       {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
       {onDismiss ? (
         <button

@@ -67,4 +67,18 @@ describe('Card', () => {
     const { container } = render(<FullCard />)
     await expectNoA11yViolations(container)
   })
+
+  it('stacks the action under the title until the header is 24rem wide', () => {
+    render(
+      <CardHeader>
+        <CardTitle>Unidade Matriz</CardTitle>
+        <CardAction role="group" aria-label="Ações">
+          <button type="button">Editar</button>
+        </CardAction>
+      </CardHeader>,
+    )
+    const action = screen.getByRole('group', { name: 'Ações' })
+    expect(action).toHaveClass('justify-self-start', '@sm/card-header:col-start-2')
+    expect(action).not.toHaveClass('col-start-2')
+  })
 })

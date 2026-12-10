@@ -121,7 +121,11 @@ function PageHeader({
             data-slot="page-header-actions"
             start={tabs}
             className={cn(
-              'basis-full md:mt-4',
+              // Claude's Projetos: the action shares the tabs/search row under
+              // the title. With no such row (only actions and/or the create
+              // action), it sits at the end of the title row instead of alone
+              // on a row of its own under it.
+              tabs || toolbar ? 'basis-full md:mt-4' : 'shrink-0',
               // Phones: only the create action would be left here, and it floats instead.
               !tabs && !toolbar && !actions && 'max-md:hidden',
               // Phones without tabs: the row draws no box either, so a toolbar
@@ -150,16 +154,45 @@ function PageHeader({
   )
 }
 
-type PageHeaderSkeletonProps = React.ComponentProps<'div'> & {
-  /** Width class of the title bar. */
+type PageHeaderSkeletonProps = Omit<React.ComponentProps<'div'>, 'title'> & {
+  /** Width class of the title bar (when `title` is not known). */
   titleWidth?: string
+  /** The real title, when the route already knows it: drawn instead of a bar, so it does not flash. */
+  title?: React.ReactNode
+  /** Same as `PageHeader`'s. */
+  titleSize?: 'default' | 'display'
+  /** Reserves the create action's button (desktop) so the header does not jump on load. */
+  action?: boolean
+  /** Width class of the action placeholder. */
+  actionWidth?: string
 }
 
-/** Loading placeholder whose dimensions mirror `PageHeader` (the title). */
-function PageHeaderSkeleton({ titleWidth = 'w-40', className, ...props }: PageHeaderSkeletonProps) {
+/** Loading placeholder whose dimensions mirror `PageHeader` (title and create action). */
+function PageHeaderSkeleton({
+  titleWidth = 'w-40',
+  title,
+  titleSize = 'default',
+  action = false,
+  actionWidth = 'w-28',
+  className,
+  ...props
+}: PageHeaderSkeletonProps) {
+  const titleClass = titleSize === 'display' ? 'font-display text-display' : 'text-xl md:text-2xl'
   return (
-    <div data-slot="page-header-skeleton" className={cn('max-md:hidden', className)} {...props}>
-      <Skeleton className={cn('h-6 md:h-7', titleWidth)} />
+    <div
+      data-slot="page-header-skeleton"
+      aria-busy="true"
+      className={cn('flex items-center justify-between gap-2 max-md:hidden', className)}
+      {...props}
+    >
+      {title ? (
+        <h1 className={cn('min-w-0 flex-1 font-semibold tracking-tight', titleClass)}>{title}</h1>
+      ) : (
+        <Skeleton className={cn(titleSize === 'display' ? 'h-9' : 'h-6 md:h-7', titleWidth)} />
+      )}
+      {action ? (
+        <Skeleton data-part="action" className={cn('h-8 rounded-lg', actionWidth)} />
+      ) : null}
     </div>
   )
 }
