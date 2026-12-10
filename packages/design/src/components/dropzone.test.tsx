@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { Dropzone } from './dropzone'
+import { Dropzone, DropzonePreview, DropzonePreviews } from './dropzone'
 
 const png = new File(['x'], 'foto.png', { type: 'image/png' })
 const pdf = new File(['x'], 'Contrato.PDF', { type: 'application/pdf' })
@@ -108,5 +108,28 @@ describe('Dropzone inputLabel', () => {
   it('names the hidden input', () => {
     render(<Dropzone inputLabel="Fotos do imóvel" onFiles={() => {}} />)
     expect(screen.getByLabelText('Fotos do imóvel', { selector: 'input' })).toBeInTheDocument()
+  })
+})
+
+describe('DropzonePreviews', () => {
+  it('lists the tiles and removes one from its ✕', async () => {
+    const onRemove = vi.fn()
+    const { container } = render(
+      <DropzonePreviews aria-label="Fotos">
+        <DropzonePreview onRemove={onRemove} removeLabel="Remover sala.jpg">
+          <img src="/sala.jpg" alt="Sala" />
+        </DropzonePreview>
+        <DropzonePreview pending>
+          <img src="/quarto.jpg" alt="Quarto" />
+        </DropzonePreview>
+      </DropzonePreviews>,
+    )
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+    await userEvent.click(screen.getByRole('button', { name: 'Remover sala.jpg' }))
+    expect(onRemove).toHaveBeenCalledOnce()
+    // A tile still uploading is busy and cannot be removed yet.
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+    expect(screen.getAllByRole('listitem')[1]).toHaveAttribute('aria-busy', 'true')
+    await expectNoA11yViolations(container)
   })
 })
