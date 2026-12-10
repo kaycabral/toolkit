@@ -15,9 +15,15 @@ describe('StatCard', () => {
         value="128"
         icon={Wallet}
         trend={{ direction: 'up', label: '+12%', tone: 'positive' }}
-        hint="nos últimos 30 dias"
+        hint={
+          <ul>
+            <li>nos últimos 30 dias</li>
+          </ul>
+        }
       />,
     )
+    // Block content is valid in the hint (a div, not a p).
+    expect(screen.getByRole('list')).toBeInTheDocument()
     expect(screen.getByText('Leads')).toBeInTheDocument()
     expect(screen.getByText('128')).toBeInTheDocument()
     expect(screen.getByText('+12%')).toHaveClass('text-positive')
