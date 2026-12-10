@@ -1,5 +1,17 @@
 # @cbrl/design
 
+## 0.55.0
+
+### Minor Changes
+
+- [#253](https://github.com/kaycabral/toolkit/pull/253) [`f4dadef`](https://github.com/kaycabral/toolkit/commit/f4dadef14d0ebb375abed9d94635edaa68413976) Thanks [@kaycabral](https://github.com/kaycabral)! - New `MonthPicker`: pt-BR month field ("março de 2026") opening a year with its twelve months, `YYYY-MM` values like `<input type="month">`, `min`/`max`, `name` for forms and an "Este mês" shortcut; plus `formatMonthLabel`.
+
+### Patch Changes
+
+- [#253](https://github.com/kaycabral/toolkit/pull/253) [`f4dadef`](https://github.com/kaycabral/toolkit/commit/f4dadef14d0ebb375abed9d94635edaa68413976) Thanks [@kaycabral](https://github.com/kaycabral)! - SheetBar: with `actions`, the title takes the room between the leading button and the icons instead of sliding under them ("Editar transação" was cut by the delete/duplicate icons on phones).
+
+- [#253](https://github.com/kaycabral/toolkit/pull/253) [`f4dadef`](https://github.com/kaycabral/toolkit/commit/f4dadef14d0ebb375abed9d94635edaa68413976) Thanks [@kaycabral](https://github.com/kaycabral)! - StatCard: the `hint` renders in a `div`, so block content (lists, rows) is valid there.
+
 ## 0.54.0
 
 ### Minor Changes
