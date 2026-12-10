@@ -99,4 +99,14 @@ describe('PageHeader layout', () => {
       /page-header-actions"[^>]*basis-full/,
     )
   })
+
+  describe('PageHeaderSkeleton sizes', () => {
+    it('follows the display title size, with or without the real title', () => {
+      const { unmount } = render(<PageHeaderSkeleton titleSize="display" title="Painel" />)
+      expect(screen.getByRole('heading', { level: 1, name: 'Painel' })).toHaveClass('text-display')
+      unmount()
+      render(<PageHeaderSkeleton titleSize="display" role="status" aria-label="Carregando" />)
+      expect(screen.getByRole('status', { name: 'Carregando' }).outerHTML).toMatch(/h-9/)
+    })
+  })
 })

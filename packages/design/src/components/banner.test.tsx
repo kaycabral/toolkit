@@ -26,4 +26,13 @@ describe('Banner', () => {
       /<span data-slot="banner-icon" aria-hidden="true"[^>]*><svg>/,
     )
   })
+
+  it('lets the bar center its icon', () => {
+    render(
+      <Banner bar icon={<svg />}>
+        Aviso
+      </Banner>,
+    )
+    expect(screen.getByRole('status').innerHTML).toMatch(/banner-icon[^>]*h-auto/)
+  })
 })

@@ -119,6 +119,16 @@ describe('EmptyState', () => {
       })
     })
 
+    it('floats a custom action slot, which it cannot read', async () => {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: 390,
+      })
+      render(<EmptyState title="Vazio" actionSlot={<a href="/novo">Novo item</a>} />)
+      expect(await screen.findAllByRole('link', { name: 'Novo item' })).toHaveLength(2)
+    })
+
     it('keeps a non-creation action (retry) inline, with no "+" pill', async () => {
       Object.defineProperty(window, 'innerWidth', {
         configurable: true,
