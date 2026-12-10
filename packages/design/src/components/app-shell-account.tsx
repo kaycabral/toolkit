@@ -1,5 +1,6 @@
 'use client'
 
+import { ChevronRight } from 'lucide-react'
 import type * as React from 'react'
 
 import { cn } from '../lib/cn'
@@ -62,6 +63,71 @@ function MobileAccountButton({ account }: { account: AppShellMobileAccount }) {
           {initials(account.name, account.secondary ?? null)}
         </AvatarFallback>
       </Avatar>
+    </button>
+  )
+}
+
+export type DrawerAccountButtonProps = Omit<React.ComponentProps<'button'>, 'children'> & {
+  /** Leading avatar (an `Avatar`, an org logo). */
+  avatar: React.ReactNode
+  /** First line (person, org or space), truncated. */
+  name: React.ReactNode
+  /** Second line (e-mail, unit, plan), muted and truncated. */
+  secondary?: React.ReactNode
+  /** Opens the account/settings; the drawer closes first. */
+  onOpen: () => void
+  /** Trailing chevron, telling it opens a screen. Default true. */
+  chevron?: boolean
+}
+
+/**
+ * The wide account card for `AppShell`'s `drawerFooter` on phones: avatar,
+ * two lines and a chevron, as the Claude app's account row. Tapping closes the
+ * drawer and runs `onOpen`. Give it an `aria-label` that names the account
+ * when the lines hold badges or icons.
+ */
+export function DrawerAccountButton({
+  avatar,
+  name,
+  secondary,
+  onOpen,
+  chevron = true,
+  className,
+  onClick,
+  ...props
+}: DrawerAccountButtonProps) {
+  const { setOpenMobile } = useSidebar()
+  return (
+    <button
+      type="button"
+      data-slot="drawer-account-button"
+      className={cn(
+        'hover:bg-muted active:bg-muted focus-visible:ring-ring/50 flex min-h-11 w-full min-w-0 items-center gap-3 rounded-xl p-1.5 text-left transition-colors outline-none focus-visible:ring-3',
+        '[&_[data-slot=avatar]]:size-9 [&_[data-slot=avatar]]:shrink-0',
+        className,
+      )}
+      onClick={(event) => {
+        onClick?.(event)
+        if (event.defaultPrevented) return
+        setOpenMobile(false)
+        onOpen()
+      }}
+      {...props}
+    >
+      {avatar}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-ui flex min-w-0 items-center gap-1.5 truncate font-medium">
+          {name}
+        </span>
+        {secondary ? (
+          <span className="text-muted-foreground flex min-w-0 items-center gap-1.5 truncate text-xs">
+            {secondary}
+          </span>
+        ) : null}
+      </span>
+      {chevron ? (
+        <ChevronRight aria-hidden className="text-muted-foreground size-4 shrink-0" />
+      ) : null}
     </button>
   )
 }
