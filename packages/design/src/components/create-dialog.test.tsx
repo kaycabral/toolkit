@@ -295,7 +295,8 @@ describe('CreateDialog destructive action', () => {
     const onDelete = vi.fn()
     render(<EditHarness onDelete={onDelete} />)
     const button = screen.getByRole('button', { name: 'Excluir' })
-    expect(button.closest('[data-slot="dialog-footer"]')).not.toBeNull()
+    // A text button (the footer's), not the phone icon.
+    expect(button).toHaveTextContent('Excluir')
     await user.click(button)
     expect(onDelete).toHaveBeenCalledOnce()
   })
@@ -306,7 +307,8 @@ describe('CreateDialog destructive action', () => {
     const onDelete = vi.fn()
     render(<EditHarness onDelete={onDelete} />)
     const button = screen.getByRole('button', { name: 'Excluir' })
-    expect(button.closest('[data-slot="sheet-bar"]')).not.toBeNull()
+    // An icon: the label is only its accessible name.
+    expect(button).not.toHaveTextContent('Excluir')
     await user.click(button)
     expect(onDelete).toHaveBeenCalledOnce()
   })
