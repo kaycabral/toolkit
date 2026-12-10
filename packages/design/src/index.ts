@@ -29,6 +29,7 @@ export {
   CreateDialog,
   SHEET_DIALOG_CLASS,
   SheetBar,
+  type CreateDialogDestructiveAction,
   type CreateDialogDiscard,
   type CreateDialogProps,
   type CreateDialogSteps,

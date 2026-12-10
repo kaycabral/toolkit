@@ -270,3 +270,44 @@ describe('CreateDialog steps — details', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
+
+describe('CreateDialog destructive action', () => {
+  afterEach(() => setWidth(1024))
+
+  function EditHarness({ onDelete }: { onDelete: () => void }) {
+    return (
+      <CreateDialog
+        open
+        onOpenChange={() => {}}
+        title="Editar objetivo"
+        submitLabel="Salvar"
+        onSubmit={vi.fn()}
+        destructiveAction={{ label: 'Excluir', onSelect: onDelete }}
+      >
+        <Input aria-label="Nome" />
+      </CreateDialog>
+    )
+  }
+
+  it('sits in the footer on larger screens and does not submit', async () => {
+    setWidth(1024)
+    const user = userEvent.setup()
+    const onDelete = vi.fn()
+    render(<EditHarness onDelete={onDelete} />)
+    const button = screen.getByRole('button', { name: 'Excluir' })
+    expect(button.closest('[data-slot="dialog-footer"]')).not.toBeNull()
+    await user.click(button)
+    expect(onDelete).toHaveBeenCalledOnce()
+  })
+
+  it('is a trash icon in the sheet bar on phones', async () => {
+    setWidth(390)
+    const user = userEvent.setup()
+    const onDelete = vi.fn()
+    render(<EditHarness onDelete={onDelete} />)
+    const button = screen.getByRole('button', { name: 'Excluir' })
+    expect(button.closest('[data-slot="sheet-bar"]')).not.toBeNull()
+    await user.click(button)
+    expect(onDelete).toHaveBeenCalledOnce()
+  })
+})

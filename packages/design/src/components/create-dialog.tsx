@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Trash2, X } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import * as React from 'react'
 
@@ -263,9 +263,23 @@ export type CreateDialogProps = {
   dirty?: boolean
   /** Copy of that confirmation. */
   discard?: CreateDialogDiscard
+  /**
+   * A destructive action of an edit dialog ("Excluir"): a red text button at
+   * the start of the footer on larger screens, a red trash icon before the ✓
+   * on phones. Ask for confirmation in `onSelect` when it cannot be undone.
+   */
+  destructiveAction?: CreateDialogDestructiveAction
   /** The fields (`Field` + `FieldLabel` + `Input`/`Select`/`Textarea`…). */
   children: React.ReactNode
   className?: string
+}
+
+export type CreateDialogDestructiveAction = {
+  /** "Excluir", "Arquivar"… (also the trash icon's accessible name on phones). */
+  label: string
+  onSelect: () => void
+  /** Phone icon; defaults to a trash can. */
+  icon?: React.ReactNode
 }
 
 // Where a stepped dialog is and what its primary action does there. Without
@@ -332,6 +346,7 @@ export function CreateDialog({
   steps,
   dirty = false,
   discard,
+  destructiveAction,
   children,
   className,
 }: CreateDialogProps) {
@@ -433,6 +448,23 @@ export function CreateDialog({
               submitPending={pending}
               submitIcon={onFinalStep ? undefined : <ArrowRight aria-hidden />}
               form={formId}
+              actions={
+                destructiveAction ? (
+                  <button
+                    type="button"
+                    data-slot="create-dialog-destructive"
+                    aria-label={destructiveAction.label}
+                    disabled={pending}
+                    onClick={destructiveAction.onSelect}
+                    className={cn(
+                      MOBILE_ROUND_BUTTON,
+                      'text-destructive disabled:pointer-events-none disabled:opacity-50',
+                    )}
+                  >
+                    {destructiveAction.icon ?? <Trash2 aria-hidden />}
+                  </button>
+                ) : undefined
+              }
             />
             <div
               ref={scrollRef}
@@ -459,8 +491,23 @@ export function CreateDialog({
           {stepper}
           {form}
           <DialogFooter>
+            {destructiveAction ? (
+              <Button
+                variant="ghost"
+                data-slot="create-dialog-destructive"
+                className="text-destructive hover:text-destructive sm:mr-auto"
+                disabled={pending}
+                onClick={destructiveAction.onSelect}
+              >
+                {destructiveAction.label}
+              </Button>
+            ) : null}
             {goBack ? (
-              <Button variant="ghost" className="sm:mr-auto" onClick={goBack}>
+              <Button
+                variant="ghost"
+                className={cn(!destructiveAction && 'sm:mr-auto')}
+                onClick={goBack}
+              >
                 {flow.backLabel}
               </Button>
             ) : null}
