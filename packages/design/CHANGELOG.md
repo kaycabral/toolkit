@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.56.0
+
+### Minor Changes
+
+- [#255](https://github.com/kaycabral/toolkit/pull/255) [`8e411c6`](https://github.com/kaycabral/toolkit/commit/8e411c61e72deb0747547e803b2b95ed062bc008) Thanks [@kaycabral](https://github.com/kaycabral)! - CreateDialog: new `destructiveAction` ("Excluir" in an edit dialog) — a red text button at the start of the footer on larger screens, a red trash icon before the ✓ on phones.
+
 ## 0.55.0
 
 ### Minor Changes
