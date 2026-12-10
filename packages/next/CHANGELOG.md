@@ -1,5 +1,13 @@
 # @cbrl/next
 
+## 0.6.1
+
+### Patch Changes
+
+- [#253](https://github.com/kaycabral/toolkit/pull/253) [`f4dadef`](https://github.com/kaycabral/toolkit/commit/f4dadef14d0ebb375abed9d94635edaa68413976) Thanks [@kaycabral](https://github.com/kaycabral)! - securityHeaders: drop `interest-cohort` from Permissions-Policy (FLoC is gone; Chrome logs "Unrecognized feature").
+- Updated dependencies [[`f4dadef`](https://github.com/kaycabral/toolkit/commit/f4dadef14d0ebb375abed9d94635edaa68413976), [`f4dadef`](https://github.com/kaycabral/toolkit/commit/f4dadef14d0ebb375abed9d94635edaa68413976), [`f4dadef`](https://github.com/kaycabral/toolkit/commit/f4dadef14d0ebb375abed9d94635edaa68413976)]:
+  - @cbrl/design@0.55.0
+
 ## 0.6.0
 
 ### Minor Changes
