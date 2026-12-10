@@ -123,6 +123,9 @@ describe('SheetBar alone', () => {
     expect(onClose).toHaveBeenCalledOnce()
     expect(screen.getByRole('button', { name: 'Duplicar' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled()
+    // With extra icons the title takes the room between them (no overlap).
+    expect(screen.getByRole('heading', { name: 'Editar' })).toHaveClass('flex-1')
+    expect(screen.getByRole('heading', { name: 'Editar' })).not.toHaveClass('absolute')
   })
 
   it('has no ✓ without a submit label', () => {

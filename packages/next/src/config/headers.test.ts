@@ -25,6 +25,8 @@ describe('securityHeaders', () => {
       'max-age=31536000; includeSubDomains; preload',
     )
     expect(header(headers, 'X-Frame-Options')).toBe('DENY')
+    // No `interest-cohort` (FLoC is gone; Chrome warns on unknown features).
+    expect(header(headers, 'Permissions-Policy')).toBe('camera=(), microphone=(), geolocation=()')
   })
 
   it('wires report-uri, report-to and Reporting-Endpoints when reportPath is given', () => {

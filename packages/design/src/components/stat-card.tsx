@@ -56,7 +56,7 @@ export function StatCard({
           <span className={TONE_CLASS[trend.tone ?? 'neutral']}>{trend.label}</span>
         </div>
       ) : null}
-      {hint ? <p className="text-muted-foreground text-xs">{hint}</p> : null}
+      {hint ? <div className="text-muted-foreground text-xs">{hint}</div> : null}
     </Card>
   )
 }

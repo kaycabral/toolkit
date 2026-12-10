@@ -83,6 +83,12 @@ export {
 export { Calendar } from './components/calendar'
 export { DateField, type DateFieldProps } from './components/date-field'
 export { DatePickerButton, type DatePickerButtonProps } from './components/date-picker-button'
+export {
+  MonthPicker,
+  formatMonthLabel,
+  type MonthPickerProps,
+  type MonthValue,
+} from './components/month-picker'
 
 export {
   AlertDialog,
