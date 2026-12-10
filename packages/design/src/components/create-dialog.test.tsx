@@ -270,3 +270,46 @@ describe('CreateDialog steps — details', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
+
+describe('CreateDialog destructive action', () => {
+  afterEach(() => setWidth(1024))
+
+  function EditHarness({ onDelete }: { onDelete: () => void }) {
+    return (
+      <CreateDialog
+        open
+        onOpenChange={() => {}}
+        title="Editar objetivo"
+        submitLabel="Salvar"
+        onSubmit={vi.fn()}
+        destructiveAction={{ label: 'Excluir', onSelect: onDelete }}
+      >
+        <Input aria-label="Nome" />
+      </CreateDialog>
+    )
+  }
+
+  it('sits in the footer on larger screens and does not submit', async () => {
+    setWidth(1024)
+    const user = userEvent.setup()
+    const onDelete = vi.fn()
+    render(<EditHarness onDelete={onDelete} />)
+    const button = screen.getByRole('button', { name: 'Excluir' })
+    // A text button (the footer's), not the phone icon.
+    expect(button).toHaveTextContent('Excluir')
+    await user.click(button)
+    expect(onDelete).toHaveBeenCalledOnce()
+  })
+
+  it('is a trash icon in the sheet bar on phones', async () => {
+    setWidth(390)
+    const user = userEvent.setup()
+    const onDelete = vi.fn()
+    render(<EditHarness onDelete={onDelete} />)
+    const button = screen.getByRole('button', { name: 'Excluir' })
+    // An icon: the label is only its accessible name.
+    expect(button).not.toHaveTextContent('Excluir')
+    await user.click(button)
+    expect(onDelete).toHaveBeenCalledOnce()
+  })
+})
