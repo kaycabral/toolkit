@@ -24,6 +24,7 @@ export {
   type AppShellProps,
   type AppShellSearch,
 } from './components/app-shell'
+export { DrawerAccountButton, type DrawerAccountButtonProps } from './components/app-shell-account'
 export {
   CreateDialog,
   SHEET_DIALOG_CLASS,
@@ -172,7 +173,14 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './components/dropdown-menu'
-export { Dropzone, type DropzoneProps, type DropzoneRejection } from './components/dropzone'
+export {
+  Dropzone,
+  DropzonePreview,
+  DropzonePreviews,
+  type DropzonePreviewProps,
+  type DropzoneProps,
+  type DropzoneRejection,
+} from './components/dropzone'
 export {
   EmptyState,
   type EmptyStateProps,
