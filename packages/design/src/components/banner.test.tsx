@@ -19,4 +19,11 @@ describe('Banner', () => {
     expect(bar).toHaveClass('rounded-none', 'border-x-0', 'border-t-0')
     expect(bar).not.toHaveClass('rounded-lg')
   })
+
+  it('draws the `icon` in its own slot, hidden from assistive tech', () => {
+    render(<Banner icon={<svg />}>Aviso</Banner>)
+    expect(screen.getByRole('status').innerHTML).toMatch(
+      /<span data-slot="banner-icon" aria-hidden="true"[^>]*><svg>/,
+    )
+  })
 })
