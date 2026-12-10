@@ -1,5 +1,16 @@
 # @cbrl/next
 
+## 0.6.0
+
+### Minor Changes
+
+- [#251](https://github.com/kaycabral/toolkit/pull/251) [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8) Thanks [@kaycabral](https://github.com/kaycabral)! - pages: `NotFoundPage`, `ErrorPage` and `GlobalError` drop the bordered card and use the same open layout as the DS `EmptyState`; the secondary link is a ghost button.
+
+### Patch Changes
+
+- Updated dependencies [[`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8), [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8), [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8), [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8), [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8), [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8), [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8), [`33fe10e`](https://github.com/kaycabral/toolkit/commit/33fe10eb4c62e069b3fddd4de6c27bad39ca99d8)]:
+  - @cbrl/design@0.54.0
+
 ## 0.5.2
 
 ### Patch Changes
