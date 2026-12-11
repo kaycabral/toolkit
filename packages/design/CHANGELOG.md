@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.58.0
+
+### Minor Changes
+
+- [#258](https://github.com/kaycabral/toolkit/pull/258) [`3f9d3a0`](https://github.com/kaycabral/toolkit/commit/3f9d3a0ccf2c564da5745758bbd7aa44363371ee) Thanks [@kaycabral](https://github.com/kaycabral)! - FilterMenu multi-select: `allLabel` adds an "all" row where `[]` reads as every box checked (uncheck one for "all but", uncheck "all" then pick one for "only"), option `group` headings, and an `except` label ("Todos menos Itaú"). List rows: `tint` (a soft per-row background) and `onClick` together with `actions` (the row button becomes a layer under the quick actions).
+
 ## 0.57.0
 
 ### Minor Changes
