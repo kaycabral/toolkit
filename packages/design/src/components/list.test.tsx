@@ -260,6 +260,52 @@ describe('List', () => {
     await expectNoA11yViolations(container)
   })
 
+  it('lays the row button under quick actions when a row has both', async () => {
+    const user = userEvent.setup()
+    const onOpen = vi.fn()
+    const onPay = vi.fn()
+    render(
+      <List
+        items={customers.slice(0, 1)}
+        getKey={(c) => c.id}
+        renderItem={(c) => ({
+          title: c.name,
+          onClick: onOpen,
+          actions: (
+            <button type="button" onClick={onPay}>
+              Pagar
+            </button>
+          ),
+        })}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Pagar' }))
+    expect(onPay).toHaveBeenCalledOnce()
+    expect(onOpen).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Maria Silva' }))
+    expect(onOpen).toHaveBeenCalledOnce()
+  })
+
+  it('tints a row with rounded corners and phone padding', () => {
+    render(
+      <List
+        items={customers}
+        getKey={(c) => c.id}
+        renderItem={(c) => ({
+          title: c.name,
+          onClick: vi.fn(),
+          tint: c.id === 'c1' ? 'bg-data-3/10' : undefined,
+        })}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Maria Silva' })).toHaveClass(
+      'bg-data-3/10',
+      'rounded-lg',
+      'max-md:px-3',
+    )
+    expect(screen.getByRole('button', { name: 'João Souza' })).not.toHaveClass('rounded-lg')
+  })
+
   it('names the row link from linkLabel when the title is not text', () => {
     render(
       <List

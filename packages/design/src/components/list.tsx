@@ -7,7 +7,7 @@ import * as React from 'react'
 import { cn } from '../lib/cn'
 import { EmptyState, type EmptyStateProps } from './empty-state'
 import { listItemVariants } from './list-item-variants'
-import { OverlayLinkRow } from './list-overlay-link-row'
+import { OverlayButtonRow, OverlayLinkRow } from './list-overlay-link-row'
 import { Pagination, type PaginationProps } from './pagination'
 import { ToolbarSearch } from './search-input'
 import { Select, SelectContent, SelectItem, SelectTrigger } from './select'
@@ -210,8 +210,17 @@ type ListItemDescriptor = {
   href?: string
   /** The link's accessible name when `title` is not plain text. */
   linkLabel?: string
-  /** Makes the whole row a button (only when there is no `actions` menu). */
+  /**
+   * Makes the whole row a button. With `actions`, the button is a layer under
+   * them (as `href` does), so a quick action beside the value keeps working.
+   */
   onClick?: () => void
+  /**
+   * A soft background for the row (a class, e.g. `bg-data-3/10`), to tell
+   * groups apart at a glance. Tinted rows get rounded corners and, on phones,
+   * inner padding so the content never touches the tint's edge.
+   */
+  tint?: string
 }
 
 // Default sentinel value for a filter's "all / no filter" option.
@@ -611,7 +620,9 @@ function List<T>({
   const rows = items.map((item, index) => {
     const descriptor = renderItem(item, index)
     const inner = <ListRowInner {...descriptor} />
-    const interactiveClass = cn(listItemVariants({ interactive: true }))
+    const tintClass =
+      descriptor.tint != null ? cn('rounded-lg max-md:px-3', descriptor.tint) : undefined
+    const interactiveClass = cn(listItemVariants({ interactive: true }), tintClass)
 
     // `<li>` carries the listitem semantics; the interactive element nests in it.
     let row: React.ReactNode
@@ -627,7 +638,9 @@ function List<T>({
         </LinkComponent>
       )
     } else if (descriptor.href != null) {
-      row = <OverlayLinkRow row={descriptor} link={LinkComponent} inner={inner} />
+      row = (
+        <OverlayLinkRow row={descriptor} link={LinkComponent} inner={inner} className={tintClass} />
+      )
     } else if (descriptor.actions == null && descriptor.onClick != null) {
       row = (
         <button
@@ -642,9 +655,11 @@ function List<T>({
           {inner}
         </button>
       )
+    } else if (descriptor.onClick != null) {
+      row = <OverlayButtonRow row={descriptor} inner={inner} className={tintClass} />
     } else {
       row = (
-        <div data-slot="list-item" className={cn(listItemVariants())}>
+        <div data-slot="list-item" className={cn(listItemVariants(), tintClass)}>
           {inner}
         </div>
       )
