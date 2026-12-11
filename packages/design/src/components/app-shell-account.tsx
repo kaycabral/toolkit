@@ -76,13 +76,13 @@ export type DrawerAccountButtonProps = Omit<React.ComponentProps<'button'>, 'chi
   secondary?: React.ReactNode
   /** Opens the account/settings; the drawer closes first. */
   onOpen: () => void
-  /** Trailing chevron, telling it opens a screen. Default true. */
+  /** Trailing chevron, telling it opens a screen. Default false (the card is not a link to a screen). */
   chevron?: boolean
 }
 
 /**
  * The wide account card for `AppShell`'s `drawerFooter` on phones: avatar,
- * two lines and a chevron, as the Claude app's account row. Tapping closes the
+ * two lines (no chevron by default), as the Claude app's account row. Tapping closes the
  * drawer and runs `onOpen`. Give it an `aria-label` that names the account
  * when the lines hold badges or icons.
  */
@@ -91,7 +91,7 @@ export function DrawerAccountButton({
   name,
   secondary,
   onOpen,
-  chevron = true,
+  chevron = false,
   className,
   onClick,
   ...props

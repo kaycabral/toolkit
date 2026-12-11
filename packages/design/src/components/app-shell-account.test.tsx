@@ -7,7 +7,7 @@ import { DrawerAccountButton } from './app-shell-account'
 import { SidebarProvider } from './sidebar'
 
 describe('DrawerAccountButton', () => {
-  it('shows both lines with a chevron and opens the account', async () => {
+  it('shows both lines without a chevron and opens the account', async () => {
     const onOpen = vi.fn()
     const { container } = render(
       <SidebarProvider>
@@ -21,18 +21,18 @@ describe('DrawerAccountButton', () => {
     )
     const button = screen.getByRole('button', { name: /Barbearia Central/ })
     expect(button).toHaveTextContent('Unidade Centro')
-    expect(button.innerHTML).toMatch(/lucide-chevron-right/)
+    expect(button.innerHTML).not.toMatch(/lucide-chevron-right/)
     await userEvent.click(button)
     expect(onOpen).toHaveBeenCalledOnce()
     await expectNoA11yViolations(container)
   })
 
-  it('drops the chevron on request', () => {
+  it('adds the chevron on request', () => {
     render(
       <SidebarProvider>
-        <DrawerAccountButton avatar={null} name="Ana" chevron={false} onOpen={() => {}} />
+        <DrawerAccountButton avatar={null} name="Ana" chevron onOpen={() => {}} />
       </SidebarProvider>,
     )
-    expect(screen.getByRole('button', { name: 'Ana' }).innerHTML).not.toMatch(/<svg/)
+    expect(screen.getByRole('button', { name: 'Ana' }).innerHTML).toMatch(/lucide-chevron-right/)
   })
 })
