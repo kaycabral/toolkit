@@ -125,6 +125,72 @@ describe('FilterMenu on larger screens (submenu)', () => {
     expect(onTypes).toHaveBeenLastCalledWith([])
   })
 
+  it('reads "all" as every box checked: all but one, only one, back to all', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    const bank = (values: string[]): FilterMenuFilter[] => [
+      {
+        key: 'bank',
+        kind: 'multi',
+        label: 'Banco',
+        allLabel: 'Todos os bancos',
+        values,
+        options: [
+          { value: 'itau', label: 'Itaú', group: 'Bancos' },
+          { value: 'nu', label: 'Nubank', group: 'Bancos' },
+          { value: 'btg', label: 'BTG', group: 'Bancos' },
+        ],
+        onChange,
+      },
+    ]
+    const { rerender } = render(<FilterMenu filters={bank([])} activeCount={0} onClear={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: 'Filtros' }))
+    expect(screen.getByRole('menuitem', { name: /Banco\s*Todos os bancos/ })).toBeInTheDocument()
+    await openSub(user, /^Banco/)
+    expect(screen.getByText('Bancos')).toBeInTheDocument()
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Itaú' })).toBeChecked()
+    // From "all", unchecking one leaves every other one.
+    await choose(user, 'menuitemcheckbox', 'Itaú')
+    expect(onChange).toHaveBeenLastCalledWith(['nu', 'btg'])
+    // Unchecking "all" clears the boxes; the next pick is the only one.
+    await choose(user, 'menuitemcheckbox', 'Todos os bancos')
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Nubank' })).not.toBeChecked()
+    await choose(user, 'menuitemcheckbox', 'Nubank')
+    expect(onChange).toHaveBeenLastCalledWith(['nu'])
+    // Checking every option is the same as no filter.
+    rerender(<FilterMenu filters={bank(['nu', 'btg'])} activeCount={1} onClear={vi.fn()} />)
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Todos os bancos' })).not.toBeChecked()
+    await choose(user, 'menuitemcheckbox', 'Itaú')
+    expect(onChange).toHaveBeenLastCalledWith([])
+  })
+
+  it('names "all but one" after the one left out', async () => {
+    const user = userEvent.setup()
+    render(
+      <FilterMenu
+        filters={[
+          {
+            key: 'bank',
+            kind: 'multi',
+            label: 'Banco',
+            allLabel: 'Todos os bancos',
+            values: ['nu', 'btg'],
+            options: [
+              { value: 'itau', label: 'Itaú' },
+              { value: 'nu', label: 'Nubank' },
+              { value: 'btg', label: 'BTG' },
+            ],
+            onChange: vi.fn(),
+          },
+        ]}
+        activeCount={1}
+        onClear={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Filtros (1)' }))
+    expect(screen.getByRole('menuitem', { name: /Banco\s*Todos menos Itaú/ })).toBeInTheDocument()
+  })
+
   it('names several picked values by their count and toggles a row', async () => {
     const user = userEvent.setup()
     const { list, onPinned } = filters({ types: ['doc', 'slide'], pinned: true })

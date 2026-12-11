@@ -71,7 +71,14 @@ export type FilterMenuPeriod = {
   max?: string
 }
 
-/** Several values at once (checkboxes), as Claude's "Tipo". `[]` = any. */
+/**
+ * Several values at once (checkboxes), as Claude's "Tipo". `[]` = any.
+ *
+ * With `allLabel`, `[]` reads as "everything picked": every box shows checked
+ * under an "all" row, so unchecking one leaves "all but that one"; unchecking
+ * the "all" row clears every box (still `[]` until one is picked), so picking
+ * one next leaves only that one. Checking every option goes back to `[]`.
+ */
 export type FilterMenuMulti = {
   key: string
   kind: 'multi'
@@ -79,6 +86,8 @@ export type FilterMenuMulti = {
   values: readonly string[]
   options: readonly FilterOption[]
   onChange: (values: string[]) => void
+  /** Label of the "all" row (e.g. "Todos os bancos"); see above. */
+  allLabel?: string
 }
 
 /** An on/off row, as Claude's "Fixados" or "Mostrar tarefas que o Claude configurou". */
@@ -106,6 +115,8 @@ export type FilterMenuLabels = {
   any: string
   /** Value of a multi-select with several picked. */
   selected: (count: number) => string
+  /** Value of a multi-select with an `allLabel` that leaves one option out. */
+  except: (label: string) => string
   /** Shown as the value of a custom range: `${from} – ${to}`. */
   range: (from: string, to: string) => string
 }
@@ -120,6 +131,7 @@ const DEFAULT_LABELS: FilterMenuLabels = {
   apply: 'Aplicar',
   any: 'Qualquer',
   selected: (count) => `${count} selecionados`,
+  except: (label) => `Todos menos ${label}`,
   range: (from, to) => [from, to].filter(Boolean).join(' – '),
 }
 
@@ -134,7 +146,11 @@ const isToggle = (filter: FilterMenuFilter): filter is FilterMenuToggle =>
 const keepOpen = (event: Event) => event.preventDefault()
 
 function multiLabel(filter: FilterMenuMulti, labels: FilterMenuLabels): string {
-  if (filter.values.length === 0) return labels.any
+  if (filter.values.length === 0) return filter.allLabel ?? labels.any
+  if (filter.allLabel !== undefined && filter.values.length === filter.options.length - 1) {
+    const left = filter.options.find((o) => !filter.values.includes(o.value))
+    if (left) return labels.except(left.label)
+  }
   if (filter.values.length > 1) return labels.selected(filter.values.length)
   // Exactly one value here.
   const only = filter.values.join('')
@@ -187,18 +203,59 @@ function ChoiceOptions({ filter, stay }: { filter: FilterMenuChoice; stay?: bool
 }
 
 function MultiOptions({ filter }: { filter: FilterMenuMulti }) {
-  return filter.options.map((option) => (
-    <DropdownMenuCheckboxItem
-      key={option.value}
-      indicator="checkbox"
-      meta={option.count}
-      checked={filter.values.includes(option.value)}
-      onSelect={keepOpen}
-      onCheckedChange={(on) => filter.onChange(toggleValue(filter.values, option.value, on))}
-    >
-      {option.label}
-    </DropdownMenuCheckboxItem>
-  ))
+  // "All" mode only: the "all" row was unchecked, so every box shows empty
+  // while the filter itself stays on everything until one is picked.
+  const [cleared, setCleared] = React.useState(false)
+  const allMode = filter.allLabel !== undefined
+  const everything = allMode && filter.values.length === 0
+  const isChecked = (value: string) => (everything ? !cleared : filter.values.includes(value))
+  const pick = (value: string, on: boolean) => {
+    setCleared(false)
+    let base: readonly string[] = filter.values
+    if (everything) base = cleared ? [] : filter.options.map((o) => o.value)
+    const next = toggleValue(base, value, on)
+    // Every option picked is the same as no filter.
+    filter.onChange(allMode && next.length === filter.options.length ? [] : next)
+  }
+  let group: string | undefined
+  return (
+    <>
+      {allMode ? (
+        <>
+          <DropdownMenuCheckboxItem
+            indicator="checkbox"
+            checked={everything && !cleared}
+            onSelect={keepOpen}
+            onCheckedChange={(on) => {
+              setCleared(!on)
+              if (on) filter.onChange([])
+            }}
+          >
+            {filter.allLabel}
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuSeparator />
+        </>
+      ) : null}
+      {filter.options.map((option) => {
+        const heading = option.group !== undefined && option.group !== group
+        group = option.group
+        return (
+          <React.Fragment key={option.value}>
+            {heading ? <DropdownMenuLabel>{option.group}</DropdownMenuLabel> : null}
+            <DropdownMenuCheckboxItem
+              indicator="checkbox"
+              meta={option.count}
+              checked={isChecked(option.value)}
+              onSelect={keepOpen}
+              onCheckedChange={(on) => pick(option.value, on)}
+            >
+              {option.label}
+            </DropdownMenuCheckboxItem>
+          </React.Fragment>
+        )
+      })}
+    </>
+  )
 }
 
 function PeriodOptions({
