@@ -140,7 +140,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg:not([class*='text-'])]:text-muted-foreground relative flex min-h-9 cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-ui outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/command-item data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg:not([class*='text-'])]:text-muted-foreground relative flex min-h-9 cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-ui outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         // Phones: native-size rows, as the drawer's.
         phone && "min-h-12 gap-3 rounded-xl px-3 text-base [&_svg:not([class*='size-'])]:size-5",
         className,
@@ -152,10 +152,17 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
 
 /** Right-aligned shortcut hint inside a CommandItem. */
 function CommandShortcut({ className, ...props }: React.ComponentProps<'span'>) {
+  // Keyboard hints mean nothing on a touch screen: phones never show them, and
+  // on desktop they appear only while the row is hovered.
+  const phone = React.useContext(PhoneSheetContext)
+  if (phone) return null
   return (
     <span
       data-slot="command-shortcut"
-      className={cn('text-muted-foreground ml-auto text-xs tracking-widest', className)}
+      className={cn(
+        'text-muted-foreground ml-auto text-xs tracking-widest opacity-0 transition-opacity group-hover/command-item:opacity-100',
+        className,
+      )}
       {...props}
     />
   )
