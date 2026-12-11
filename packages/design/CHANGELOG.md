@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.57.0
+
+### Minor Changes
+
+- [#257](https://github.com/kaycabral/toolkit/pull/257) [`568923f`](https://github.com/kaycabral/toolkit/commit/568923f7d3b2e3f0764fa1e6f6b29120e2e707ce) Thanks [@kaycabral](https://github.com/kaycabral)! - `CommandShortcut` no longer renders on phones and shows only while its row is hovered on desktop. `DrawerAccountButton` drops its chevron by default (`chevron` opts back in).
+
 ## 0.56.0
 
 ### Minor Changes
