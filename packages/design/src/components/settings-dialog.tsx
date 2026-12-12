@@ -8,6 +8,7 @@ import { useIsMobile } from '../hooks/use-mobile'
 import { useScrollStrip } from '../hooks/use-scroll-strip'
 import { cn } from '../lib/cn'
 import { MOBILE_SHEET_CONTENT } from '../lib/mobile-chrome'
+import { normalizeSearch } from '../lib/search'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './dialog'
 import { InputGroup, InputGroupAddon, InputGroupInput } from './input-group'
 import { ScrollArea } from './scroll-area'
@@ -134,15 +135,6 @@ function fadeMask({ start, end }: { start: boolean; end: boolean }): string | un
   const from = start ? 'transparent 0, black 1.5rem' : 'black 0'
   const to = end ? 'black calc(100% - 1.5rem), transparent 100%' : 'black 100%'
   return `linear-gradient(to right, ${from}, ${to})`
-}
-
-/** Lowercase without diacritics, so "aparencia" finds "Aparência". */
-export function normalizeSearch(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim()
 }
 
 /** Light plural folding, so "conexão" finds "Conexões" and "regra" "Regras". */

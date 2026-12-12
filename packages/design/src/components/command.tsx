@@ -1,6 +1,6 @@
 'use client'
 
-import { Command as CommandPrimitive } from 'cmdk'
+import { Command as CommandPrimitive, defaultFilter } from 'cmdk'
 import { SearchIcon, X } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import * as React from 'react'
@@ -8,17 +8,28 @@ import * as React from 'react'
 import { useMobileState } from '../hooks/use-mobile'
 import { cn } from '../lib/cn'
 import { MOBILE_ROUND_BUTTON, MOBILE_SHEET_CONTENT } from '../lib/mobile-chrome'
+import { normalizeSearch } from '../lib/search'
 import { Dialog, DialogContent } from './dialog'
 
 // Inside a phone `CommandDialog`: the input becomes a pill beside a round ✕
 // and the list fills the sheet.
 const PhoneSheetContext = React.createContext(false)
 
-/** Searchable list of actions (shadcn `command`, built on cmdk). */
+/** cmdk's ranking over accent-free text, so "configuracoes" finds "Configurações". */
+function accentFreeFilter(value: string, search: string, keywords?: string[]): number {
+  return defaultFilter(
+    normalizeSearch(value),
+    normalizeSearch(search),
+    keywords?.map((k) => normalizeSearch(k)),
+  )
+}
+
+/** Searchable list of actions (shadcn `command`, built on cmdk); accents never matter. */
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
     <CommandPrimitive
       data-slot="command"
+      filter={accentFreeFilter}
       className={cn(
         'bg-popover text-popover-foreground flex size-full flex-col overflow-hidden rounded-xl',
         className,
