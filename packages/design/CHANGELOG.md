@@ -1,5 +1,13 @@
 # @cbrl/design
 
+## 0.60.0
+
+### Minor Changes
+
+- [#277](https://github.com/kaycabral/toolkit/pull/277) [`bd1d51d`](https://github.com/kaycabral/toolkit/commit/bd1d51d8060f8635d948443bb7d69e33e1203383) Thanks [@kaycabral](https://github.com/kaycabral)! - Add `ModeSwitch`, a compact icon-only segmented control (Claude's "Chat | Code" toggle), and the `AppShell` `modeSwitch` prop that places it on top of the sidebar: in the toolbar row at the sidebar's right edge on desktop (open or peeking), in the sidebar header with `collapsible="icon"`, and at the right of the phone drawer's top row.
+
+- [#278](https://github.com/kaycabral/toolkit/pull/278) [`964b4cb`](https://github.com/kaycabral/toolkit/commit/964b4cba604e0fa8c3da2777aa061fbe8c28508f) Thanks [@kaycabral](https://github.com/kaycabral)! - Tooltips share one Claude-style look: new `--tooltip`/`--tooltip-foreground` tokens (inverted on light, the `[#303030](https://github.com/kaycabral/toolkit/issues/303030)` gray surface on dark), compact 13px text, and an arrow that matches the surface. The sidebar row tooltips drop their own override.
+
 ## 0.59.6
 
 ### Patch Changes
