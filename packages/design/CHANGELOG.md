@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.59.3
+
+### Patch Changes
+
+- [#269](https://github.com/kaycabral/toolkit/pull/269) [`2c01924`](https://github.com/kaycabral/toolkit/commit/2c0192460a2e044766e415979b420e68e59da5e2) Thanks [@kaycabral](https://github.com/kaycabral)! - List: a hovered row hides its divider and the one above it, so the edge-to-edge hover no longer looks cut short by an inset hairline.
+
 ## 0.59.2
 
 ### Patch Changes
