@@ -306,6 +306,44 @@ describe('List', () => {
     expect(screen.getByRole('button', { name: 'João Souza' })).not.toHaveClass('rounded-lg')
   })
 
+  it('groups consecutive items under a heading when the section changes', () => {
+    const days = [
+      { id: 'a', day: '01/12' },
+      { id: 'b', day: '01/12' },
+      { id: 'c', day: '02/12' },
+    ]
+    render(
+      <List
+        items={days}
+        getKey={(d) => d.id}
+        section={(d) => ({ key: d.day, label: `Dia ${d.day}` })}
+        renderItem={(d) => ({ title: d.id })}
+      />,
+    )
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Dia 01/12',
+      'Dia 02/12',
+    ])
+  })
+
+  it('stacks the value under the description on phones when asked', () => {
+    render(
+      <List
+        items={customers.slice(0, 1)}
+        getKey={(c) => c.id}
+        renderItem={(c) => ({
+          title: c.name,
+          description: c.email,
+          trailing: 'R$ 10,00',
+          stackTrailing: true,
+        })}
+      />,
+    )
+    const [stacked, column] = screen.getAllByText('R$ 10,00')
+    expect(stacked).toHaveClass('md:hidden')
+    expect(column).toBeInTheDocument()
+  })
+
   it('names the row link from linkLabel when the title is not text', () => {
     render(
       <List
