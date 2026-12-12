@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.60.1
+
+### Patch Changes
+
+- [#280](https://github.com/kaycabral/toolkit/pull/280) [`f9c74a3`](https://github.com/kaycabral/toolkit/commit/f9c74a3af5ad1331472574adf6c761926e0ce6a7) Thanks [@kaycabral](https://github.com/kaycabral)! - `ModeSwitch` matches Claude's Chat | Code toggle: 30px `rounded-lg` track, 34×26px segments with 16px icons, and a hairline border on the active thumb.
+
 ## 0.60.0
 
 ### Minor Changes
