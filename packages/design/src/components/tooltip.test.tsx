@@ -27,4 +27,11 @@ describe('Tooltip', () => {
     render(<Tip />)
     await expectNoA11yViolations(document.body)
   })
+
+  it('draws on the tooltip token surface, arrow included', () => {
+    render(<Tip />)
+    const content = screen.getAllByText('Dica útil')[0]
+    expect(content).toHaveClass('bg-tooltip', 'text-tooltip-foreground')
+    expect(content).not.toHaveClass('bg-foreground')
+  })
 })

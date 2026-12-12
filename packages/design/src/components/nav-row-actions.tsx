@@ -17,8 +17,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip'
 const REVEAL =
   'absolute top-1 right-1 size-6 opacity-0 transition-opacity group-data-[collapsible=icon]:hidden group-hover/menu-item:opacity-100 group-has-[:focus-visible]/menu-item:opacity-100 focus-visible:opacity-100 data-[open=true]:opacity-100 hover:bg-nav-row-hover aria-expanded:bg-nav-row-hover [@media(hover:none)]:hidden [&_svg]:size-4'
 
-const ROW_TOOLTIP = 'rounded-md px-2 py-[3px] text-[13px] dark:bg-[#303030] dark:text-foreground'
-
 /**
  * The "+" at the end of a sidebar row (Claude), a sibling of the row link so it
  * stays out of the link's name: visible on row hover, focus or while its menu
@@ -55,7 +53,7 @@ export function NavRowActionsButton({ actions }: { actions: NavRowActions }) {
   const withTooltip = (trigger: React.ReactNode) => (
     <Tooltip open={open ? false : undefined}>
       <TooltipTrigger asChild>{trigger}</TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4} arrow={false} className={ROW_TOOLTIP}>
+      <TooltipContent side="top" sideOffset={4} arrow={false}>
         {hint}
       </TooltipContent>
     </Tooltip>

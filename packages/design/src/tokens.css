@@ -60,6 +60,9 @@
   /* Segmented control (Day/Week): a faint track and a raised thumb. */
   --segmented-track: oklch(0 0 0 / 5%);
   --segmented-thumb: oklch(1 0 0);
+  /* Tooltips (Claude): inverted on light, a raised gray surface on dark. */
+  --tooltip: oklch(0.218 0 0);
+  --tooltip-foreground: oklch(0.982 0 0);
   /* Sidebar rows (Claude): a translucent hover fill and a deeper selected one;
    * hovering a selected row layers the hover fill on top. */
   --nav-row-hover: #0000000d;
@@ -166,6 +169,8 @@
   --ring: oklch(0.636 0.168 253.62);
   --segmented-track: oklch(1 0 0 / 5%);
   --segmented-thumb: oklch(1 0 0 / 10%);
+  --tooltip: #303030;
+  --tooltip-foreground: oklch(0.946 0 0);
   --nav-row-hover: #ffffff13;
   --nav-row-selected: #ffffff26;
   --shadow-ambient: oklch(0 0 0 / 24%);
@@ -310,6 +315,8 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-segmented-track: var(--segmented-track);
   --color-segmented-thumb: var(--segmented-thumb);
+  --color-tooltip: var(--tooltip);
+  --color-tooltip-foreground: var(--tooltip-foreground);
   --color-nav-row-hover: var(--nav-row-hover);
   --color-nav-row-selected: var(--nav-row-selected);
   --color-sidebar-ring: var(--sidebar-ring);
