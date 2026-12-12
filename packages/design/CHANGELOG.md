@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.59.5
+
+### Patch Changes
+
+- [#273](https://github.com/kaycabral/toolkit/pull/273) [`d325683`](https://github.com/kaycabral/toolkit/commit/d3256832af3bd33c8fc553ac5e1075568bb5b074) Thanks [@kaycabral](https://github.com/kaycabral)! - ThemeProvider keeps the `theme-color` metas (phone status bar) on the theme picked in the app, not only the system one: iOS no longer keeps the old color until the app reopens.
+
 ## 0.59.4
 
 ### Patch Changes
