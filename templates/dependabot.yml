@@ -37,12 +37,16 @@ updates:
         versions: ['>=10']
       - dependency-name: '@eslint/js'
         versions: ['>=10']
-    # Groups drive auto-merge (dependabot-auto-merge.yml): `minor-and-patch` and
-    # the `actions` group below merge by themselves. `critical` holds what CI can't fully prove (payments, auth,
-    # database, framework, error reporting) and waits for a human, as do
-    # `cbrl-toolkit`, majors and security updates (ungrouped).
+    # Groups drive auto-merge (dependabot-auto-merge.yml): every group holds only
+    # minor and patch updates and merges by itself once the PR gate is green; the
+    # production deploy is still gated by the post-deploy smoke. Majors and
+    # security updates land ungrouped and wait for a human. `critical` and
+    # `cbrl-toolkit` stay separate groups so a regression there is one revert.
     groups:
       cbrl-toolkit:
+        update-types:
+          - minor
+          - patch
         patterns:
           - '@cbrl/*'
       critical:
