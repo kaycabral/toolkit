@@ -53,6 +53,7 @@ export {
   type GroupedListProps,
 } from './components/grouped-list'
 export { MobileHeader, type MobileHeaderProps } from './components/mobile-header'
+export { ModeSwitch, type ModeSwitchOption, type ModeSwitchProps } from './components/mode-switch'
 export {
   SearchInput,
   ToolbarSearch,

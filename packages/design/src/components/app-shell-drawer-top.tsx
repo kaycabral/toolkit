@@ -17,9 +17,11 @@ export type AppShellAppName = { label: string; href: string }
 function MobileSearchButton({
   search,
   onNavigate,
+  pushed,
 }: {
   search: AppShellSearch
   onNavigate: () => void
+  pushed: boolean
 }) {
   const Icon = search.icon ?? SearchIcon
   return (
@@ -27,7 +29,7 @@ function MobileSearchButton({
       type="button"
       data-slot="mobile-search"
       aria-label={search.label}
-      className={cn(MOBILE_ROUND_BUTTON, 'ml-auto')}
+      className={cn(MOBILE_ROUND_BUTTON, pushed && 'ml-auto')}
       onClick={() => {
         onNavigate()
         search.onSelect()
@@ -38,21 +40,23 @@ function MobileSearchButton({
   )
 }
 
-/** Top row of the phone drawer: the brand or the app name, and the search. */
+/** Top row of the phone drawer: the brand or the app name, the mode switch and the search. */
 export function DrawerTop({
   brand,
   appName,
   search,
+  modeSwitch,
   renderNavLink,
   onNavigate,
 }: {
   brand?: React.ReactNode
   appName?: AppShellAppName
   search?: AppShellSearch
+  modeSwitch?: React.ReactNode
   renderNavLink: AppShellNavLink
   onNavigate: () => void
 }) {
-  if (!brand && !appName && !search) return null
+  if (!brand && !appName && !search && !modeSwitch) return null
   return (
     <div data-slot="mobile-drawer-top" className="flex min-h-11 items-center gap-2">
       {brand ? <div className="flex items-center gap-2 text-2xl font-semibold">{brand}</div> : null}
@@ -67,7 +71,14 @@ export function DrawerTop({
           )}
         </div>
       ) : null}
-      {search ? <MobileSearchButton search={search} onNavigate={onNavigate} /> : null}
+      {modeSwitch ? (
+        <div data-slot="mobile-mode-switch" className="ml-auto flex items-center">
+          {modeSwitch}
+        </div>
+      ) : null}
+      {search ? (
+        <MobileSearchButton search={search} onNavigate={onNavigate} pushed={!modeSwitch} />
+      ) : null}
     </div>
   )
 }
