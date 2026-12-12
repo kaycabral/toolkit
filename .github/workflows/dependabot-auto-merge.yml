@@ -1,6 +1,5 @@
 # Merges the Dependabot groups of templates/dependabot.yml once the PR gate is
-# green: by default every group (`minor-and-patch`, `critical`, `cbrl-toolkit`,
-# `actions`), none of which ever holds a major. Majors and security updates come
+# green: by default `minor-and-patch` and `actions`, which never hold a major. Majors and security updates come
 # ungrouped and wait for a human.
 #
 # Why not `gh pr merge --auto` from the PR's own workflow: a merge made with the
@@ -30,7 +29,7 @@ on:
         description: Regex alternation of Dependabot group names that may merge unattended.
         type: string
         required: false
-        default: minor-and-patch|critical|cbrl-toolkit|actions
+        default: minor-and-patch|actions
       main-workflow:
         description: Workflow file started on main after the merge (empty to skip).
         type: string

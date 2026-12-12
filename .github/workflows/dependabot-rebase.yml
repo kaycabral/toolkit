@@ -38,7 +38,7 @@ on:
         description: Regex alternation of Dependabot group names that may merge unattended (same as dependabot-auto-merge.yml).
         type: string
         required: false
-        default: minor-and-patch|critical|cbrl-toolkit|actions
+        default: minor-and-patch|actions
       retry-after-minutes:
         description: Ask again when Dependabot hasn't rebased this long after the previous request.
         type: number
