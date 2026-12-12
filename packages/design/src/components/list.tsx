@@ -33,7 +33,7 @@ const listVariants = cva('group/list flex flex-col', {
     // inside an existing Card).
     bordered: {
       // Phones: plain rows (Claude app); -my-3 cancels the edge rows' padding.
-      true: 'overflow-hidden rounded-md border max-md:-my-3 max-md:overflow-visible max-md:rounded-none max-md:border-0',
+      true: 'overflow-clip rounded-md border max-md:-my-3 max-md:overflow-visible max-md:rounded-none max-md:border-0',
       false: 'gap-1',
     },
   },
@@ -145,7 +145,7 @@ function ListItemMeta({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="list-item-meta"
-      className={cn('text-muted-foreground hidden shrink-0 text-xs sm:block', className)}
+      className={cn('text-muted-foreground hidden shrink-0 text-xs md:block', className)}
       {...props}
     />
   )
@@ -223,8 +223,8 @@ type ListItemDescriptor = {
    */
   tint?: string
   /**
-   * Phones: the value leaves the right column for its own line, right-aligned
-   * under the description, so the title and description get the full width.
+   * Phones: the value leaves the right column for the description's last line,
+   * right-aligned, so the title gets the full width and no line is added.
    */
   stackTrailing?: boolean
 }
@@ -389,16 +389,18 @@ function ListRowInner({
   let leadingNode: React.ReactNode = null
   if (leading != null) leadingNode = <ListItemLeading>{leading}</ListItemLeading>
   else if (icon != null) leadingNode = <ListItemMedia>{icon}</ListItemMedia>
+  const descriptionNode = description != null && (
+    <ListItemDescription className="min-w-0 flex-1">{description}</ListItemDescription>
+  )
 
   return (
     <>
       {leadingNode}
       <ListItemContent>
         <ListItemTitle>{title}</ListItemTitle>
-        {description != null ? <ListItemDescription>{description}</ListItemDescription> : null}
-        {stackTrailing === true && trailing != null ? (
-          <ListItemStackedTrailing>{trailing}</ListItemStackedTrailing>
-        ) : null}
+        <ListItemStackedTrailing description={descriptionNode}>
+          {stackTrailing === true ? trailing : null}
+        </ListItemStackedTrailing>
       </ListItemContent>
       {/* Status sits in the vertically-centered right cluster (with meta/value/
           actions), not on the title line — so everything to the right of the

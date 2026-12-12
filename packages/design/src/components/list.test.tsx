@@ -329,7 +329,7 @@ describe('List', () => {
     ])
   })
 
-  it('stacks the value under the description on phones when asked', () => {
+  it("puts the value on the description's line on phones when asked", () => {
     render(
       <List
         items={customers.slice(0, 1)}
