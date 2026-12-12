@@ -10,7 +10,7 @@ export function ListSectionHeading({ children }: { children: React.ReactNode }) 
   return (
     <li
       data-slot="list-section"
-      className="bg-background sticky top-0 z-10 px-4 pt-4 pb-1 first:pt-2 max-md:px-0"
+      className="bg-background sticky top-0 z-10 px-4 pt-4 pb-1 first:pt-2 max-md:-mx-3 max-md:w-[calc(100%+1.5rem)] max-md:px-3"
     >
       <h3 className="text-muted-foreground text-xs font-medium">{children}</h3>
     </li>
