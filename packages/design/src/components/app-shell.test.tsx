@@ -469,3 +469,65 @@ describe('AppShell notice', () => {
     expect(screen.queryByRole('region', { name: 'Aviso' })).toBeNull()
   })
 })
+
+describe('AppShell modeSwitch', () => {
+  const setViewportWidth = (width: number) => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: width,
+    })
+  }
+  const precedes = (a: HTMLElement, b: HTMLElement) =>
+    Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+  function renderWithMode(props: Partial<React.ComponentProps<typeof AppShell>> = {}) {
+    return render(
+      <AppShell
+        sections={sections}
+        pathname="/me/appointments"
+        renderNavLink={renderNavLink}
+        appName={{ label: 'Meu app', href: '/' }}
+        modeSwitch={<button type="button">Modo Chat</button>}
+        {...props}
+      >
+        <main>conteúdo</main>
+      </AppShell>,
+    )
+  }
+
+  it('shows on top of the open sidebar, after the toolbar buttons', () => {
+    setViewportWidth(1280)
+    renderWithMode()
+    const mode = screen.getByRole('button', { name: 'Modo Chat' })
+    expect(precedes(screen.getByRole('button', { name: 'Avançar' }), mode)).toBe(true)
+    expect(precedes(mode, screen.getByRole('link', { name: 'Meus agendamentos' }))).toBe(true)
+  })
+
+  it('hides with the collapsed sidebar and shows while it peeks', async () => {
+    setViewportWidth(1280)
+    const user = userEvent.setup()
+    renderWithMode({ defaultOpen: false })
+    expect(screen.queryByRole('button', { name: 'Modo Chat' })).toBeNull()
+    await user.hover(screen.getByRole('button', { name: 'Mostrar barra lateral' }))
+    expect(screen.getByRole('button', { name: 'Modo Chat' })).toBeInTheDocument()
+  })
+
+  it('with collapsible="icon" stays in the sidebar header', () => {
+    setViewportWidth(1280)
+    renderWithMode({ collapsible: 'icon' })
+    const mode = screen.getByRole('button', { name: 'Modo Chat' })
+    expect(precedes(mode, screen.getByRole('link', { name: 'Meus agendamentos' }))).toBe(true)
+  })
+
+  it('on phones sits in the drawer top row, between the app name and the search', async () => {
+    setViewportWidth(400)
+    const user = userEvent.setup()
+    renderWithMode({ search: { label: 'Procurar', onSelect: vi.fn() } })
+    await user.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    const drawer = within(screen.getByRole('dialog'))
+    const mode = drawer.getByRole('button', { name: 'Modo Chat' })
+    expect(precedes(drawer.getByRole('link', { name: 'Meu app' }), mode)).toBe(true)
+    expect(precedes(mode, drawer.getByRole('button', { name: 'Procurar' }))).toBe(true)
+  })
+})

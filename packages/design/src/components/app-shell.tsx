@@ -9,6 +9,7 @@ import { MOBILE_APP_BAR_ROW, MOBILE_BAR, MOBILE_ROUND_BUTTON } from '../lib/mobi
 import { isActive, type NavSection } from '../lib/nav'
 import { AppBarSlot, AppBarSlotProvider } from './app-bar'
 import { type AppShellMobileAccount, drawerAccount } from './app-shell-account'
+import { DesktopSidebarHeader } from './app-shell-desktop-header'
 import { type AppShellAppName, DrawerTop } from './app-shell-drawer-top'
 import {
   type AppShellAction,
@@ -115,6 +116,14 @@ export type AppShellProps = {
    * the toggle in the header.
    */
   collapsible?: React.ComponentProps<typeof Sidebar>['collapsible']
+  /**
+   * Mode toggle on top of the sidebar (Claude's "Chat | Code"), typically a
+   * `ModeSwitch`. Offcanvas (md+): in the toolbar row, at the right edge of
+   * the sidebar, while it is open or peeking; hidden when collapsed. `icon`:
+   * at the right of the sidebar header, hidden on the icon rail. Phones: at
+   * the right end of the drawer's top row.
+   */
+  modeSwitch?: React.ReactNode
   /** Texts of the toolbar (offcanvas). */
   toolbarLabels?: Partial<AppToolbarLabels>
   /** Accessible label for the nav landmark. Defaults to `Navegação principal`. */
@@ -153,6 +162,7 @@ export function AppShell({
   primaryAction,
   search,
   appName,
+  modeSwitch,
   collapsible = 'offcanvas',
   toolbarLabels,
   navLabel = 'Navegação principal',
@@ -181,6 +191,7 @@ export function AppShell({
       brand={brand}
       appName={appName}
       search={search}
+      modeSwitch={modeSwitch}
       headerStart={headerStart}
       {...drawerAccount(drawerFooter, mobileAccount, account ?? footer)}
       primaryAction={primaryAction}
@@ -200,9 +211,13 @@ export function AppShell({
       {/* Offcanvas: the fixed toolbar sits on top of the sidebar (md+); with
           no brand the header is only that row, so the list starts right
           under the toolbar, as in the Claude app. */}
-      <SidebarHeader className={cn(toolbarRow, !brand && 'p-0')}>
-        {brand ? <div className="flex items-center gap-2 px-2 py-1.5">{brand}</div> : null}
-      </SidebarHeader>
+      <DesktopSidebarHeader
+        brand={brand}
+        modeSwitch={modeSwitch}
+        toolbarRow={toolbarRow}
+        toolbar={peek}
+        row={desktopBar ? 'h-14' : 'h-12'}
+      />
       <SidebarContent>
         <ShellNav
           sections={sections}
@@ -479,6 +494,7 @@ function MobileSidebar({
   brand,
   appName,
   search,
+  modeSwitch,
   headerStart,
   account,
   accountClassName,
@@ -489,6 +505,7 @@ function MobileSidebar({
   brand?: React.ReactNode
   appName?: AppShellAppName
   search?: AppShellSearch
+  modeSwitch?: React.ReactNode
   headerStart?: React.ReactNode
   account?: React.ReactNode
   accountClassName: string
@@ -505,6 +522,7 @@ function MobileSidebar({
           brand={brand}
           appName={appName}
           search={search}
+          modeSwitch={modeSwitch}
           renderNavLink={renderNavLink}
           onNavigate={onNavigate}
         />
