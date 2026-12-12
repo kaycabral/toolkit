@@ -45,8 +45,10 @@ const listVariants = cva('group/list flex flex-col', {
 // Inset row divider for the bordered list: a bottom hairline that stops short of
 // the frame on both sides (`inset-x-4`) so it never touches the rounded border.
 // Hidden on the last row.
+// A hovered row hides its own divider and the one above it: the hover fills
+// the row edge to edge, and an inset hairline against it reads as a gap.
 const BORDERED_ROW =
-  'relative after:bg-border after:pointer-events-none after:absolute after:inset-x-4 after:bottom-0 after:h-px last:after:hidden max-md:after:hidden'
+  'relative after:bg-border after:pointer-events-none after:absolute after:inset-x-4 after:bottom-0 after:h-px last:after:hidden max-md:after:hidden hover:after:hidden [&:has(+li:hover)]:after:hidden'
 
 // `min-h-16` (4rem / 64px) pins a uniform row height across every list so
 // navigating between them doesn't flick. It's the nearest step on the spacing
