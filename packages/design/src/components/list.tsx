@@ -8,6 +8,7 @@ import { cn } from '../lib/cn'
 import { EmptyState, type EmptyStateProps } from './empty-state'
 import { listItemVariants } from './list-item-variants'
 import { OverlayButtonRow, OverlayLinkRow } from './list-overlay-link-row'
+import { ListItemStackedTrailing, ListSectionHeading } from './list-section'
 import { Pagination, type PaginationProps } from './pagination'
 import { ToolbarSearch } from './search-input'
 import { Select, SelectContent, SelectItem, SelectTrigger } from './select'
@@ -221,6 +222,11 @@ type ListItemDescriptor = {
    * inner padding so the content never touches the tint's edge.
    */
   tint?: string
+  /**
+   * Phones: the value leaves the right column for its own line, right-aligned
+   * under the description, so the title and description get the full width.
+   */
+  stackTrailing?: boolean
 }
 
 // Default sentinel value for a filter's "all / no filter" option.
@@ -304,6 +310,11 @@ type ListProps<T> = Omit<React.ComponentProps<'ul'>, 'children'> &
   VariantProps<typeof listVariants> & {
     /** The data to render. */
     items: readonly T[]
+    /**
+     * Groups consecutive items under a heading (e.g. a day): a new heading
+     * starts whenever the key changes. Within a page when paginated.
+     */
+    section?: (item: T, index: number) => { key: string; label: React.ReactNode }
     /** Stable React key per item. */
     getKey: (item: T, index: number) => React.Key
     /** Maps an item to its visual descriptor. */
@@ -373,6 +384,7 @@ function ListRowInner({
   trailing,
   trailingHint,
   actions,
+  stackTrailing,
 }: ListItemDescriptor) {
   let leadingNode: React.ReactNode = null
   if (leading != null) leadingNode = <ListItemLeading>{leading}</ListItemLeading>
@@ -384,6 +396,9 @@ function ListRowInner({
       <ListItemContent>
         <ListItemTitle>{title}</ListItemTitle>
         {description != null ? <ListItemDescription>{description}</ListItemDescription> : null}
+        {stackTrailing === true && trailing != null ? (
+          <ListItemStackedTrailing>{trailing}</ListItemStackedTrailing>
+        ) : null}
       </ListItemContent>
       {/* Status sits in the vertically-centered right cluster (with meta/value/
           actions), not on the title line — so everything to the right of the
@@ -397,7 +412,7 @@ function ListRowInner({
       ) : null}
       {meta != null ? <ListItemMeta>{meta}</ListItemMeta> : null}
       {trailing != null ? (
-        <ListItemTrailing>
+        <ListItemTrailing className={stackTrailing === true ? 'max-md:hidden' : undefined}>
           <span>{trailing}</span>
           {trailingHint != null ? (
             <span className="text-muted-foreground text-xs font-normal">{trailingHint}</span>
@@ -531,6 +546,7 @@ function List<T>({
   isFiltered,
   bordered = true,
   className,
+  section,
   ...props
 }: ListProps<T>) {
   const LinkComponent = linkComponent ?? 'a'
@@ -617,11 +633,18 @@ function List<T>({
     return empty != null ? renderEmptyContent(empty, cn(className)) : null
   }
 
+  let currentSection: string | undefined
   const rows = items.map((item, index) => {
+    const heading = section?.(item, index)
+    const startsSection = heading !== undefined && heading.key !== currentSection
+    if (heading !== undefined) currentSection = heading.key
     const descriptor = renderItem(item, index)
     const inner = <ListRowInner {...descriptor} />
     const tintClass =
-      descriptor.tint != null ? cn('rounded-lg max-md:px-3', descriptor.tint) : undefined
+      // Phones: the tint bleeds past the content edge, so tinted and plain rows align.
+      descriptor.tint != null
+        ? cn('rounded-lg max-md:-mx-3 max-md:px-3', descriptor.tint)
+        : undefined
     const interactiveClass = cn(listItemVariants({ interactive: true }), tintClass)
 
     // `<li>` carries the listitem semantics; the interactive element nests in it.
@@ -665,10 +688,17 @@ function List<T>({
       )
     }
 
-    return (
+    const li = (
       <li key={getKey(item, index)} className={cn(isBordered && BORDERED_ROW)}>
         {row}
       </li>
+    )
+    if (!startsSection) return li
+    return (
+      <React.Fragment key={`section-${heading.key}-${getKey(item, index)}`}>
+        <ListSectionHeading>{heading.label}</ListSectionHeading>
+        {li}
+      </React.Fragment>
     )
   })
 
