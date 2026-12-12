@@ -286,7 +286,7 @@ describe('List', () => {
     expect(onOpen).toHaveBeenCalledOnce()
   })
 
-  it('tints a row with rounded corners and phone padding', () => {
+  it('tints a row as a square band with phone padding', () => {
     render(
       <List
         items={customers}
@@ -300,10 +300,13 @@ describe('List', () => {
     )
     expect(screen.getByRole('button', { name: 'Maria Silva' })).toHaveClass(
       'bg-data-3/10',
-      'rounded-lg',
+      'rounded-none',
       'max-md:px-3',
+      // A whole-row button is `w-full`: the bleed widens it by both margins.
+      'max-md:w-[calc(100%+1.5rem)]',
     )
-    expect(screen.getByRole('button', { name: 'João Souza' })).not.toHaveClass('rounded-lg')
+    expect(screen.getByRole('button', { name: 'Maria Silva' })).not.toHaveClass('rounded-lg')
+    expect(screen.getByRole('button', { name: 'João Souza' })).not.toHaveClass('bg-data-3/10')
   })
 
   it('groups consecutive items under a heading when the section changes', () => {

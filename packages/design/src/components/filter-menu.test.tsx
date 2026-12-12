@@ -157,6 +157,9 @@ describe('FilterMenu on larger screens (submenu)', () => {
     expect(screen.getByRole('menuitemcheckbox', { name: 'Nubank' })).not.toBeChecked()
     await choose(user, 'menuitemcheckbox', 'Nubank')
     expect(onChange).toHaveBeenLastCalledWith(['nu'])
+    // Until the app applies the pick, the boxes never flash back to "all".
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Itaú' })).not.toBeChecked()
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Todos os bancos' })).not.toBeChecked()
     // Checking every option is the same as no filter.
     rerender(<FilterMenu filters={bank(['nu', 'btg'])} activeCount={1} onClear={vi.fn()} />)
     expect(screen.getByRole('menuitemcheckbox', { name: 'Todos os bancos' })).not.toBeChecked()

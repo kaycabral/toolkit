@@ -205,12 +205,15 @@ function ChoiceOptions({ filter, stay }: { filter: FilterMenuChoice; stay?: bool
 function MultiOptions({ filter }: { filter: FilterMenuMulti }) {
   // "All" mode only: the "all" row was unchecked, so every box shows empty
   // while the filter itself stays on everything until one is picked.
+  // It is dropped only once the app reports a pick (values non-empty), never
+  // on the click itself: the app may apply the change a render later (URL
+  // state), and resetting first would flash every box checked in between.
   const [cleared, setCleared] = React.useState(false)
+  if (cleared && filter.values.length > 0) setCleared(false)
   const allMode = filter.allLabel !== undefined
   const everything = allMode && filter.values.length === 0
   const isChecked = (value: string) => (everything ? !cleared : filter.values.includes(value))
   const pick = (value: string, on: boolean) => {
-    setCleared(false)
     let base: readonly string[] = filter.values
     if (everything) base = cleared ? [] : filter.options.map((o) => o.value)
     const next = toggleValue(base, value, on)
