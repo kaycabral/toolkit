@@ -1,7 +1,7 @@
 import type { CookieMethodsServer } from '@supabase/ssr'
 import { NextRequest } from 'next/server.js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { SESSION_REFRESH_TIMEOUT_MS, updateSession } from './proxy'
+import { SESSION_REFRESH_TIMEOUT_MS, refreshSession, updateSession } from './proxy'
 
 type ServerClientOptions = { cookies: CookieMethodsServer }
 
@@ -133,5 +133,68 @@ describe('updateSession', () => {
     await pending
 
     expect(onError).toHaveBeenCalledWith(new Error('session refresh timed out after 50ms'))
+  })
+})
+
+describe('refreshSession', () => {
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://abc.supabase.co')
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_x')
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.clearAllMocks()
+    vi.useRealTimers()
+  })
+
+  it('returns the verified claims with the refreshed response', async () => {
+    getClaims.mockImplementation(refresh)
+
+    const { response, claims } = await refreshSession(request())
+
+    expect(claims).toEqual({ sub: 'u1' })
+    expect(response.cookies.get('sb-access')?.value).toBe('new')
+  })
+
+  it('returns null claims for an invalid auth cookie', async () => {
+    getClaims.mockResolvedValue({ data: null, error: new Error('invalid JWT') })
+
+    const { response, claims } = await refreshSession(request())
+
+    expect(claims).toBeNull()
+    expect(response.headers.get('x-middleware-next')).toBe('1')
+  })
+
+  it('returns null claims when there is no session', async () => {
+    getClaims.mockResolvedValue({ data: null, error: null })
+
+    expect((await refreshSession(request())).claims).toBeNull()
+  })
+
+  it('returns null claims when Supabase is not configured', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '')
+
+    expect((await refreshSession(request())).claims).toBeNull()
+  })
+
+  it('returns null claims when the refresh fails', async () => {
+    getClaims.mockRejectedValue(new Error('fetch failed'))
+    const onError = vi.fn()
+
+    const { claims } = await refreshSession(request(), { onError })
+
+    expect(claims).toBeNull()
+    expect(onError).toHaveBeenCalled()
+  })
+
+  it('returns null claims when the refresh times out', async () => {
+    vi.useFakeTimers()
+    getClaims.mockReturnValue(new Promise(() => {}))
+
+    const pending = refreshSession(request(), { timeoutMs: 10 })
+    await vi.advanceTimersByTimeAsync(10)
+
+    expect((await pending).claims).toBeNull()
   })
 })

@@ -24,7 +24,7 @@ Peers: `next` ^16, `react` ^19, `@supabase/ssr` ^0.12, `@supabase/supabase-js` ^
 | `@cbrl/supabase`        | anywhere                           | `supabasePublicConfig()`, `isSupabaseConfigured()`, `sessionUserFromAuthUser(user)`, `sessionUserFromClaims(claims)`    |
 | `@cbrl/supabase/client` | browser                            | `getSupabaseBrowserClient()`                                                                                            |
 | `@cbrl/supabase/server` | server (`server-only`)             | `createSupabaseServerClient()`                                                                                          |
-| `@cbrl/supabase/proxy`  | `proxy.ts`                         | `updateSession(request, options?)`, `SESSION_REFRESH_TIMEOUT_MS`                                                        |
+| `@cbrl/supabase/proxy`  | `proxy.ts`                         | `updateSession`, `refreshSession`, `SESSION_REFRESH_TIMEOUT_MS`                                                         |
 | `@cbrl/supabase/routes` | Route Handlers (`server-only`)     | `authCallbackRoute(options)`, `testSignInRoute(options?)`                                                               |
 | `@cbrl/supabase/react`  | Client Components (`'use client'`) | `useGoogleSignIn`, `useMicrosoftSignIn`                                                                                 |
 | `@cbrl/supabase/local`  | Node scripts, Playwright config    | `findSupabaseAppDir(cwd?, options?)`, `readLocalSupabase(options?)`, `withRole(dbUrl, user, password)`, `writeEnvLocal` |
@@ -108,6 +108,13 @@ export const config = {
 | `requestHeaders` | incoming | Headers forwarded to the app; refreshed `cookie` is written into them before forwarding |
 | `onError`        | none     | Called when `getClaims()` throws or times out; the request still goes through           |
 | `timeoutMs`      | `4000`   | Upper bound for the refresh                                                             |
+
+To route on the session (e.g. send a signed-in user away from `/login`), use
+`refreshSession`, which takes the same options and returns `{ response, claims }`.
+`claims` is `null` when there is no valid session (missing or invalid cookie,
+refresh failure or timeout). Decide "signed in" from `claims`, never from the
+presence of an `sb-*-auth-token` cookie: a stale cookie from another project or
+an expired session would otherwise lock the user out of `/login`.
 
 ## `/routes`
 
