@@ -1,5 +1,15 @@
 # @cbrl/design
 
+## 0.59.2
+
+### Patch Changes
+
+- [#267](https://github.com/kaycabral/toolkit/pull/267) [`178e040`](https://github.com/kaycabral/toolkit/commit/178e040eca2148781b8e71ffc517afe41ac7c9d6) Thanks [@kaycabral](https://github.com/kaycabral)! - List: the meta column now appears from `md`, the same breakpoint where rows leave the phone layout, so a narrow desktop window no longer shows it beside the stacked phone row.
+
+- [#267](https://github.com/kaycabral/toolkit/pull/267) [`178e040`](https://github.com/kaycabral/toolkit/commit/178e040eca2148781b8e71ffc517afe41ac7c9d6) Thanks [@kaycabral](https://github.com/kaycabral)! - List: with `stackTrailing`, phones put the value right-aligned on the description's last line instead of a line of its own, so the row doesn't grow a line for it.
+
+- [#267](https://github.com/kaycabral/toolkit/pull/267) [`178e040`](https://github.com/kaycabral/toolkit/commit/178e040eca2148781b8e71ffc517afe41ac7c9d6) Thanks [@kaycabral](https://github.com/kaycabral)! - List: section headings (e.g. days) stick to the top while their rows scroll under them; the bordered frame clips with `overflow-clip` so they can.
+
 ## 0.59.1
 
 ### Patch Changes
