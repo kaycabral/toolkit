@@ -1,5 +1,5 @@
 import { expectNoA11yViolations } from '@cbrl/testing/a11y'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -39,6 +39,29 @@ describe('Select', () => {
     const trigger = screen.getByRole('combobox', { name: 'Unidade' })
     expect(trigger).toBeInTheDocument()
     expect(trigger).toHaveTextContent('Selecione')
+  })
+
+  it('lets a long picked label shrink and truncate instead of widening the trigger', () => {
+    const bank = 'Banco Inter Empresarial'
+    render(
+      <Select defaultValue="card">
+        <SelectTrigger aria-label="Conta">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="card">
+            <svg role="img" aria-label="Cartão" />
+            {bank} · {'Cartão Mastercard Black'}
+          </SelectItem>
+        </SelectContent>
+      </Select>,
+    )
+    const trigger = screen.getByRole('combobox', { name: 'Conta' })
+    expect(trigger).toHaveClass('min-w-0')
+    // The text runs merge into one truncating span; the icon stays beside it.
+    const text = within(trigger).getByText('Banco Inter Empresarial · Cartão Mastercard Black')
+    expect(text).toHaveClass('truncate', 'min-w-0')
+    expect(within(trigger).getByRole('img', { name: 'Cartão' })).toBeInTheDocument()
   })
 
   it('renders a small trigger when size is sm', () => {

@@ -218,8 +218,8 @@ type ListItemDescriptor = {
   onClick?: () => void
   /**
    * A soft background for the row (a class, e.g. `bg-data-3/10`), to tell
-   * groups apart at a glance. Tinted rows get rounded corners and, on phones,
-   * inner padding so the content never touches the tint's edge.
+   * groups apart at a glance. The tint is a square band (no radius) and, on phones,
+   * gets inner padding so the content never touches the tint's edge.
    */
   tint?: string
   /**
@@ -643,7 +643,7 @@ function List<T>({
     const tintClass =
       // Phones: the tint bleeds past the content edge, so tinted and plain rows align.
       descriptor.tint != null
-        ? cn('rounded-lg max-md:-mx-3 max-md:px-3', descriptor.tint)
+        ? cn('rounded-none max-md:-mx-3 max-md:w-[calc(100%+1.5rem)] max-md:px-3', descriptor.tint)
         : undefined
     const interactiveClass = cn(listItemVariants({ interactive: true }), tintClass)
 
