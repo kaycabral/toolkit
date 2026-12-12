@@ -1,9 +1,17 @@
 import type * as React from 'react'
 
-/** A heading row of a sectioned `List` (e.g. a day), as its own list item. */
+/**
+ * A heading row of a sectioned `List` (e.g. a day), as its own list item. It
+ * sticks to the top of the scrolling area while its rows pass under it, so a
+ * long section still says what it belongs to (the bordered frame clips with
+ * `overflow-clip`, which unlike `overflow-hidden` lets it stick).
+ */
 export function ListSectionHeading({ children }: { children: React.ReactNode }) {
   return (
-    <li data-slot="list-section" className="px-4 pt-4 pb-1 first:pt-2 max-md:px-0">
+    <li
+      data-slot="list-section"
+      className="bg-background sticky top-0 z-10 px-4 pt-4 pb-1 first:pt-2 max-md:px-0"
+    >
       <h3 className="text-muted-foreground text-xs font-medium">{children}</h3>
     </li>
   )

@@ -33,7 +33,7 @@ const listVariants = cva('group/list flex flex-col', {
     // inside an existing Card).
     bordered: {
       // Phones: plain rows (Claude app); -my-3 cancels the edge rows' padding.
-      true: 'overflow-hidden rounded-md border max-md:-my-3 max-md:overflow-visible max-md:rounded-none max-md:border-0',
+      true: 'overflow-clip rounded-md border max-md:-my-3 max-md:overflow-visible max-md:rounded-none max-md:border-0',
       false: 'gap-1',
     },
   },
