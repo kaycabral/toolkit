@@ -297,6 +297,7 @@ describe('public API surface', () => {
         "listVariants",
         "mainVariants",
         "matchSettingsSections",
+        "normalizeSearch",
         "openHashSection",
         "openInstallInstructions",
         "pendingLabelFor",

@@ -456,3 +456,6 @@ export {
 export { useIsMobile } from './hooks/use-mobile'
 export { useScrollStrip, type ScrollStripEdges } from './hooks/use-scroll-strip'
 export { pendingLabelFor, useSubmitGuard } from './hooks/use-submit-guard'
+
+// Search text: case and accents ignored ("joao" finds "João").
+export { normalizeSearch } from './lib/search'
