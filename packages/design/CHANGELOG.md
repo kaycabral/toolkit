@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.59.4
+
+### Patch Changes
+
+- [#271](https://github.com/kaycabral/toolkit/pull/271) [`31cfb45`](https://github.com/kaycabral/toolkit/commit/31cfb45572480fac1a087b1283405012e437ffb4) Thanks [@kaycabral](https://github.com/kaycabral)! - Command (⌘K palette) finds items ignoring accents and case ("configuracoes" finds "Configurações"); `normalizeSearch` is exported for app searches.
+
 ## 0.59.3
 
 ### Patch Changes
