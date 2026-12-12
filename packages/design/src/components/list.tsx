@@ -145,7 +145,7 @@ function ListItemMeta({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="list-item-meta"
-      className={cn('text-muted-foreground hidden shrink-0 text-xs sm:block', className)}
+      className={cn('text-muted-foreground hidden shrink-0 text-xs md:block', className)}
       {...props}
     />
   )
