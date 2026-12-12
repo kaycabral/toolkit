@@ -106,8 +106,17 @@
  * `viewport.viewportFit = 'cover'`); then the shell pads itself with them.
  * Apps can use the same utilities on their own fixed/full-screen surfaces.
  */
+/*
+ * The top never touches the screen edge: with a status bar (iOS app, notch)
+ * its inset already gives room; without one (a phone or desktop browser, inset
+ * 0) the chrome keeps the 1rem step of the spacing scale (the bar's side padding), so the header's
+ * buttons sit as far from the top as from the sides.
+ */
+:root {
+  --safe-top: max(env(safe-area-inset-top, 0px), 1rem);
+}
 @utility pt-safe {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: var(--safe-top);
 }
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);

@@ -103,9 +103,7 @@ describe('AppShell inner-scroll contract', () => {
     expect(appShell).toMatch(
       /<ShellNotice mobile=\{mobileState\}>\{notice\}<\/ShellNotice>\s*<ShellScroll mobile=\{mobileState\} underNotice=\{Boolean\(notice\)\}>/,
     )
-    expect(appShell).toContain(
-      "const PHONE_NOTICE = 'pt-[calc(env(safe-area-inset-top,0px)+3.375rem)]'",
-    )
+    expect(appShell).toContain("const PHONE_NOTICE = 'pt-[calc(var(--safe-top)+3.375rem)]'")
     expect(appShell).toContain("const PHONE_SCROLL_UNDER_NOTICE = 'pb-safe'")
   })
 })

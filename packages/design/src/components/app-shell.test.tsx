@@ -451,7 +451,7 @@ describe('AppShell notice', () => {
     renderWithNotice()
     const region = screen.getByRole('region', { name: 'Aviso' })
     expect(region).toHaveTextContent('Pagamento pendente')
-    expect(region).not.toHaveClass('pt-[calc(env(safe-area-inset-top,0px)+3.375rem)]')
+    expect(region).not.toHaveClass('pt-[calc(var(--safe-top)+3.375rem)]')
     expect(within(screen.getByRole('main')).queryByText('Pagamento pendente')).toBeNull()
   })
 
@@ -459,7 +459,7 @@ describe('AppShell notice', () => {
     setViewportWidth(400)
     renderWithNotice()
     expect(screen.getByRole('region', { name: 'Aviso' })).toHaveClass(
-      'pt-[calc(env(safe-area-inset-top,0px)+3.375rem)]',
+      'pt-[calc(var(--safe-top)+3.375rem)]',
     )
   })
 

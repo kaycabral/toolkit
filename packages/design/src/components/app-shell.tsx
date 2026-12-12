@@ -539,12 +539,12 @@ function MobileSidebar({
  * starts below the header and scrolls under it, and clears the home indicator.
  */
 const PHONE_SCROLL =
-  'pb-safe pt-[calc(env(safe-area-inset-top,0px)+3.375rem)] [scroll-padding-top:calc(env(safe-area-inset-top,0px)+3.375rem)]'
+  'pb-safe pt-[calc(var(--safe-top)+3.375rem)] [scroll-padding-top:calc(var(--safe-top)+3.375rem)]'
 const PHONE_SCROLL_CSS =
-  'max-md:pb-safe max-md:pt-[calc(env(safe-area-inset-top,0px)+3.375rem)] max-md:[scroll-padding-top:calc(env(safe-area-inset-top,0px)+3.375rem)]'
+  'max-md:pb-safe max-md:pt-[calc(var(--safe-top)+3.375rem)] max-md:[scroll-padding-top:calc(var(--safe-top)+3.375rem)]'
 
-const PHONE_NOTICE = 'pt-[calc(env(safe-area-inset-top,0px)+3.375rem)]'
-const PHONE_NOTICE_CSS = 'max-md:pt-[calc(env(safe-area-inset-top,0px)+3.375rem)]'
+const PHONE_NOTICE = 'pt-[calc(var(--safe-top)+3.375rem)]'
+const PHONE_NOTICE_CSS = 'max-md:pt-[calc(var(--safe-top)+3.375rem)]'
 const PHONE_SCROLL_UNDER_NOTICE = 'pb-safe'
 const PHONE_SCROLL_UNDER_NOTICE_CSS = 'max-md:pb-safe'
 
