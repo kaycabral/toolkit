@@ -50,4 +50,15 @@ describe('ModeSwitch', () => {
     renderSwitch()
     await expectNoA11yViolations(document.body)
   })
+
+  it('matches the Claude toggle: 30px track, 34px segments, hairline on the active one', () => {
+    renderSwitch()
+    expect(screen.getByRole('radiogroup', { name: 'Modo' })).toHaveClass('h-[30px]', 'rounded-lg')
+    expect(screen.getByRole('radio', { name: 'Chat' })).toHaveClass(
+      'w-[34px]',
+      'rounded-md',
+      'data-[state=on]:border-border',
+      '[&_svg]:size-4',
+    )
+  })
 })
