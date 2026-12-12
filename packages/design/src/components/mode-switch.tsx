@@ -27,7 +27,7 @@ export type ModeSwitchProps = {
 
 /**
  * Compact icon-only segmented control (Claude's "Chat | Code" toggle on top
- * of the sidebar). 28px tall, fits the toolbar row; each segment shows its
+ * of the sidebar). 30px tall with 34×26px segments and 16px icons, fits the toolbar row; each segment shows its
  * label in a tooltip.
  */
 export function ModeSwitch({
@@ -44,7 +44,7 @@ export function ModeSwitch({
       aria-label={ariaLabel}
       value={value}
       onValueChange={onValueChange}
-      className={cn('h-7 gap-0 rounded-md', className)}
+      className={cn('h-[30px] gap-0 rounded-lg p-0.5', className)}
     >
       {options.map((option) => (
         <Tooltip key={option.value}>
@@ -52,7 +52,7 @@ export function ModeSwitch({
             asChild
             value={option.value}
             aria-label={option.label}
-            className="size-6 flex-none rounded-[5px] px-0 [&_svg]:size-3.5"
+            className="h-full w-[34px] flex-none rounded-md border border-transparent px-0 data-[state=on]:border-border data-[state=on]:shadow-none [&_svg]:size-4"
           >
             <TooltipTrigger>
               <option.icon aria-hidden />
