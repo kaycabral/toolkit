@@ -1,5 +1,11 @@
 # @cbrl/supabase
 
+## 0.5.0
+
+### Minor Changes
+
+- [#261](https://github.com/kaycabral/toolkit/pull/261) [`c3fbdd3`](https://github.com/kaycabral/toolkit/commit/c3fbdd394afa32364e5a490e17390c15349b9f99) Thanks [@kaycabral](https://github.com/kaycabral)! - Add `refreshSession(request, options)` to `@cbrl/supabase/proxy`: same refresh as `updateSession`, but returns `{ response, claims }` with the verified JWT claims (`null` when there is no valid session, or the refresh fails or times out), so apps decide "signed in" from claims instead of the auth cookie name. `updateSession` is now a wrapper and keeps its API.
+
 ## 0.4.0
 
 ### Minor Changes
