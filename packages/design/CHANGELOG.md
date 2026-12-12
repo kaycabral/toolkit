@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.59.0
+
+### Minor Changes
+
+- [#263](https://github.com/kaycabral/toolkit/pull/263) [`e99741f`](https://github.com/kaycabral/toolkit/commit/e99741fe8878b260517fa16cb92cfa713ed2aff3) Thanks [@kaycabral](https://github.com/kaycabral)! - List: `section` groups consecutive items under a heading (e.g. a day); `stackTrailing` moves a row's value to its own right-aligned line under the description on phones; tinted rows bleed past the content edge on phones so tinted and plain rows stay aligned.
+
 ## 0.58.0
 
 ### Minor Changes
