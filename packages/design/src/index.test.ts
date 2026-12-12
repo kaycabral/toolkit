@@ -160,6 +160,7 @@ describe('public API surface', () => {
         "Main",
         "MicrosoftIcon",
         "MobileHeader",
+        "ModeSwitch",
         "MonthPicker",
         "OnboardingDialog",
         "PageHeader",
