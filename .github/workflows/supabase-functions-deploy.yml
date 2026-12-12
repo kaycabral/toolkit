@@ -1,0 +1,186 @@
+# Deploys the Edge Functions of the calling repo (`supabase/functions/<name>/
+# index.ts`) to a hosted Supabase project. Nobody deploys from a machine: the
+# access token lives only in the caller's GitHub environment.
+#
+# Call it after `supabase-migrate.yml`: a function may call RPCs that only the
+# new schema has. It redeploys only the functions whose inputs changed since
+# the previous push to the branch: the module graph from `deno info` (the same
+# graph the deploy bundles, shared modules outside the function folder
+# included), the function folder itself (deno.json, deno.lock) and
+# supabase/config.toml. When that base is unknown (first push,
+# workflow_dispatch, force-push) it deploys every function: never skip blindly.
+#
+# `--use-api` bundles server-side, no Docker. Each function must declare
+# `verify_jwt` in supabase/config.toml: the CLI turns JWT verification on by
+# default, so a missing entry would silently lock out a function that does its
+# own authentication. The job fails instead.
+#
+# Token (environment secret `SUPABASE_ACCESS_TOKEN`): the target project only,
+# with edge_functions_read + edge_functions_write + projects_read (on top of
+# what supabase-migrate.yml needs when both share the token).
+#
+# Caller:
+#
+#   deploy-functions:
+#     needs: migrate-production
+#     if: always() && needs.migrate-production.result == 'success'
+#     uses: kaycabral/toolkit/.github/workflows/supabase-functions-deploy.yml@<sha>
+#     with:
+#       project-ref: ${{ vars.SUPABASE_PROJECT_REF }}
+#     secrets: inherit
+#     permissions: { contents: read }
+name: Supabase functions deploy
+
+on:
+  workflow_call:
+    inputs:
+      project-ref:
+        description: Hosted project ref (the subdomain of <ref>.supabase.co).
+        type: string
+        required: true
+      environment:
+        description: GitHub environment holding SUPABASE_ACCESS_TOKEN.
+        type: string
+        required: false
+        default: production
+      workdir:
+        description: Directory holding `supabase/` (relative to the repo root).
+        type: string
+        required: false
+        default: .
+      functions:
+        description: Space-separated function names to consider. Empty means every `supabase/functions/<name>/index.ts`.
+        type: string
+        required: false
+        default: ''
+      base:
+        description: Commit to diff against. Empty means the previous head of the pushed branch (github.event.before).
+        type: string
+        required: false
+        default: ''
+      cli-version:
+        description: Supabase CLI version.
+        type: string
+        required: false
+        default: 3.2.0
+      deno-version:
+        description: Deno version used to read each function's module graph.
+        type: string
+        required: false
+        default: 2.x
+    outputs:
+      deployed:
+        description: Space-separated names of the functions deployed by this run.
+        value: ${{ jobs.deploy.outputs.deployed }}
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: functions-${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+    outputs:
+      deployed: ${{ steps.deploy.outputs.deployed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: ${{ inputs.deno-version }}
+      - name: Functions to deploy
+        id: plan
+        working-directory: ${{ inputs.workdir }}
+        env:
+          BASE: ${{ inputs.base || github.event.before }}
+          ONLY: ${{ inputs.functions }}
+        run: |
+          set -euo pipefail
+          root=$(git rev-parse --show-toplevel)
+          here=$(pwd)
+          if [ -n "$ONLY" ]; then
+            names="$ONLY"
+          else
+            names=$(find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts -printf '%h\n' | xargs -rn1 basename | sort | tr '\n' ' ')
+          fi
+          if [ -z "${names// /}" ]; then
+            echo "No Edge Function found under $(pwd)/supabase/functions."
+            echo "names=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          for name in $names; do
+            if [ ! -f "supabase/functions/$name/index.ts" ]; then
+              echo "::error::supabase/functions/$name/index.ts not found."
+              exit 1
+            fi
+            if ! awk -v section="[functions.$name]" '
+              $0 == section { inside = 1; next }
+              /^\[/ { inside = 0 }
+              inside && $1 == "verify_jwt" { found = 1 }
+              END { exit !found }' supabase/config.toml; then
+              echo "::error::supabase/config.toml has no verify_jwt for [functions.$name]: declare it so a deploy never flips JWT verification."
+              exit 1
+            fi
+          done
+
+          if [ -z "$BASE" ] || [ -z "${BASE//0/}" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "No base commit to compare with: deploying every function."
+            echo "names=$names" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          changed=$(git diff --name-only "$BASE" HEAD)
+          selected=""
+          for name in $names; do
+            dir="supabase/functions/$name"
+            inputs=$( (cd "$dir" && deno info --json index.ts) |
+              jq -r '.modules[].specifier | select(startswith("file://")) | ltrimstr("file://")' |
+              while read -r file; do realpath --relative-to="$root" "$file"; done)
+            prefix=$(realpath --relative-to="$root" "$here")
+            [ "$prefix" = "." ] && prefix="" || prefix="$prefix/"
+            hits=$(printf '%s\n' "$changed" | while read -r file; do
+              [ -z "$file" ] && continue
+              case "$file" in
+                "${prefix}$dir"/*|"${prefix}supabase/config.toml") echo "$file"; continue ;;
+              esac
+              if printf '%s\n' "$inputs" | grep -qxF "$file"; then echo "$file"; fi
+            done)
+            if [ -n "$hits" ]; then
+              echo "$name: inputs changed:"
+              printf '  %s\n' $hits
+              selected="$selected $name"
+            else
+              echo "$name: unchanged, skipped."
+            fi
+          done
+          echo "names=${selected# }" >> "$GITHUB_OUTPUT"
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        if: steps.plan.outputs.names != ''
+        with:
+          version: ${{ inputs.cli-version }}
+      - name: Deploy
+        id: deploy
+        if: steps.plan.outputs.names != ''
+        working-directory: ${{ inputs.workdir }}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ${{ inputs.project-ref }}
+          NAMES: ${{ steps.plan.outputs.names }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$PROJECT_REF" ]; then
+            echo "::error::SUPABASE_ACCESS_TOKEN (environment secret) and project-ref are required: $NAMES changed but cannot be deployed."
+            exit 1
+          fi
+          for name in $NAMES; do
+            echo "::group::Deploy $name"
+            supabase functions deploy "$name" --remote="$PROJECT_REF" --use-api --yes
+            echo "::endgroup::"
+          done
+          echo "deployed=$NAMES" >> "$GITHUB_OUTPUT"
