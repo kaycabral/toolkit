@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.59.6
+
+### Patch Changes
+
+- [#275](https://github.com/kaycabral/toolkit/pull/275) [`80f9461`](https://github.com/kaycabral/toolkit/commit/80f94610454826d249621a5fc4815899c0126375) Thanks [@kaycabral](https://github.com/kaycabral)! - Phone chrome never touches the top edge: `--safe-top` = max(safe-area inset, 1rem), so in a browser without status bar the header keeps the spacing step; on iOS with a status bar nothing changes.
+
 ## 0.59.5
 
 ### Patch Changes
