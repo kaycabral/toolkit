@@ -223,8 +223,8 @@ type ListItemDescriptor = {
    */
   tint?: string
   /**
-   * Phones: the value leaves the right column for its own line, right-aligned
-   * under the description, so the title and description get the full width.
+   * Phones: the value leaves the right column for the description's last line,
+   * right-aligned, so the title gets the full width and no line is added.
    */
   stackTrailing?: boolean
 }
@@ -389,16 +389,18 @@ function ListRowInner({
   let leadingNode: React.ReactNode = null
   if (leading != null) leadingNode = <ListItemLeading>{leading}</ListItemLeading>
   else if (icon != null) leadingNode = <ListItemMedia>{icon}</ListItemMedia>
+  const descriptionNode = description != null && (
+    <ListItemDescription className="min-w-0 flex-1">{description}</ListItemDescription>
+  )
 
   return (
     <>
       {leadingNode}
       <ListItemContent>
         <ListItemTitle>{title}</ListItemTitle>
-        {description != null ? <ListItemDescription>{description}</ListItemDescription> : null}
-        {stackTrailing === true && trailing != null ? (
-          <ListItemStackedTrailing>{trailing}</ListItemStackedTrailing>
-        ) : null}
+        <ListItemStackedTrailing description={descriptionNode}>
+          {stackTrailing === true ? trailing : null}
+        </ListItemStackedTrailing>
       </ListItemContent>
       {/* Status sits in the vertically-centered right cluster (with meta/value/
           actions), not on the title line — so everything to the right of the

@@ -9,14 +9,29 @@ export function ListSectionHeading({ children }: { children: React.ReactNode }) 
   )
 }
 
-/** Phones only: the row's value on its own line, right-aligned under the description. */
-export function ListItemStackedTrailing({ children }: { children: React.ReactNode }) {
+/**
+ * Phones only: the row's value, right-aligned on the description's last line
+ * (its own line when there is no description). Wider screens show only the
+ * description: the value lives in the right column. Without a value, just the
+ * description.
+ */
+export function ListItemStackedTrailing({
+  description,
+  children,
+}: {
+  description: React.ReactNode
+  children?: React.ReactNode
+}) {
+  if (children == null) return description
   return (
-    <div
-      data-slot="list-item-stacked-trailing"
-      className="self-end text-sm font-semibold tabular-nums md:hidden"
-    >
-      {children}
+    <div className="flex min-w-0 items-end gap-2">
+      {description}
+      <div
+        data-slot="list-item-stacked-trailing"
+        className="ml-auto shrink-0 text-sm font-semibold tabular-nums md:hidden"
+      >
+        {children}
+      </div>
     </div>
   )
 }
