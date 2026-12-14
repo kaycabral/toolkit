@@ -16,14 +16,14 @@ autoInstallPeers: true
 # consumers install are declared with explicit ranges in each package.json.
 catalog:
   typescript: ^6.0.3
-  '@types/node': ^26.6.11
+  '@types/node': ^26.6.12
   '@types/react': ^19.3.3
   '@types/react-dom': ^19.2.3
   react: ^19.2.6
   react-dom: ^19.2.6
   eslint: ^9.39.4
   prettier: ^3.10.2
-  tsdown: ^0.23.8
+  tsdown: ^0.23.10
   publint: ^0.3.25
   '@arethetypeswrong/cli': ^0.18.5
   vitest: ^5.1.2
@@ -31,6 +31,6 @@ catalog:
   '@vitejs/plugin-react': ^6.3.1
   '@testing-library/jest-dom': ^8.0.0
   '@testing-library/react': ^16.3.2
-  '@testing-library/user-event': ^14.6.14
-  jsdom: ^31.0.1
+  '@testing-library/user-event': ^14.6.15
+  jsdom: ^31.2.0
   '@types/jest-axe': ^3.5.9
