@@ -24,6 +24,11 @@ type DropzoneProps = Omit<React.ComponentProps<'button'>, 'onDrop' | 'type' | 'c
   error?: React.ReactNode
   /** Accessible name of the hidden file input (unique per page when there are several zones). */
   inputLabel?: string
+  /**
+   * Form field name. When set, the hidden input keeps the accepted files so a
+   * surrounding `<form>` (server action, `FormData`) submits them under this name.
+   */
+  name?: string
 }
 
 function matchesAccept(file: File, accept: string | undefined): boolean {
@@ -55,10 +60,21 @@ function partition(
   return { files, rejected }
 }
 
+function keepInForm(input: HTMLInputElement, files: File[]) {
+  if (files.length === 0) {
+    input.value = ''
+    return
+  }
+  const transfer = new DataTransfer()
+  for (const file of files) transfer.items.add(file)
+  input.files = transfer.files
+}
+
 /**
  * File drop area: drag files onto it or activate it (click, Enter, Space) to
  * open the file picker. Files are filtered by `accept`, `maxSize` and
- * `multiple` before `onFiles`.
+ * `multiple` before `onFiles`. With `name`, the accepted files also travel
+ * with the surrounding form.
  */
 function Dropzone({
   accept,
@@ -69,6 +85,7 @@ function Dropzone({
   hint,
   error,
   inputLabel = 'Selecionar arquivos',
+  name,
   children,
   className,
   ...props
@@ -81,7 +98,10 @@ function Dropzone({
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ')
 
   const deliver = (list: FileList | null) => {
-    const { files, rejected } = partition(Array.from(list ?? []), { accept, maxSize, multiple })
+    const all = Array.from(list ?? [])
+    const { files, rejected } = partition(all, { accept, maxSize, multiple })
+    const input = inputRef.current
+    if (name && input && files.length !== all.length) keepInForm(input, files)
     onFiles(files, rejected)
   }
 
@@ -133,9 +153,10 @@ function Dropzone({
         accept={accept}
         multiple={multiple}
         disabled={disabled}
+        name={name}
         onChange={(event) => {
           deliver(event.target.files)
-          event.target.value = ''
+          if (!name) event.target.value = ''
         }}
       />
       {hint ? (
