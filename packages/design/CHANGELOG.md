@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.62.0
+
+### Minor Changes
+
+- [#294](https://github.com/kaycabral/toolkit/pull/294) [`9fab827`](https://github.com/kaycabral/toolkit/commit/9fab827b493b374ac3e535d3d24c9da693389539) Thanks [@kaycabral](https://github.com/kaycabral)! - Phone chrome follows the current Claude iOS app: the app bar's page actions share one pill (`AppBarSlot`), `ToolbarSearch` becomes a magnifier in that pill that opens the search field pinned above the keyboard, tooltips never open on touch screens, and `PageHeader` no longer centers its tabs row vertically above an empty state on phones.
+
 ## 0.61.0
 
 ### Minor Changes
