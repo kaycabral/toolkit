@@ -319,4 +319,5 @@ export {
   FieldSeparator,
   FieldSet,
   FieldTitle,
+  useDescribedBy,
 }

@@ -135,3 +135,7 @@ devolve todas as seções.
 - `SettingsItem` com `htmlFor` gera um `<label>` real, ligado ao controle.
 - Slots para testes: `settings-dialog`, `settings-dialog-nav`, `settings-dialog-content`,
   `settings-group`, `settings-item`.
+
+## Explicação no ícone de info
+
+`SettingsItem` aceita `info`: a explicação estática vai para um ícone ⓘ ao lado do label (popover acessível por toque e teclado, ligado ao controle do `htmlFor` por `aria-describedby`). Use `description` só para status dinâmico ou aviso que precisa ficar visível.
