@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.63.0
+
+### Minor Changes
+
+- [#296](https://github.com/kaycabral/toolkit/pull/296) [`fc78f64`](https://github.com/kaycabral/toolkit/commit/fc78f6413e8fe2733f02f7b8c44ea764889afd5a) Thanks [@kaycabral](https://github.com/kaycabral)! - `Dropzone` takes a `name`: the hidden input keeps the accepted files so a surrounding form (server action, `FormData`) submits them.
+
 ## 0.62.0
 
 ### Minor Changes
