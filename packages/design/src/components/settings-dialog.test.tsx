@@ -537,3 +537,19 @@ describe('useHashSection', () => {
     expect(React.isValidElement(<App />)).toBe(true)
   })
 })
+
+describe('SettingsItem info', () => {
+  it('shows the explanation behind an info button and describes the control with it', async () => {
+    const user = userEvent.setup()
+    render(
+      <SettingsGroup>
+        <SettingsItem label="Série" htmlFor="serie" info="Use 1 se nunca emitiu.">
+          <input id="serie" />
+        </SettingsItem>
+      </SettingsGroup>,
+    )
+    expect(screen.getByLabelText('Série')).toHaveAccessibleDescription('Use 1 se nunca emitiu.')
+    await user.click(screen.getByRole('button', { name: 'Mais informações' }))
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Use 1 se nunca emitiu.')
+  })
+})

@@ -10,6 +10,7 @@ import { cn } from '../lib/cn'
 import { MOBILE_SHEET_CONTENT } from '../lib/mobile-chrome'
 import { normalizeSearch } from '../lib/search'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './dialog'
+import { FieldInfo, useDescribedBy } from './field'
 import { InputGroup, InputGroupAddon, InputGroupInput } from './input-group'
 import { ScrollArea } from './scroll-area'
 import {
@@ -484,6 +485,7 @@ export function SettingsEmpty({ children }: { children: React.ReactNode }) {
 export function SettingsItem({
   label,
   description,
+  info,
   leading,
   htmlFor,
   layout = 'inline',
@@ -493,6 +495,11 @@ export function SettingsItem({
 }: {
   label: React.ReactNode
   description?: React.ReactNode
+  /**
+   * Static explanation behind an info icon beside the label (instead of a
+   * `description` under it); wired to the `htmlFor` control's aria-describedby.
+   */
+  info?: React.ReactNode
   /** Before the label: an icon or avatar identifying the row (e.g. a business). */
   leading?: React.ReactNode
   /** Id of the control: the label becomes its `<label>`. */
@@ -504,6 +511,16 @@ export function SettingsItem({
   className?: string
 }) {
   const stacked = layout === 'stacked'
+  const infoId = `${React.useId()}-info`
+  const hasInfo = info !== undefined && info !== null && info !== false
+  useDescribedBy(htmlFor, infoId, hasInfo)
+  const labelNode = htmlFor ? (
+    <label htmlFor={htmlFor} className="text-sm max-md:text-base">
+      {label}
+    </label>
+  ) : (
+    <div className="text-sm max-md:text-base">{label}</div>
+  )
   return (
     <Row
       data-slot="settings-item"
@@ -521,12 +538,13 @@ export function SettingsItem({
       <div className="flex min-w-0 items-center gap-3">
         {leading ? <span className="flex shrink-0">{leading}</span> : null}
         <div className="grid min-w-0 gap-0.5">
-          {htmlFor ? (
-            <label htmlFor={htmlFor} className="text-sm max-md:text-base">
-              {label}
-            </label>
+          {hasInfo ? (
+            <div className="flex items-center gap-1">
+              {labelNode}
+              <FieldInfo id={infoId}>{info}</FieldInfo>
+            </div>
           ) : (
-            <div className="text-sm max-md:text-base">{label}</div>
+            labelNode
           )}
           {description ? (
             <p className="text-muted-foreground text-sm leading-snug">{description}</p>

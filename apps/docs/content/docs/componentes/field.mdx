@@ -10,6 +10,7 @@ import {
   FieldDescription,
   FieldError,
   FieldGroup,
+  FieldInfo,
   FieldLabel,
   FieldLegend,
   FieldSeparator,
@@ -138,3 +139,26 @@ Com um erro mostra o texto; com vários, uma lista. Sem conteúdo, não renderiz
 - O asterisco de `required` é `aria-hidden`; passe também `required` no controle.
 - Ligue `FieldDescription`/`FieldError` ao controle com `aria-describedby`.
 - `FieldError` usa `role="alert"`: é anunciado quando aparece.
+
+## Explicação no ícone de info
+
+Explicação estática de um campo vai no `info` do `FieldLabel`, não num `FieldDescription` embaixo: um ícone ⓘ ao lado do label abre um popover (toque no celular, Enter/Espaço no teclado) e o texto vira `aria-describedby` do controle apontado pelo `htmlFor`. Erros, status dinâmicos e avisos que a pessoa precisa ver continuam como texto visível. `FieldInfo` sozinho serve para títulos sem `FieldLabel`.
+
+<Preview>
+  <Field className="w-80">
+    <FieldLabel
+      htmlFor="field-csc"
+      info="Código de segurança do contribuinte, gerado no portal da SEFAZ."
+    >
+      CSC
+    </FieldLabel>
+    <Input id="field-csc" />
+  </Field>
+</Preview>
+
+```tsx
+<FieldLabel htmlFor="csc" info="Código de segurança do contribuinte, gerado no portal da SEFAZ.">
+  CSC
+</FieldLabel>
+<Input id="csc" />
+```
