@@ -60,8 +60,7 @@ function partition(
   return { files, rejected }
 }
 
-function keepInForm(input: HTMLInputElement | null, files: File[]) {
-  if (!input) return
+function keepInForm(input: HTMLInputElement, files: File[]) {
   if (files.length === 0) {
     input.value = ''
     return
@@ -99,8 +98,10 @@ function Dropzone({
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ')
 
   const deliver = (list: FileList | null) => {
-    const { files, rejected } = partition(Array.from(list ?? []), { accept, maxSize, multiple })
-    if (name && files.length !== (list?.length ?? 0)) keepInForm(inputRef.current, files)
+    const all = Array.from(list ?? [])
+    const { files, rejected } = partition(all, { accept, maxSize, multiple })
+    const input = inputRef.current
+    if (name && input && files.length !== all.length) keepInForm(input, files)
     onFiles(files, rejected)
   }
 
