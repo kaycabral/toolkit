@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -48,7 +48,9 @@ function Harness({
   const [value, setValue] = React.useState(initial)
   return (
     <AppBarSlotProvider>
-      <AppBarSlot />
+      <header aria-label="App bar">
+        <AppBarSlot />
+      </header>
       <ToolbarSearch
         value={value}
         placeholder="Buscar por nome…"
@@ -69,7 +71,7 @@ describe('ToolbarSearch on phones', () => {
   it('puts a magnifier in the app bar pill and no field on the page', async () => {
     render(<Harness />)
     const button = await screen.findByRole('button', { name: 'Buscar por nome…' })
-    expect(button.closest('[data-slot=app-bar-actions]')).not.toBeNull()
+    expect(within(screen.getByRole('banner', { name: 'App bar' })).getByRole('button')).toBe(button)
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
   })
 
@@ -79,7 +81,7 @@ describe('ToolbarSearch on phones', () => {
     render(<Harness onSearch={onSearch} />)
     await user.click(await screen.findByRole('button', { name: 'Buscar por nome…' }))
     const field = screen.getByRole('searchbox')
-    expect(field.closest('[data-slot=phone-search-bar]')).not.toBeNull()
+    expect(within(screen.getByRole('search')).getByRole('searchbox')).toBe(field)
     await user.type(field, 'ana{Enter}')
     await waitFor(() => expect(onSearch).toHaveBeenLastCalledWith('ana'))
     expect(screen.getByRole('button', { name: 'Buscar por nome…' })).toHaveAttribute(
@@ -93,9 +95,8 @@ describe('ToolbarSearch on phones', () => {
   it('stays open while a query is applied and rides above the keyboard', async () => {
     const keyboard = stubKeyboard()
     render(<Harness initial="ana" />)
-    const bar = (await screen.findByRole('searchbox')).closest<HTMLElement>(
-      '[data-slot=phone-search-bar]',
-    )
+    await screen.findByRole('searchbox')
+    const bar = screen.getByRole('search')
     expect(bar).toHaveStyle({ bottom: '0px' })
     keyboard.open(300)
     expect(bar).toHaveStyle({ bottom: '300px' })

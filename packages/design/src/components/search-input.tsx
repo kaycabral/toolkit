@@ -111,24 +111,30 @@ function PhoneSearchBar({
   name,
   clearLabel = 'Limpar busca',
   onClose,
+  onSubmit,
   children,
 }: {
   name: string
   clearLabel?: string
   onClose: () => void
+  onSubmit: (event: React.FormEvent) => void
   children: React.ReactNode
 }) {
   const inset = useKeyboardInset(true)
   return createPortal(
-    <div
-      data-slot="phone-search-bar"
+    <form
+      role="search"
+      aria-label={name}
+      data-slot="toolbar-search"
+      data-phone=""
+      onSubmit={onSubmit}
       style={{ bottom: inset }}
       className={cn(
         MOBILE_BAR,
         'fixed inset-x-0 z-50 flex items-center gap-2 px-4 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] md:hidden',
       )}
     >
-      {children}
+      <div className="min-w-0 flex-1">{children}</div>
       <button
         type="button"
         aria-label={`Fechar ${name.toLowerCase()}`}
@@ -138,7 +144,7 @@ function PhoneSearchBar({
       >
         <X aria-hidden />
       </button>
-    </div>,
+    </form>,
     document.body,
   )
 }
@@ -232,17 +238,8 @@ function ToolbarSearch({
           </AppBarButton>
         </AppBarActions>
         {open ? (
-          <PhoneSearchBar name={name} clearLabel={clearLabel} onClose={clear}>
-            <form
-              role="search"
-              aria-label={name}
-              data-slot="toolbar-search"
-              data-open=""
-              className="min-w-0 flex-1"
-              onSubmit={submit}
-            >
-              {field}
-            </form>
+          <PhoneSearchBar name={name} clearLabel={clearLabel} onClose={clear} onSubmit={submit}>
+            {field}
           </PhoneSearchBar>
         ) : null}
       </>
