@@ -1,7 +1,7 @@
 'use client'
 
 import { Tooltip as TooltipPrimitive } from 'radix-ui'
-import type * as React from 'react'
+import * as React from 'react'
 
 import { cn } from '../lib/cn'
 
@@ -25,8 +25,30 @@ function TooltipProvider({
   )
 }
 
-function Tooltip({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
+const HOVER_QUERY = '(hover: hover)'
+
+function subscribeHover(onChange: () => void) {
+  const mql = window.matchMedia(HOVER_QUERY)
+  mql.addEventListener('change', onChange)
+  return () => mql.removeEventListener('change', onChange)
+}
+
+/** A pointer that hovers (mouse, trackpad); `false` on the server and on touch screens. */
+function useCanHover(): boolean {
+  return React.useSyncExternalStore(
+    subscribeHover,
+    () => window.matchMedia(HOVER_QUERY).matches,
+    () => false,
+  )
+}
+
+/**
+ * Tooltips are a desktop affordance: on touch screens (no hover) they never
+ * open — not on tap, not on the focus a sheet or drawer moves in on open.
+ */
+function Tooltip({ open, ...props }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
+  const canHover = useCanHover()
+  return <TooltipPrimitive.Root data-slot="tooltip" open={canHover ? open : false} {...props} />
 }
 
 function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {

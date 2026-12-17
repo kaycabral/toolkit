@@ -2,7 +2,7 @@ import { expectNoA11yViolations } from '@cbrl/testing/a11y'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Code, MessageCircle } from 'lucide-react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ModeSwitch } from './mode-switch'
 import { TooltipProvider } from './tooltip'
@@ -21,7 +21,24 @@ function renderSwitch(onValueChange = vi.fn()) {
   return { view, onValueChange }
 }
 
+/** jsdom has no pointer: answer `(hover: hover)` as a mouse (or a touch screen) would. */
+function stubHover(canHover: boolean) {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query === '(hover: hover)' ? canHover : false,
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  }))
+}
+
 describe('ModeSwitch', () => {
+  beforeEach(() => stubHover(true))
+  afterEach(() => vi.unstubAllGlobals())
+
   it('renders icon-only segments named by their labels, the value pressed', () => {
     renderSwitch()
     expect(screen.getByRole('radiogroup', { name: 'Modo' })).toBeInTheDocument()
