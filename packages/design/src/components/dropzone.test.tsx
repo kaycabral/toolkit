@@ -104,6 +104,43 @@ describe('Dropzone', () => {
   })
 })
 
+describe('Dropzone name', () => {
+  it('keeps the picked file in the input so the form submits it', async () => {
+    const onFiles = vi.fn()
+    render(
+      <form aria-label="Envio">
+        <Dropzone onFiles={onFiles} name="certificate" accept=".pfx" inputLabel="Certificado" />
+      </form>,
+    )
+    const input = screen.getByLabelText<HTMLInputElement>('Certificado')
+    const cert = new File(['x'], 'empresa.pfx')
+    await userEvent.upload(input, cert)
+    expect(onFiles).toHaveBeenCalledWith([cert], [])
+    expect(input).toHaveAttribute('name', 'certificate')
+    expect(input.files?.[0]).toBe(cert)
+  })
+
+  it('moves dropped files into the input, dropping rejected ones', () => {
+    const added: File[] = []
+    class FakeTransfer {
+      items = { add: (file: File) => added.push(file) }
+      files = null
+    }
+    vi.stubGlobal('DataTransfer', FakeTransfer)
+    render(<Dropzone onFiles={vi.fn()} name="certificate" accept=".pfx" />)
+    const cert = new File(['x'], 'empresa.pfx')
+    fireEvent.drop(screen.getByRole('button'), { dataTransfer: { files: [cert, png] } })
+    expect(added).toEqual([cert])
+    vi.unstubAllGlobals()
+  })
+
+  it('clears the input when nothing dropped is accepted', () => {
+    render(<Dropzone onFiles={vi.fn()} name="certificate" accept=".pfx" />)
+    fireEvent.drop(screen.getByRole('button'), { dataTransfer: { files: [png] } })
+    expect(screen.getByLabelText<HTMLInputElement>('Selecionar arquivos')).toHaveValue('')
+  })
+})
+
 describe('Dropzone inputLabel', () => {
   it('names the hidden input', () => {
     render(<Dropzone inputLabel="Fotos do imóvel" onFiles={() => {}} />)
