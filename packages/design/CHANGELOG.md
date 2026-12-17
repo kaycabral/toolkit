@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.61.0
+
+### Minor Changes
+
+- [#291](https://github.com/kaycabral/toolkit/pull/291) [`b58aa87`](https://github.com/kaycabral/toolkit/commit/b58aa870bb5a9af7be5a76f14639a67e35af5b33) Thanks [@kaycabral](https://github.com/kaycabral)! - Add `FieldInfo` and the `info` prop on `FieldLabel` (and `info` on `SettingsItem`: static field explanation behind an accessible info popover, wired via aria-describedby) and `PasswordInput` (password field with a show/hide eye toggle).
+
 ## 0.60.1
 
 ### Patch Changes
