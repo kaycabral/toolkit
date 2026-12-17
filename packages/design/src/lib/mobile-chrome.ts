@@ -39,3 +39,15 @@ export const MOBILE_ROUND_BUTTON =
  */
 export const MOBILE_SHEET_CONTENT =
   'bg-sheet data-open:slide-in-from-bottom data-closed:slide-out-to-bottom data-open:duration-500 data-closed:duration-350 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:data-open:slide-in-from-bottom-0 motion-reduce:data-closed:slide-out-to-bottom-0 top-[calc(env(safe-area-inset-top,0px)+0.5rem)] bottom-0 left-0 flex h-auto max-h-none w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-sheet rounded-b-none p-0 data-open:zoom-in-100 data-closed:zoom-out-100 sm:max-w-none'
+
+/**
+ * The app bar's action group (Claude iOS): the page's actions share ONE pill
+ * (search + filter, search + "…"); a lone action is a plain round button.
+ * Its buttons drop their own fill (`MOBILE_PILL_BUTTON`).
+ */
+export const MOBILE_ACTION_PILL =
+  'bg-muted/80 border-border/60 flex h-11 items-center rounded-full border p-px shadow-sm backdrop-blur empty:hidden'
+
+/** A round button sitting inside `MOBILE_ACTION_PILL`: no fill, border or shadow of its own. */
+export const MOBILE_PILL_BUTTON =
+  'in-data-[slot=app-bar-actions]:size-[2.625rem] in-data-[slot=app-bar-actions]:border-0 in-data-[slot=app-bar-actions]:bg-transparent in-data-[slot=app-bar-actions]:shadow-none in-data-[slot=app-bar-actions]:backdrop-blur-none in-data-[slot=app-bar-actions]:hover:bg-foreground/5 in-data-[slot=app-bar-actions]:active:bg-foreground/10'

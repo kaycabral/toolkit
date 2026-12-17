@@ -125,7 +125,10 @@ function PageHeader({
               // the title. With no such row (only actions and/or the create
               // action), it sits at the end of the title row instead of alone
               // on a row of its own under it.
-              tabs || toolbar ? 'basis-full md:mt-4' : 'shrink-0',
+              // `md:` only: on phones the header is `contents`, so this row sits in
+              // a column, where a full basis is a full HEIGHT — it would center
+              // the tabs in the empty space above an empty state.
+              tabs || toolbar ? 'md:basis-full md:mt-4' : 'shrink-0',
               // Phones: only the create action would be left here, and it floats instead.
               !tabs && !toolbar && !actions && 'max-md:hidden',
               // Phones without tabs: the row draws no box either, so a toolbar

@@ -6,10 +6,10 @@ import { createPortal } from 'react-dom'
 
 import { useMobileState } from '../hooks/use-mobile'
 import { cn } from '../lib/cn'
-import { MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
+import { MOBILE_ACTION_PILL, MOBILE_PILL_BUTTON, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
 
-// The page's own pieces of the phone chrome, as in the Claude iOS app: round
-// buttons on the right of the app bar (filters, sort…) and the screen's create
+// The page's own pieces of the phone chrome, as in the Claude iOS app: the
+// actions on the right of the app bar (search, filters, sort…) share one pill and the screen's create
 // action as a pill floating at the bottom right ("Novo projeto"). The shell
 // stays generic; each route renders its own actions where it lives.
 
@@ -27,14 +27,18 @@ export function AppBarSlotProvider({ children }: { children: React.ReactNode }) 
   return <AppBarSlotContext.Provider value={value}>{children}</AppBarSlotContext.Provider>
 }
 
-/** The app bar's end, registered by the phone header. */
+/**
+ * The app bar's end, registered by the phone header: one pill that holds every
+ * `AppBarActions` of the page (Claude iOS: search + filter in one capsule);
+ * hidden while empty.
+ */
 export function AppBarSlot({ className }: { className?: string }) {
   const slot = React.useContext(AppBarSlotContext)
   return (
     <div
       ref={slot?.setTarget}
       data-slot="app-bar-actions"
-      className={cn('flex items-center gap-2', className)}
+      className={cn(MOBILE_ACTION_PILL, className)}
     />
   )
 }
@@ -70,6 +74,7 @@ export function AppBarButton({
       type={asChild ? undefined : 'button'}
       className={cn(
         MOBILE_ROUND_BUTTON,
+        MOBILE_PILL_BUTTON,
         'data-indicator:bg-interactive/10 data-indicator:text-interactive data-indicator:border-interactive/20 data-indicator:hover:bg-interactive/15 data-indicator:active:bg-interactive/15',
         className,
       )}

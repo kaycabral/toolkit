@@ -2,8 +2,12 @@
 
 import { Search, X } from 'lucide-react'
 import * as React from 'react'
+import { createPortal } from 'react-dom'
 
+import { useMobileState } from '../hooks/use-mobile'
 import { cn } from '../lib/cn'
+import { MOBILE_BAR, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
+import { AppBarActions, AppBarButton } from './app-bar'
 import { Button } from './button'
 
 type SearchInputProps = Omit<React.ComponentProps<'input'>, 'type'> & {
@@ -76,10 +80,82 @@ type ToolbarSearchProps = {
 }
 
 /**
+ * How far the on-screen keyboard covers the layout viewport's bottom, so a
+ * bar fixed to the bottom rides above it (iOS Safari keeps the layout
+ * viewport under the keyboard).
+ */
+function useKeyboardInset(active: boolean): number {
+  const [inset, setInset] = React.useState(0)
+  React.useEffect(() => {
+    const viewport = window.visualViewport
+    if (!active || !viewport) return
+    const update = () =>
+      setInset(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop))
+    update()
+    viewport.addEventListener('resize', update)
+    viewport.addEventListener('scroll', update)
+    return () => {
+      viewport.removeEventListener('resize', update)
+      viewport.removeEventListener('scroll', update)
+      setInset(0)
+    }
+  }, [active])
+  return inset
+}
+
+/**
+ * The phone search bar (Claude iOS "Pesquisar"): the pill field pinned to the
+ * bottom, above the keyboard, with a round "X" that clears and closes it.
+ */
+function PhoneSearchBar({
+  name,
+  clearLabel = 'Limpar busca',
+  onClose,
+  onSubmit,
+  children,
+}: {
+  name: string
+  clearLabel?: string
+  onClose: () => void
+  onSubmit: (event: React.FormEvent) => void
+  children: React.ReactNode
+}) {
+  const inset = useKeyboardInset(true)
+  return createPortal(
+    <form
+      role="search"
+      aria-label={name}
+      data-slot="toolbar-search"
+      data-phone=""
+      onSubmit={onSubmit}
+      style={{ bottom: inset }}
+      className={cn(
+        MOBILE_BAR,
+        'fixed inset-x-0 z-50 flex items-center gap-2 px-4 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] md:hidden',
+      )}
+    >
+      <div className="min-w-0 flex-1">{children}</div>
+      <button
+        type="button"
+        aria-label={`Fechar ${name.toLowerCase()}`}
+        title={clearLabel}
+        className={MOBILE_ROUND_BUTTON}
+        onClick={onClose}
+      >
+        <X aria-hidden />
+      </button>
+    </form>,
+    document.body,
+  )
+}
+
+/**
  * A list's search, as Claude: on `md+` an icon button that opens the field
  * with the cursor in it; a click outside closes it while empty; the "X" (or
- * Esc) clears and closes. Phones always show the pill. The query applies a
- * moment after typing stops, or on Enter.
+ * Esc) clears and closes. Phones (Claude iOS): a magnifier in the app bar's
+ * action pill opens the field at the bottom of the screen, above the keyboard;
+ * its round "X" clears and closes it. The query applies a moment after typing
+ * stops, or on Enter.
  */
 function ToolbarSearch({
   value,
@@ -119,17 +195,66 @@ function ToolbarSearch({
     setOpen(false)
   }
 
+  const mobile = useMobileState()
+  const field = (
+    <SearchInput
+      ref={input}
+      value={draft}
+      placeholder={placeholder}
+      aria-label={name}
+      clearLabel={clearLabel}
+      containerClassName={cn('md:w-72', !open && 'md:hidden')}
+      onClear={mobile === true ? undefined : clear}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') clear()
+      }}
+      onChange={(event) => {
+        const next = event.target.value
+        setDraft(next)
+        clearTimeout(timer.current)
+        timer.current = setTimeout(() => apply(next), delay)
+      }}
+    />
+  )
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault()
+    apply(draft)
+    input.current?.blur()
+  }
+
+  if (mobile === true) {
+    return (
+      <>
+        <AppBarActions>
+          <AppBarButton
+            aria-label={name}
+            indicator={value !== ''}
+            onClick={() => {
+              setOpen(true)
+              requestAnimationFrame(() => input.current?.focus())
+            }}
+          >
+            <Search />
+          </AppBarButton>
+        </AppBarActions>
+        {open ? (
+          <PhoneSearchBar name={name} clearLabel={clearLabel} onClose={clear} onSubmit={submit}>
+            {field}
+          </PhoneSearchBar>
+        ) : null}
+      </>
+    )
+  }
+
   return (
     <form
       role="search"
       aria-label={name}
       data-slot="toolbar-search"
       data-open={open || undefined}
-      className={cn('max-md:w-full', className)}
-      onSubmit={(event) => {
-        event.preventDefault()
-        apply(draft)
-      }}
+      // Phones get the app bar's magnifier once hydrated; before that, nothing.
+      className={cn('max-md:hidden', className)}
+      onSubmit={submit}
       onBlur={(event) => {
         if (draft === '' && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
       }}
@@ -148,24 +273,7 @@ function ToolbarSearch({
       >
         <Search />
       </Button>
-      <SearchInput
-        ref={input}
-        value={draft}
-        placeholder={placeholder}
-        aria-label={name}
-        clearLabel={clearLabel}
-        containerClassName={cn('md:w-72', !open && 'md:hidden')}
-        onClear={clear}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') clear()
-        }}
-        onChange={(event) => {
-          const next = event.target.value
-          setDraft(next)
-          clearTimeout(timer.current)
-          timer.current = setTimeout(() => apply(next), delay)
-        }}
-      />
+      {field}
     </form>
   )
 }
