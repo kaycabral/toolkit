@@ -91,6 +91,7 @@ export {
   type MonthPickerProps,
   type MonthValue,
 } from './components/month-picker'
+export { PasswordInput, type PasswordInputProps } from './components/password-input'
 
 export {
   AlertDialog,
@@ -200,6 +201,7 @@ export {
   FieldDescription,
   FieldError,
   FieldGroup,
+  FieldInfo,
   FieldLabel,
   FieldLegend,
   FieldSeparator,

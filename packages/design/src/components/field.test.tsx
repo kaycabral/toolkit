@@ -1,5 +1,6 @@
 import { expectNoA11yViolations } from '@cbrl/testing/a11y'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -8,6 +9,7 @@ import {
   FieldDescription,
   FieldError,
   FieldGroup,
+  FieldInfo,
   FieldLabel,
   FieldLegend,
   FieldSeparator,
@@ -83,6 +85,46 @@ describe('Field', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = render(<Form />)
+    await expectNoA11yViolations(container)
+  })
+
+  it('puts the explanation behind an info button and describes the control with it', async () => {
+    const user = userEvent.setup()
+    render(
+      <Field>
+        <FieldLabel htmlFor="csc" info="Código fornecido pela SEFAZ.">
+          CSC
+        </FieldLabel>
+        <Input id="csc" />
+      </Field>,
+    )
+    const input = screen.getByLabelText('CSC')
+    expect(input).toHaveAccessibleDescription('Código fornecido pela SEFAZ.')
+    const button = screen.getByRole('button', { name: 'Mais informações' })
+    expect(button).toHaveAccessibleDescription('Código fornecido pela SEFAZ.')
+    await user.click(button)
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Código fornecido pela SEFAZ.')
+    expect(input).not.toHaveFocus()
+  })
+
+  it('opens the info popover from the keyboard', async () => {
+    const user = userEvent.setup()
+    render(<FieldInfo label="Sobre o campo">Texto de ajuda</FieldInfo>)
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Sobre o campo' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Texto de ajuda')
+  })
+
+  it('has no accessibility violations with an info icon', async () => {
+    const { container } = render(
+      <Field>
+        <FieldLabel htmlFor="ie" info="Inscrição estadual.">
+          IE
+        </FieldLabel>
+        <Input id="ie" />
+      </Field>,
+    )
     await expectNoA11yViolations(container)
   })
 })

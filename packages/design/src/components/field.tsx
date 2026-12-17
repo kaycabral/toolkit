@@ -1,10 +1,12 @@
 'use client'
 
 import { cva, type VariantProps } from 'class-variance-authority'
+import { Info } from 'lucide-react'
 import * as React from 'react'
 
 import { cn } from '../lib/cn'
 import { Label } from './label'
+import { Popover, PopoverContent, PopoverTrigger } from './popover'
 import { Separator } from './separator'
 
 function FieldSet({ className, ...props }: React.ComponentProps<'fieldset'>) {
@@ -97,32 +99,122 @@ function FieldContent({ className, ...props }: React.ComponentProps<'div'>) {
   )
 }
 
+// Static explanation of a field, behind an info icon instead of a paragraph
+// under the label. A popover (not a tooltip) so a tap opens it on touch; the
+// text also lives in a hidden node that the trigger (and, through
+// `FieldLabel`'s `htmlFor`, the control) reference via aria-describedby.
+function FieldInfo({
+  children,
+  className,
+  id,
+  label = 'Mais informações',
+}: {
+  children: React.ReactNode
+  className?: string
+  id?: string
+  label?: string
+}) {
+  const autoId = React.useId()
+  const descriptionId = id ?? `${autoId}-info`
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          data-slot="field-info"
+          aria-label={label}
+          aria-describedby={descriptionId}
+          className={cn(
+            'text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex size-5 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-[3px] [&_svg]:size-3.5',
+            className,
+          )}
+        >
+          <Info aria-hidden />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        side="top"
+        align="start"
+        data-slot="field-info-content"
+        className="w-72 p-3 text-xs leading-normal font-normal"
+      >
+        {children}
+      </PopoverContent>
+      <span id={descriptionId} hidden>
+        {children}
+      </span>
+    </Popover>
+  )
+}
+
+function useDescribedBy(controlId: string | undefined, descriptionId: string, active: boolean) {
+  React.useEffect(() => {
+    if (!active || !controlId) return
+    const control = document.getElementById(controlId)
+    if (!control) return
+    const current = (control.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)
+    if (current.includes(descriptionId)) return
+    control.setAttribute('aria-describedby', [...current, descriptionId].join(' '))
+    return () => {
+      const next = (control.getAttribute('aria-describedby') ?? '')
+        .split(' ')
+        .filter((token) => token && token !== descriptionId)
+      if (next.length > 0) control.setAttribute('aria-describedby', next.join(' '))
+      else control.removeAttribute('aria-describedby')
+    }
+  }, [active, controlId, descriptionId])
+}
+
 function FieldLabel({
   className,
   required,
+  info,
+  infoLabel,
   children,
   ...props
-}: React.ComponentProps<typeof Label> & { required?: boolean }) {
-  return (
+}: React.ComponentProps<typeof Label> & {
+  required?: boolean
+  /** Static explanation shown behind an info icon next to the label. */
+  info?: React.ReactNode
+  /** Accessible name of the info button. Defaults to "Mais informações". */
+  infoLabel?: string
+}) {
+  const autoId = React.useId()
+  const descriptionId = `${autoId}-info`
+  const hasInfo = info !== undefined && info !== null && info !== false
+  useDescribedBy(props.htmlFor, descriptionId, hasInfo)
+  const text = required ? (
+    <span className="inline-flex items-center gap-1.5">
+      {children}
+      <span aria-hidden className="text-destructive">
+        *
+      </span>
+    </span>
+  ) : (
+    children
+  )
+  const label = (
     <Label
-      data-slot="field-label"
+      data-slot={hasInfo ? 'field-label-text' : 'field-label'}
       className={cn(
         'group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50 has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-md',
         className,
       )}
       {...props}
     >
-      {required ? (
-        <span className="inline-flex items-center gap-1.5">
-          {children}
-          <span aria-hidden className="text-destructive">
-            *
-          </span>
-        </span>
-      ) : (
-        children
-      )}
+      {text}
     </Label>
+  )
+  if (!hasInfo) return label
+  // The info button sits beside the <label>, not inside it, so it never joins
+  // the control's accessible name nor toggles the control when tapped.
+  return (
+    <div data-slot="field-label" className="flex w-fit items-center gap-1">
+      {label}
+      <FieldInfo id={descriptionId} label={infoLabel}>
+        {info}
+      </FieldInfo>
+    </div>
   )
 }
 
@@ -221,6 +313,7 @@ export {
   FieldDescription,
   FieldError,
   FieldGroup,
+  FieldInfo,
   FieldLabel,
   FieldLegend,
   FieldSeparator,
