@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.64.0
+
+### Minor Changes
+
+- [#299](https://github.com/kaycabral/toolkit/pull/299) [`1d16dee`](https://github.com/kaycabral/toolkit/commit/1d16dee89e304fc95296babf79f05fb14916d990) Thanks [@kaycabral](https://github.com/kaycabral)! - Add `SettingsBlock` (a form or notice inside a `SettingsGroup`, spaced like a row) and `SettingsStack` (groups nested in a tab keep the dialog's gap); the phone search button is always the first in the app bar's pill; `PageToolbar` no longer renders an empty start side (no stray gap beside a lone action).
+
 ## 0.63.0
 
 ### Minor Changes
