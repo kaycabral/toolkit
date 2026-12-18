@@ -1,6 +1,7 @@
 'use client'
 
 import { Search, X } from 'lucide-react'
+import { Slot } from 'radix-ui'
 import * as React from 'react'
 
 import { isDirtyField } from '../hooks/use-autosave-form'
@@ -474,9 +475,17 @@ export function SettingsGroup({
  * group's own inset, the row's vertical rhythm and divider — so apps never pad
  * it by hand.
  */
-export function SettingsBlock({ className, ...props }: React.ComponentProps<'div'>) {
+export function SettingsBlock({
+  className,
+  asChild = false,
+  ...props
+}: React.ComponentProps<'div'> & {
+  /** Styles its only child instead (e.g. the section's `<form>`). */
+  asChild?: boolean
+}) {
+  const Comp = asChild ? Slot.Root : 'div'
   return (
-    <div
+    <Comp
       data-slot="settings-block"
       className={cn('flex flex-col gap-4 border-b py-4 last:border-b-0', className)}
       {...props}
