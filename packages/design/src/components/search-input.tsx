@@ -229,6 +229,8 @@ function ToolbarSearch({
           <AppBarButton
             aria-label={name}
             indicator={value !== ''}
+            // First in the app bar's pill, whatever mounts before it (Claude iOS).
+            className="-order-1"
             onClick={() => {
               setOpen(true)
               requestAnimationFrame(() => input.current?.focus())

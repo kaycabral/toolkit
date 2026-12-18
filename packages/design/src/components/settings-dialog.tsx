@@ -468,6 +468,36 @@ export function SettingsGroup({
   )
 }
 
+/**
+ * A block inside a `SettingsGroup` that is not a label/control row: a form
+ * (`FieldGroup`), a notice, a list of checks. It takes a row's place — the
+ * group's own inset, the row's vertical rhythm and divider — so apps never pad
+ * it by hand.
+ */
+export function SettingsBlock({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="settings-block"
+      className={cn('flex flex-col gap-4 border-b py-4 last:border-b-0', className)}
+      {...props}
+    />
+  )
+}
+
+/**
+ * Stacks `SettingsGroup`s with the dialog's own gap between groups — for a
+ * section that nests its groups (inside a tab, a form, a fragment).
+ */
+export function SettingsStack({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="settings-stack"
+      className={cn('grid gap-8 max-md:gap-6', className)}
+      {...props}
+    />
+  )
+}
+
 /** Muted text standing for a group with nothing to list ("Nenhuma regra ainda."). */
 export function SettingsEmpty({ children }: { children: React.ReactNode }) {
   return (

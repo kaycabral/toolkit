@@ -19,9 +19,11 @@ function PageToolbar({ start, children, className, ...props }: PageToolbarProps)
       className={cn('flex flex-wrap items-center justify-between gap-2', className)}
       {...props}
     >
-      <div data-slot="page-toolbar-start" className="flex min-w-0 items-center gap-2">
-        {start}
-      </div>
+      {start ? (
+        <div data-slot="page-toolbar-start" className="flex min-w-0 items-center gap-2">
+          {start}
+        </div>
+      ) : null}
       {children ? (
         // Phones: the end side takes the whole row, so a search field fills
         // the screen's width instead of shrinking to its content.

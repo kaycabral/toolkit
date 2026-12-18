@@ -361,10 +361,12 @@ export { SegmentedControl, SegmentedControlItem } from './components/segmented-c
 export { Separator } from './components/separator'
 export { SettingRow, SettingRowGroup } from './components/setting-row'
 export {
+  SettingsBlock,
   SettingsDialog,
   SettingsEmpty,
   SettingsGroup,
   SettingsItem,
+  SettingsStack,
   matchSections as matchSettingsSections,
   type SettingsDialogLabels,
   type SettingsDialogProps,
