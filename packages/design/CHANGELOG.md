@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.65.0
+
+### Minor Changes
+
+- [#302](https://github.com/kaycabral/toolkit/pull/302) [`178fe91`](https://github.com/kaycabral/toolkit/commit/178fe91e2134fd5c37238453cb1f74f91efcaca4) Thanks [@kaycabral](https://github.com/kaycabral)! - `ListSkeleton` gains `leading="avatar"`: a round avatar placeholder instead of the square media tile, for lists whose rows lead with an `Avatar`.
+
 ## 0.64.0
 
 ### Minor Changes
