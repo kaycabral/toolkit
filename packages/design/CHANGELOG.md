@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.66.0
+
+### Minor Changes
+
+- [#304](https://github.com/kaycabral/toolkit/pull/304) [`cd69288`](https://github.com/kaycabral/toolkit/commit/cd69288f84e26ccaeccdfa07ea0c6aaeb56a1c52) Thanks [@kaycabral](https://github.com/kaycabral)! - The phone app bar's action pill hides when it holds only actions of a route React keeps hidden (`<Activity>`), so a page with no actions no longer shows a blank pill. `PageHeaderSkeleton` no longer draws a placeholder for the create action: `action` and `actionWidth` are deprecated and ignored.
+
 ## 0.65.0
 
 ### Minor Changes
