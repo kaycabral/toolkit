@@ -61,13 +61,11 @@ describe('PageHeaderSkeleton', () => {
     expect(html).toMatch(/h-6 md:h-7 w-24/)
   })
 
-  it('draws the real title and reserves the create action', () => {
+  it('draws the real title and no placeholder for the action', () => {
     render(<PageHeaderSkeleton title="Imóveis" action role="status" aria-label="Carregando" />)
     expect(screen.getByRole('heading', { level: 1, name: 'Imóveis' })).toBeInTheDocument()
     const html = screen.getByRole('status', { name: 'Carregando' }).outerHTML
-    // Only the action is a placeholder; the title is real.
-    expect(html.match(/data-slot="skeleton"/g)).toHaveLength(1)
-    expect(html).toMatch(/data-part="action"/)
+    expect(html).not.toMatch(/data-slot="skeleton"/)
   })
 })
 
