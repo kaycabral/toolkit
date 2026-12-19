@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.66.1
+
+### Patch Changes
+
+- [#306](https://github.com/kaycabral/toolkit/pull/306) [`58e3344`](https://github.com/kaycabral/toolkit/commit/58e33441adbbacfc64ac13654825a88f3300a1ea) Thanks [@kaycabral](https://github.com/kaycabral)! - `AppBarActions` leaves the phone app bar while React keeps its route hidden (`<Activity>`), so navigating to a page without actions (an empty state) no longer leaves a blank pill. Reverts the CSS-only attempt of 0.66.0, whose class Tailwind could not pick up.
+
 ## 0.66.0
 
 ### Minor Changes
