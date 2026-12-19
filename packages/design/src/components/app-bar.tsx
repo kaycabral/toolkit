@@ -50,7 +50,15 @@ export function AppBarSlot({ className }: { className?: string }) {
  */
 export function AppBarActions({ children }: { children: React.ReactNode }) {
   const slot = React.useContext(AppBarSlotContext)
-  if (!slot?.target) return null
+  // Mounted only while the route is shown: a route React keeps hidden
+  // (`<Activity>`) runs its effects' cleanup, so its actions leave the shared
+  // pill instead of staying there as hidden nodes that keep it from `:empty`.
+  const [shown, setShown] = React.useState(false)
+  React.useLayoutEffect(() => {
+    setShown(true)
+    return () => setShown(false)
+  }, [])
+  if (!shown || !slot?.target) return null
   return createPortal(children, slot.target)
 }
 

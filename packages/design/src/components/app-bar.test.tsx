@@ -1,10 +1,17 @@
 import { expectNoA11yViolations } from '@cbrl/testing/a11y'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CalendarDays, Plus, SlidersHorizontal } from 'lucide-react'
+import { Activity } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { AppBarActions, AppBarButton, FloatingAction } from './app-bar'
+import {
+  AppBarActions,
+  AppBarButton,
+  AppBarSlot,
+  AppBarSlotProvider,
+  FloatingAction,
+} from './app-bar'
 import { AppShell } from './app-shell'
 
 const setWidth = (value: number) =>
@@ -115,5 +122,31 @@ describe('app bar on desktop', () => {
     expect(button).toHaveAttribute('data-indicator', 'true')
     expect(button.className).toContain('data-indicator:text-interactive')
     expect(screen.queryByTestId('app-bar-button-indicator')).not.toBeInTheDocument()
+  })
+})
+
+describe('AppBarActions in a hidden route', () => {
+  function Shell({ mode }: { mode: 'visible' | 'hidden' }) {
+    return (
+      <AppBarSlotProvider>
+        <AppBarSlot />
+        <Activity mode={mode}>
+          <AppBarActions>
+            <AppBarButton aria-label="Filtros">
+              <SlidersHorizontal />
+            </AppBarButton>
+          </AppBarActions>
+        </Activity>
+      </AppBarSlotProvider>
+    )
+  }
+
+  it('leaves the pill while React keeps its route hidden, so no blank pill is left', async () => {
+    const { rerender } = render(<Shell mode="visible" />)
+    expect(await screen.findByRole('button', { name: 'Filtros' })).toBeInTheDocument()
+    rerender(<Shell mode="hidden" />)
+    await waitFor(() => expect(screen.queryByLabelText('Filtros')).not.toBeInTheDocument())
+    rerender(<Shell mode="visible" />)
+    expect(await screen.findByRole('button', { name: 'Filtros' })).toBeInTheDocument()
   })
 })
