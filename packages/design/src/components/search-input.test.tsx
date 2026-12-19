@@ -95,6 +95,27 @@ describe('ToolbarSearch', () => {
     expect(screen.getByRole('search')).toHaveAttribute('data-open')
   })
 
+  it('keeps a space typed after the search fired', () => {
+    vi.useFakeTimers()
+    function Harness() {
+      const [value, setValue] = React.useState('')
+      return <ToolbarSearch value={value} onSearch={setValue} />
+    }
+    render(<Harness />)
+    const box = screen.getByRole('searchbox')
+    fireEvent.change(box, { target: { value: 'cimento ' } })
+    React.act(() => {
+      vi.runAllTimers()
+    })
+    expect(box).toHaveValue('cimento ')
+    fireEvent.change(box, { target: { value: 'cimento poty' } })
+    React.act(() => {
+      vi.runAllTimers()
+    })
+    expect(box).toHaveValue('cimento poty')
+    vi.useRealTimers()
+  })
+
   it('cancels a pending search on unmount', () => {
     vi.useFakeTimers()
     const onSearch = vi.fn()

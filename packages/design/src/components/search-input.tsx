@@ -175,7 +175,8 @@ function ToolbarSearch({
 
   React.useEffect(() => {
     applied.current = value
-    setDraft(value)
+    // The parent echoing back the trimmed draft must not eat a space typed since.
+    setDraft((current) => (current.trim() === value ? current : value))
     // Cleared from outside (e.g. an empty state's "clear filters"): close too.
     if (value !== '') setOpen(true)
     else if (document.activeElement !== input.current) setOpen(false)
