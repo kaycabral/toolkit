@@ -56,6 +56,17 @@ describe('ListSkeleton', () => {
     expect(screen.getAllByRole('listitem', { hidden: true })).toHaveLength(2)
   })
 
+  it('draws a round avatar in place of the square tile when asked', () => {
+    const tileOf = (markup: string) => /<div[^>]*shrink-0[^>]*>/.exec(markup)?.[0] ?? ''
+    const square = tileOf(renderToStaticMarkup(<ListSkeleton rows={1} />))
+    const round = tileOf(renderToStaticMarkup(<ListSkeleton rows={1} leading="avatar" />))
+    expect(square).toContain('rounded-lg')
+    expect(square).not.toContain('rounded-full')
+    expect(round).toContain('rounded-full')
+    expect(round).toContain('size-8')
+    expect(round).not.toContain('rounded-lg')
+  })
+
   it('sizes each bar in the line box of the text it stands for, like a real row', () => {
     const view = renderToStaticMarkup(<ListSkeleton rows={1} />)
     const classOf = (slot: string) =>
