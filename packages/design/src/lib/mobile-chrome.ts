@@ -43,12 +43,10 @@ export const MOBILE_SHEET_CONTENT =
 /**
  * The app bar's action group (Claude iOS): the page's actions share ONE pill
  * (search + filter, search + "…"); a lone action is a plain round button.
- * Its buttons drop their own fill (`MOBILE_PILL_BUTTON`). Hidden while it
- * holds no visible action: empty, or only actions of a route React keeps
- * hidden (`<Activity>` sets `display: none` on them, but they stay portaled).
+ * Its buttons drop their own fill (`MOBILE_PILL_BUTTON`).
  */
 export const MOBILE_ACTION_PILL =
-  'bg-muted/80 border-border/60 flex h-11 items-center rounded-full border p-px shadow-sm backdrop-blur [&:not(:has(>:not([style*="display:_none"])))]:hidden'
+  'bg-muted/80 border-border/60 flex h-11 items-center rounded-full border p-px shadow-sm backdrop-blur empty:hidden'
 
 /** A round button sitting inside `MOBILE_ACTION_PILL`: no fill, border or shadow of its own. */
 export const MOBILE_PILL_BUTTON =
