@@ -164,19 +164,19 @@ type PageHeaderSkeletonProps = Omit<React.ComponentProps<'div'>, 'title'> & {
   title?: React.ReactNode
   /** Same as `PageHeader`'s. */
   titleSize?: 'default' | 'display'
-  /** Reserves the create action's button (desktop) so the header does not jump on load. */
+  /** @deprecated Ignored: a loading header draws no action placeholder, its action area stays empty. */
   action?: boolean
-  /** Width class of the action placeholder. */
+  /** @deprecated Ignored, as `action`. */
   actionWidth?: string
 }
 
-/** Loading placeholder whose dimensions mirror `PageHeader` (title and create action). */
+/** Loading placeholder whose dimensions mirror `PageHeader`'s title; the action area stays empty until the page loads. */
 function PageHeaderSkeleton({
   titleWidth = 'w-40',
   title,
   titleSize = 'default',
-  action = false,
-  actionWidth = 'w-28',
+  action: _action,
+  actionWidth: _actionWidth,
   className,
   ...props
 }: PageHeaderSkeletonProps) {
@@ -193,9 +193,6 @@ function PageHeaderSkeleton({
       ) : (
         <Skeleton className={cn(titleSize === 'display' ? 'h-9' : 'h-6 md:h-7', titleWidth)} />
       )}
-      {action ? (
-        <Skeleton data-part="action" className={cn('h-8 rounded-lg', actionWidth)} />
-      ) : null}
     </div>
   )
 }
