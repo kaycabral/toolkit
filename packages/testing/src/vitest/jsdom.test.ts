@@ -39,14 +39,39 @@ describe('installJsdomPolyfills', () => {
     expect(el.hasPointerCapture(1)).toBe(false)
   })
 
-  it('keeps existing implementations', () => {
-    const existing = () => true
-    proto.hasPointerCapture = existing
+  it('keeps existing implementations of the fill-only stubs', () => {
+    const existing = () => {}
+    proto.scrollIntoView = existing
     installJsdomPolyfills()
-    const first = globalThis.matchMedia
+    const observer = globalThis.ResizeObserver
     installJsdomPolyfills()
-    expect(Reflect.get(proto, 'hasPointerCapture')).toBe(existing)
-    expect(globalThis.matchMedia).toBe(first)
+    expect(Reflect.get(proto, 'scrollIntoView')).toBe(existing)
+    expect(globalThis.ResizeObserver).toBe(observer)
+  })
+
+  it('overrides native matchMedia so width queries follow innerWidth', () => {
+    globalThis.matchMedia = () => {
+      throw new Error('native')
+    }
+    installJsdomPolyfills()
+    window.innerWidth = 500
+    expect(matchMedia('(width < 48rem)').matches).toBe(true)
+    window.innerWidth = 1024
+    expect(matchMedia('(width < 48rem)').matches).toBe(false)
+  })
+
+  it('overrides native pointer capture with a no-op', () => {
+    const fail = () => {
+      throw new Error('NotFoundError')
+    }
+    proto.setPointerCapture = fail
+    proto.releasePointerCapture = fail
+    proto.hasPointerCapture = () => true
+    installJsdomPolyfills()
+    const el = document.createElement('div')
+    expect(() => el.setPointerCapture(7)).not.toThrow()
+    expect(() => el.releasePointerCapture(7)).not.toThrow()
+    expect(el.hasPointerCapture(7)).toBe(false)
   })
 })
 

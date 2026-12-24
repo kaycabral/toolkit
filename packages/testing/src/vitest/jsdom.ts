@@ -60,8 +60,10 @@ function matchMediaStub(query: string): MediaQueryList {
  * Stub the browser APIs jsdom lacks but Radix primitives, sonner and
  * next-themes call: `ResizeObserver`, `matchMedia` (viewport-width queries
  * follow `window.innerWidth`; anything else never matches),
- * `Element#scrollIntoView` and the Pointer Capture API. Only missing APIs are
- * defined, so a real implementation or a test's own mock wins. Call it once
+ * `Element#scrollIntoView` and the Pointer Capture API. `matchMedia` and
+ * pointer capture always replace jsdom's own (its `matchMedia` ignores the
+ * viewport and its `setPointerCapture` throws for synthetic pointers); the
+ * other stubs only fill missing APIs. Call it once
  * from the vitest `setupFiles` of a jsdom project.
  *
  * @example
@@ -77,13 +79,11 @@ export function installJsdomPolyfills(): void {
   if (typeof globalThis.ResizeObserver === 'undefined') {
     globalThis.ResizeObserver = ResizeObserverStub
   }
-  if (typeof globalThis.matchMedia !== 'function') {
-    globalThis.matchMedia = matchMediaStub
-  }
+  globalThis.matchMedia = matchMediaStub
   if (typeof Element === 'undefined') return
   const proto = Element.prototype
   if (typeof proto.scrollIntoView !== 'function') proto.scrollIntoView = noop
-  if (typeof proto.hasPointerCapture !== 'function') proto.hasPointerCapture = () => false
-  if (typeof proto.setPointerCapture !== 'function') proto.setPointerCapture = noop
-  if (typeof proto.releasePointerCapture !== 'function') proto.releasePointerCapture = noop
+  proto.hasPointerCapture = () => false
+  proto.setPointerCapture = noop
+  proto.releasePointerCapture = noop
 }
