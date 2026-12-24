@@ -1,5 +1,11 @@
 # @cbrl/testing
 
+## 0.4.2
+
+### Patch Changes
+
+- [#313](https://github.com/kaycabral/toolkit/pull/313) [`30508dc`](https://github.com/kaycabral/toolkit/commit/30508dcb4cc934d84021e7a01c8ae1bb60bd6e41) Thanks [@kaycabral](https://github.com/kaycabral)! - `installJsdomPolyfills` now always replaces jsdom's native `matchMedia` (width queries follow `innerWidth`) and pointer capture (no-op), which jsdom 31.3 ships but which broke layout and drag tests.
+
 ## 0.4.1
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.66.2
+
+### Patch Changes
+
+- [#309](https://github.com/kaycabral/toolkit/pull/309) [`723ffc8`](https://github.com/kaycabral/toolkit/commit/723ffc8d7cf688bd20b1956dfa6476c47a9c1d31) Thanks [@kaycabral](https://github.com/kaycabral)! - `ToolbarSearch` no longer drops a space typed after the debounced search fires.
+
 ## 0.66.1
 
 ### Patch Changes
