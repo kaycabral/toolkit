@@ -108,6 +108,18 @@ Components, and sends `Cache-Control: no-store`. A ping that hangs longer than
 `timeoutMs` counts as unreachable.
 
 ```ts
+// app/api/version/route.ts
+import { versionRoute } from '@cbrl/next/server'
+
+export const GET = versionRoute(process.env.NEXT_PUBLIC_COMMIT_SHA)
+```
+
+Answers `{ version }`, never cached: the other half of `NewVersionNotice`
+(`@cbrl/design`), the "Nova versão disponível" toast. Render that one in the
+signed-in layout with the same value. Leave the route out of the `proxy.ts`
+matcher: it needs no session.
+
+```ts
 // app/api/csp-report/route.ts
 import { cspReportRoute } from '@cbrl/next/server'
 

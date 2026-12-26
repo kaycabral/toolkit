@@ -238,6 +238,7 @@ export {
   type ListSearchConfig,
 } from './components/list'
 export { Main, mainVariants } from './components/main'
+export { NewVersionNotice, type NewVersionNoticeProps } from './components/new-version-notice'
 export {
   PageHeader,
   PageHeaderSkeleton,
