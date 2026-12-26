@@ -163,6 +163,7 @@ describe('public API surface', () => {
         "MobileHeader",
         "ModeSwitch",
         "MonthPicker",
+        "NewVersionNotice",
         "OnboardingDialog",
         "PageHeader",
         "PageHeaderSkeleton",
