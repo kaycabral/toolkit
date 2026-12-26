@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.66.3
+
+### Patch Changes
+
+- [#315](https://github.com/kaycabral/toolkit/pull/315) [`54c28b0`](https://github.com/kaycabral/toolkit/commit/54c28b08e7f90694988ab8e76e1a7f6911295222) Thanks [@kaycabral](https://github.com/kaycabral)! - `CommandInput` shows the typed text in the foreground color: its `text-input` size class was also the color of input borders, which left the text almost invisible.
+
 ## 0.66.2
 
 ### Patch Changes
