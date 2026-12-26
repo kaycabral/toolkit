@@ -1,4 +1,5 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -37,6 +38,16 @@ afterEach(() => {
 })
 
 describe('NewVersionNotice', () => {
+  it('reloads the page from the toast', async () => {
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
+    serve({ version: 'b' })
+    setup()
+    await wake()
+    await userEvent.click(await screen.findByRole('button', { name: 'Atualizar' }))
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
   it('offers to reload once a newer build is served, and asks no more meanwhile', async () => {
     serve({ version: 'b' })
     setup()
