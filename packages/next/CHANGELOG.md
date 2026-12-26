@@ -1,5 +1,16 @@
 # @cbrl/next
 
+## 0.7.0
+
+### Minor Changes
+
+- [#317](https://github.com/kaycabral/toolkit/pull/317) [`02de32a`](https://github.com/kaycabral/toolkit/commit/02de32ad877a309785ec3760303847a41d64aacf) Thanks [@kaycabral](https://github.com/kaycabral)! - New-version toast, shared by every app: `NewVersionNotice` (`@cbrl/design`) tells that a newer build was deployed while the page was open and offers to reload it, asking `versionRoute` (`@cbrl/next/server`) which build is being served.
+
+### Patch Changes
+
+- Updated dependencies [[`02de32a`](https://github.com/kaycabral/toolkit/commit/02de32ad877a309785ec3760303847a41d64aacf)]:
+  - @cbrl/design@0.67.0
+
 ## 0.6.1
 
 ### Patch Changes
