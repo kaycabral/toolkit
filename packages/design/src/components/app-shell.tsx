@@ -7,10 +7,11 @@ import { useThemeRepaintKey } from '../hooks/use-theme-repaint-key'
 import { cn } from '../lib/cn'
 import { MOBILE_APP_BAR_ROW, MOBILE_BAR, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
 import { isActive, type NavItem, type NavSection } from '../lib/nav'
-import { AppBarSlot, AppBarSlotProvider } from './app-bar'
+import { AppBarSlot, AppBarSlotProvider, FloatingActionSlot } from './app-bar'
 import { type AppShellMobileAccount, drawerAccount } from './app-shell-account'
 import { DesktopSidebarHeader } from './app-shell-desktop-header'
 import { type AppShellAppName, DrawerTop } from './app-shell-drawer-top'
+import { MenuGlyph } from './app-shell-menu-glyph'
 import {
   type AppShellAction,
   type AppShellNavLink,
@@ -253,10 +254,8 @@ export function AppShell({
             )}
 
             <SidebarInset>
-              {/* Gated on `isMobile` — the SAME signal the sidebar folds on —
-                never a CSS `md:` query, which disagrees with it by a pixel at
-                the boundary (#1374). On phones the account menu (`account`)
-                lives in the drawer's footer, as in the Claude app. */}
+              {/* Gated on `isMobile`, the SAME signal the sidebar folds on, never a
+                CSS `md:` query: they disagree by a pixel at the boundary (#1374). */}
               <ShellHeaders
                 mobile={mobileState}
                 phone={{ title: title ?? activeLabel, menuLabel, end: headerEnd }}
@@ -270,6 +269,7 @@ export function AppShell({
               <ShellScroll mobile={mobileState} underNotice={Boolean(notice)}>
                 {children}
               </ShellScroll>
+              <FloatingActionSlot />
             </SidebarInset>
           </AppBarSlotProvider>
         </SidebarPeekProvider>
@@ -413,22 +413,6 @@ function ShellNav({
         ))}
       </nav>
     </>
-  )
-}
-
-/** Two lines, the second shorter — the Claude app's menu glyph. */
-function MenuGlyph() {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-    >
-      <path d="M4 8h16M4 16h10" />
-    </svg>
   )
 }
 

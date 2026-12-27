@@ -11,8 +11,10 @@ import {
   AppBarSlot,
   AppBarSlotProvider,
   FloatingAction,
+  FloatingActionSlot,
 } from './app-bar'
 import { AppShell } from './app-shell'
+import { EmptyState } from './empty-state'
 
 const setWidth = (value: number) =>
   Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value })
@@ -63,6 +65,28 @@ describe('app bar on phones', () => {
     expect(pill).toHaveClass('fixed', 'rounded-full', 'md:hidden')
     await userEvent.setup().click(pill)
     expect(onClick).toHaveBeenCalledOnce()
+  })
+
+  it('anchors the pill to the shell, out of the page', () => {
+    renderShell()
+    const pill = screen.getByRole('button', { name: 'Nova transação' })
+    expect(pill).toHaveClass('absolute')
+    expect(pill).not.toHaveClass('fixed')
+    expect(screen.getByRole('main')).not.toContainElement(pill)
+  })
+
+  it('keeps the pill of a card or dialog section where it was rendered', () => {
+    render(
+      <AppBarSlotProvider>
+        <div role="dialog" aria-label="Seção">
+          <FloatingAction>Novo</FloatingAction>
+        </div>
+        <FloatingActionSlot />
+      </AppBarSlotProvider>,
+    )
+    expect(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Novo' }),
+    ).toBeInTheDocument()
   })
 
   it('renders the app links with asChild', () => {
@@ -148,5 +172,36 @@ describe('AppBarActions in a hidden route', () => {
     await waitFor(() => expect(screen.queryByLabelText('Filtros')).not.toBeInTheDocument())
     rerender(<Shell mode="visible" />)
     expect(await screen.findByRole('button', { name: 'Filtros' })).toBeInTheDocument()
+  })
+})
+
+describe('FloatingAction in a hidden route', () => {
+  beforeEach(() => setWidth(400))
+  afterEach(() => setWidth(1024))
+
+  function Shell({ route }: { route: 'agenda' | 'clientes' }) {
+    return (
+      <AppBarSlotProvider>
+        <Activity mode={route === 'agenda' ? 'visible' : 'hidden'}>
+          <FloatingAction>Novo agendamento</FloatingAction>
+        </Activity>
+        <Activity mode={route === 'clientes' ? 'visible' : 'hidden'}>
+          <EmptyState title="Nenhum cliente" action={{ label: 'Novo cliente', onClick: vi.fn() }} />
+        </Activity>
+        <FloatingActionSlot />
+      </AppBarSlotProvider>
+    )
+  }
+
+  // An `EmptyState` holds its pill back while the document has a page's own
+  // one, so a hidden route's pill must be gone, not just invisible.
+  it('leaves the document with its route and comes back with it', async () => {
+    const { rerender } = render(<Shell route="agenda" />)
+    expect(await screen.findByText('Novo agendamento')).toBeInTheDocument()
+    rerender(<Shell route="clientes" />)
+    await waitFor(() => expect(screen.queryByText('Novo agendamento')).not.toBeInTheDocument())
+    expect(screen.getAllByRole('button', { name: 'Novo cliente' })).toHaveLength(2)
+    rerender(<Shell route="agenda" />)
+    expect(await screen.findByText('Novo agendamento')).toBeInTheDocument()
   })
 })

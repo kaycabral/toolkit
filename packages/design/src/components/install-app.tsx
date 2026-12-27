@@ -4,6 +4,7 @@ import { Download, Share, SquarePlus } from 'lucide-react'
 import * as React from 'react'
 
 import { useInstallPrompt, type InstallMethod } from '../hooks/use-install-prompt'
+import { cn } from '../lib/cn'
 import { Banner, BannerDescription, BannerTitle } from './banner'
 import { Button } from './button'
 import {
@@ -111,7 +112,11 @@ function InstallApp({
       {showBanner ? (
         <div
           data-slot="install-app"
-          className="animate-in fade-in slide-in-from-bottom-4 fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] z-50 sm:right-4 sm:left-auto sm:w-96"
+          className={cn(
+            'animate-in fade-in slide-in-from-bottom-4 fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] z-50 sm:right-4 sm:left-auto sm:w-96',
+            // Phones: above the page's floating create action (44px + 12px), never over it.
+            'max-md:in-[body:has([data-slot=floating-action-slot]>*)]:bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)]',
+          )}
         >
           <Banner
             role="region"
