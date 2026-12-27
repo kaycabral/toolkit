@@ -204,6 +204,20 @@ describe('AppShell', () => {
     expect(screen.queryByText('Conta')).not.toBeInTheDocument()
   })
 
+  it('keeps the row gap across group borders, so every row is evenly spaced', () => {
+    render(
+      <AppShell
+        sections={[...sections, { label: 'Mais', items: sections[0]!.items.slice(0, 1) }]}
+        pathname="/x"
+        renderNavLink={renderNavLink}
+      >
+        <main>x</main>
+      </AppShell>,
+    )
+    expect(screen.getByRole('group', { name: 'Mais' })).toHaveClass('pt-0.5')
+    expect(screen.getByRole('group', { name: 'Conta' })).toHaveClass('pb-0')
+  })
+
   it('omits the group label when a section has none', () => {
     render(
       <AppShell

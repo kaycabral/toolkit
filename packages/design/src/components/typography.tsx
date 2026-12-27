@@ -14,7 +14,8 @@ const typographyVariants = cva('', {
       h2: 'scroll-m-20 border-b pb-2 text-3xl font-semibold tracking-tight first:mt-0',
       h3: 'scroll-m-20 text-2xl font-semibold tracking-tight',
       h4: 'scroll-m-20 text-xl font-semibold tracking-tight',
-      // Page title — the app convention (smaller than shadcn's h1).
+      // Title of a standalone page (public, onboarding). Pages inside `AppShell`
+      // use `PageHeader`, whose title is one step smaller.
       pageTitle: 'font-display text-display font-semibold tracking-tight',
       // Compact screen/card title (confirmation cards, dialogs, panels).
       title: 'text-title font-semibold tracking-tight',

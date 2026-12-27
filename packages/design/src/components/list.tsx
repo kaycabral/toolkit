@@ -479,7 +479,13 @@ function List<T>({
       <div
         data-slot="list-root"
         // Phones: grow so an empty state centers in the rest of the screen.
-        className={cn('flex flex-col gap-4 max-md:flex-1', className)}
+        className={cn(
+          'flex flex-col gap-4 max-md:flex-1',
+          // The page header keeps `Main`'s 24px rhythm above the list (16px gap + 8px),
+          // so the content starts at the same height as on every other page.
+          'md:*:data-[slot=page-header]:mb-2',
+          className,
+        )}
       >
         {children}
       </div>

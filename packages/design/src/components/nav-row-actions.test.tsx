@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Package, Tag, Users } from 'lucide-react'
+import { Lock, type LucideIcon, Package, Tag, Users } from 'lucide-react'
+import { forwardRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { NavItem, NavSection } from '../lib/nav'
@@ -97,6 +98,31 @@ describe('nav row actions', () => {
     expect(onLink).not.toHaveBeenCalled()
   })
 
+  it('takes the place of the trailing icon while revealed', () => {
+    const Mark: LucideIcon = forwardRef(({ className }, ref) => (
+      <svg ref={ref} role="img" aria-label="Bloqueado" className={className} />
+    ))
+    Mark.displayName = 'Mark'
+    const row = { icon: Users, trailingIcon: Mark, match: 'prefix' } as const
+    shell([
+      {
+        label: '',
+        items: [
+          {
+            ...row,
+            href: '/plans',
+            label: 'Planos',
+            rowActions: { label: 'Novo em Planos', items: [{ label: 'Plano', onSelect: vi.fn() }] },
+          },
+          { ...row, href: '/reports', label: 'Relatórios' },
+        ],
+      },
+    ])
+    const lock = (name: RegExp) => within(screen.getByRole('link', { name })).getByRole('img')
+    expect(lock(/Planos/)).toHaveClass('group-hover/menu-item:opacity-0')
+    expect(lock(/Relatórios/)).not.toHaveClass('group-hover/menu-item:opacity-0')
+  })
+
   it('is absent on phones', async () => {
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 375 })
     try {
@@ -108,6 +134,7 @@ describe('nav row actions', () => {
               href: '/customers',
               label: 'Clientes',
               icon: Users,
+              trailingIcon: Lock,
               match: 'prefix',
               rowActions: {
                 label: 'Novo em Clientes',
@@ -116,10 +143,15 @@ describe('nav row actions', () => {
             },
           ],
         },
+        {
+          label: 'Mais',
+          items: [{ href: '/plans', label: 'Planos', icon: Tag, match: 'prefix' }],
+        },
       ])
       await userEvent.click(screen.getByRole('button', { name: /menu|navega/i }))
       expect(screen.getAllByText('Clientes').length).toBeGreaterThan(0)
       expect(screen.queryByRole('button', { name: 'Novo em Clientes' })).toBeNull()
+      expect(screen.getByRole('group', { name: 'Mais' })).toHaveClass('pt-1')
     } finally {
       Object.defineProperty(window, 'innerWidth', {
         writable: true,
