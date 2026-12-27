@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Lock, type LucideIcon, Package, Tag, Users } from 'lucide-react'
+import { forwardRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { NavItem, NavSection } from '../lib/nav'
@@ -98,9 +99,10 @@ describe('nav row actions', () => {
   })
 
   it('takes the place of the trailing icon while revealed', () => {
-    const Mark = (({ className }: { className?: string }) => (
-      <span role="img" aria-label="Bloqueado" className={className} />
-    )) as unknown as LucideIcon
+    const Mark: LucideIcon = forwardRef(({ className }, ref) => (
+      <svg ref={ref} role="img" aria-label="Bloqueado" className={className} />
+    ))
+    Mark.displayName = 'Mark'
     const row = { icon: Users, trailingIcon: Mark, match: 'prefix' } as const
     shell([
       {
