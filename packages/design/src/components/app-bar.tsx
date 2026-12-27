@@ -16,14 +16,20 @@ import { MOBILE_ACTION_PILL, MOBILE_PILL_BUTTON, MOBILE_ROUND_BUTTON } from '../
 type AppBarSlot = {
   target: HTMLElement | null
   setTarget: (node: HTMLElement | null) => void
+  floatingTarget: HTMLElement | null
+  setFloatingTarget: (node: HTMLElement | null) => void
 }
 
 const AppBarSlotContext = React.createContext<AppBarSlot | null>(null)
 
-/** Provided by `AppShell`: where `AppBarActions` portal to. */
+/** Provided by `AppShell`: where `AppBarActions` and `FloatingAction` portal to. */
 export function AppBarSlotProvider({ children }: { children: React.ReactNode }) {
   const [target, setTarget] = React.useState<HTMLElement | null>(null)
-  const value = React.useMemo(() => ({ target, setTarget }), [target])
+  const [floatingTarget, setFloatingTarget] = React.useState<HTMLElement | null>(null)
+  const value = React.useMemo(
+    () => ({ target, setTarget, floatingTarget, setFloatingTarget }),
+    [target, floatingTarget],
+  )
   return <AppBarSlotContext.Provider value={value}>{children}</AppBarSlotContext.Provider>
 }
 
@@ -41,6 +47,15 @@ export function AppBarSlot({ className }: { className?: string }) {
       className={cn(MOBILE_ACTION_PILL, className)}
     />
   )
+}
+
+/**
+ * Where the shell anchors the page's `FloatingAction`: beside the scroller,
+ * never inside it. Draws no box of its own; empty when the page has no pill.
+ */
+export function FloatingActionSlot() {
+  const slot = React.useContext(AppBarSlotContext)
+  return <div ref={slot?.setFloatingTarget} data-slot="floating-action-slot" className="contents" />
 }
 
 /**
@@ -93,30 +108,65 @@ export function AppBarButton({
   )
 }
 
+/** A pill in one of these belongs to the section, not to the screen: it stays where it was rendered. */
+const SECTION = '[data-slot=card], [role=dialog]'
+
+/**
+ * Where the pill goes. `hidden`: its route is one React keeps mounted but
+ * hidden (`<Activity>` runs the effects' cleanup). It must leave the document
+ * then, or an `EmptyState` of the visible route takes it for the page's own
+ * pill and holds its action back.
+ */
+type PillPlace = 'initial' | 'section' | 'shell' | 'hidden'
+
+function usePillPlace(enabled: boolean) {
+  const anchor = React.useRef<HTMLSpanElement>(null)
+  const [place, setPlace] = React.useState<PillPlace>('initial')
+  React.useLayoutEffect(() => {
+    if (!enabled) return
+    setPlace(anchor.current?.closest(SECTION) ? 'section' : 'shell')
+    return () => setPlace('hidden')
+  }, [enabled])
+  return { anchor, place }
+}
+
 /**
  * The screen's create action as the Claude app's floating pill ("+ Novo
  * projeto"): bottom right, over the content, clear of the home indicator.
  * Phones only, on the shell's own `isMobile` signal: on larger screens it
  * renders nothing and the page header keeps its button (before hydration CSS
- * hides it on `md+`). `asChild` renders the app's link instead of a button.
+ * hides it on `md+`). Inside `AppShell` it is anchored to the shell, out of the
+ * scroller, as the app bar is. `asChild` renders the app's link instead of a
+ * button.
  */
 export function FloatingAction({
   className,
   asChild = false,
   ...props
 }: React.ComponentProps<'button'> & { asChild?: boolean }) {
-  const mobile = useMobileState()
+  const phone = useMobileState() !== false
+  const slot = React.useContext(AppBarSlotContext)
+  const { anchor, place } = usePillPlace(phone)
+  if (!phone) return null
+  const target = place === 'shell' ? slot?.floatingTarget : null
   const Comp = asChild ? Slot.Root : 'button'
-  if (mobile === false) return null
-  return (
+  const pill = (
     <Comp
       data-slot="floating-action"
       type={asChild ? undefined : 'button'}
       className={cn(
-        'bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50 fixed right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] z-40 inline-flex h-11 items-center gap-2 rounded-full px-4 text-base font-medium shadow-lg outline-none focus-visible:ring-3 md:hidden [&_svg]:size-5 [&_svg]:shrink-0',
+        'bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50 right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] z-40 inline-flex h-11 items-center gap-2 rounded-full px-4 text-base font-medium shadow-lg outline-none focus-visible:ring-3 md:hidden [&_svg]:size-5 [&_svg]:shrink-0',
+        target ? 'absolute' : 'fixed',
         className,
       )}
       {...props}
     />
+  )
+  const placed = target ? createPortal(pill, target) : pill
+  return (
+    <>
+      <span ref={anchor} hidden />
+      {place === 'hidden' ? null : placed}
+    </>
   )
 }
