@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.67.1
+
+### Patch Changes
+
+- [#319](https://github.com/kaycabral/toolkit/pull/319) [`daaedba`](https://github.com/kaycabral/toolkit/commit/daaedba39f5967d4a4e3e4ac279639199d934ba2) Thanks [@kaycabral](https://github.com/kaycabral)! - One rhythm on every app page: sidebar rows keep the same gap across group borders, a `List` with a `PageHeader` starts its content 24px below it like `Main`, and a nav row's trailing icon gives its place to the row's "+" while it is revealed.
+
 ## 0.67.0
 
 ### Minor Changes
