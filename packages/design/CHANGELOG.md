@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.67.2
+
+### Patch Changes
+
+- [#321](https://github.com/kaycabral/toolkit/pull/321) [`e75481c`](https://github.com/kaycabral/toolkit/commit/e75481c9373f7d50bca708088a9ccac5af4644be) Thanks [@kaycabral](https://github.com/kaycabral)! - `FloatingAction` leaves the document while React keeps its route hidden (`<Activity>`), so an `EmptyState` reached from a page with a create action no longer loses its own pill on phones. Inside `AppShell` the pill is now anchored to the shell, out of the scroller, and the `InstallApp` banner sits above it instead of covering it.
+
 ## 0.67.1
 
 ### Patch Changes
