@@ -6,7 +6,7 @@ import { useMobileState } from '../hooks/use-mobile'
 import { useThemeRepaintKey } from '../hooks/use-theme-repaint-key'
 import { cn } from '../lib/cn'
 import { MOBILE_APP_BAR_ROW, MOBILE_BAR, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
-import { isActive, type NavSection } from '../lib/nav'
+import { isActive, type NavItem, type NavSection } from '../lib/nav'
 import { AppBarSlot, AppBarSlotProvider } from './app-bar'
 import { type AppShellMobileAccount, drawerAccount } from './app-shell-account'
 import { DesktopSidebarHeader } from './app-shell-desktop-header'
@@ -317,6 +317,9 @@ function ShellHeader({
   )
 }
 
+const TRAILING_YIELDS =
+  'transition-opacity group-hover/menu-item:opacity-0 group-has-[:focus-visible]/menu-item:opacity-0 group-has-[[data-slot=nav-row-action][data-open=true]]/menu-item:opacity-0 [@media(hover:none)]:opacity-100!'
+
 function ShellNav({
   sections,
   pathname,
@@ -345,6 +348,7 @@ function ShellNav({
     icon: React.ComponentType
     label: string
     trailingIcon?: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
+    rowActions?: NavItem['rowActions']
   }) => (
     <>
       <item.icon />
@@ -352,7 +356,11 @@ function ShellNav({
       {item.trailingIcon ? (
         <item.trailingIcon
           aria-hidden
-          className="text-muted-foreground ms-auto size-3.5! group-data-[collapsible=icon]:hidden"
+          className={cn(
+            'text-muted-foreground ms-auto size-3.5! group-data-[collapsible=icon]:hidden',
+            // The row's "+" takes this spot while it is revealed.
+            item.rowActions && !mobile && TRAILING_YIELDS,
+          )}
         />
       ) : null}
     </>
@@ -376,7 +384,8 @@ function ShellNav({
             aria-label={section.label || undefined}
             // Unnamed groups read as one list: same row gap across group borders.
             className={cn(
-              index > 0 && 'pt-0',
+              // The top padding IS that row gap (`SidebarMenu` below): 2px, 4px on phones.
+              index > 0 && (mobile ? 'pt-1' : 'pt-0.5'),
               index < sections.length - 1 && 'pb-0',
               (primaryAction || search) && index === 0 && 'pt-0',
             )}
