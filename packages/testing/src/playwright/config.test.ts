@@ -18,7 +18,10 @@ describe('defineE2EConfig', () => {
       forbidOnly: false,
       retries: 0,
       reporter: 'list',
-      use: { baseURL: 'http://127.0.0.1:3003', trace: 'retain-on-failure' },
+      use: {
+        baseURL: 'http://127.0.0.1:3003',
+        trace: { mode: 'retain-on-failure', screenshots: false },
+      },
       webServer: {
         command: 'pnpm run dev',
         url: 'http://127.0.0.1:3003',

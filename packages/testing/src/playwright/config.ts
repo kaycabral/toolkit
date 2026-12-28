@@ -32,8 +32,9 @@ export interface E2EConfigOptions {
  * On CI (`process.env.CI` set) it runs the production build, never reuses a
  * running server, forbids `.only` and reports with GitHub annotations; locally
  * it runs the dev server and reuses one already up. Always chromium, no
- * retries, traces kept for failing tests. Spread the result into Playwright's
- * `defineConfig` to add app specifics (`globalSetup`, `workers`, `shard`…).
+ * retries, traces kept for failing tests (without the filmstrip). Spread the
+ * result into Playwright's `defineConfig` to add app specifics (`globalSetup`,
+ * `workers`, `shard`…).
  *
  * @example
  * ```ts
@@ -66,7 +67,12 @@ export function defineE2EConfig(options: E2EConfigOptions): PlaywrightTestConfig
     forbidOnly: ci,
     retries: 0,
     reporter: ci ? 'github' : 'list',
-    use: { baseURL, trace: 'retain-on-failure' },
+    use: {
+      baseURL,
+      // Every test records, only failures are kept. The filmstrip is most of the
+      // recording cost; actions, DOM snapshots, network and console stay.
+      trace: { mode: 'retain-on-failure', screenshots: false },
+    },
     projects: [chromium],
     webServer: {
       command: ci ? ciCommand : devCommand,
