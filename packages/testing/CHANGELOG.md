@@ -1,5 +1,11 @@
 # @cbrl/testing
 
+## 0.4.3
+
+### Patch Changes
+
+- [#328](https://github.com/kaycabral/toolkit/pull/328) [`af70fca`](https://github.com/kaycabral/toolkit/commit/af70fca956c2648f4a31097a4a62081a3391fd86) Thanks [@kaycabral](https://github.com/kaycabral)! - `defineE2EConfig` records traces without the filmstrip (`screenshots: false`), which was most of the recording cost: about 20% less E2E time measured on one app. Traces of failing tests keep the actions, DOM snapshots, network and console. To get the filmstrip back, override `use.trace` in the app's config.
+
 ## 0.4.2
 
 ### Patch Changes
