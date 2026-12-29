@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.67.3
+
+### Patch Changes
+
+- [#331](https://github.com/kaycabral/toolkit/pull/331) [`540f8f1`](https://github.com/kaycabral/toolkit/commit/540f8f1ac958f22b86ceb8b14a9f03fad00722cb) Thanks [@kaycabral](https://github.com/kaycabral)! - `SelectTrigger` and `DropdownMenuTrigger` no longer open with the mouse inside a disabled `<fieldset>`.
+
 ## 0.67.2
 
 ### Patch Changes
