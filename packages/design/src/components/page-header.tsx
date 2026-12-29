@@ -162,9 +162,9 @@ type PageHeaderSkeletonProps = Omit<React.ComponentProps<'div'>, 'title'> & {
   title?: React.ReactNode
   /** Same as `PageHeader`'s. */
   titleSize?: 'default' | 'display'
-  /** @deprecated Ignored: a loading header draws no action placeholder, its action area stays empty. */
+  /** The page has actions: their row under the title is kept, empty, so nothing below it moves when they come. */
   action?: boolean
-  /** @deprecated Ignored, as `action`. */
+  /** @deprecated Ignored: the row of the actions stays empty. */
   actionWidth?: string
 }
 
@@ -173,7 +173,7 @@ function PageHeaderSkeleton({
   titleWidth = 'w-40',
   title,
   titleSize = 'default',
-  action: _action,
+  action = false,
   actionWidth: _actionWidth,
   className,
   ...props
@@ -183,7 +183,7 @@ function PageHeaderSkeleton({
     <div
       data-slot="page-header-skeleton"
       aria-busy="true"
-      className={cn('flex items-center justify-between gap-2 max-md:hidden', className)}
+      className={cn('flex flex-wrap items-center justify-between gap-x-2 max-md:hidden', className)}
       {...props}
     >
       {title ? (
@@ -191,6 +191,7 @@ function PageHeaderSkeleton({
       ) : (
         <Skeleton className={cn(titleSize === 'display' ? 'h-9' : 'h-6 md:h-7', titleWidth)} />
       )}
+      {action && <div data-slot="page-header-skeleton-actions" className="h-8 basis-full" />}
     </div>
   )
 }
