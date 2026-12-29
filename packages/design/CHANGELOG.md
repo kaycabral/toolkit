@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.68.0
+
+### Minor Changes
+
+- [#335](https://github.com/kaycabral/toolkit/pull/335) [`44aadca`](https://github.com/kaycabral/toolkit/commit/44aadcabb9e0e389677aaf5b579aa71dbc349672) Thanks [@kaycabral](https://github.com/kaycabral)! - `PageHeader` always lays out the same two rows on desktop: the title, then the tabs and every action right under it, with no margin between them. A page with only actions or a create action no longer puts them beside the title.
+
 ## 0.67.4
 
 ### Patch Changes
