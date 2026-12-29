@@ -57,6 +57,16 @@ describe('CreateDialog on phones', () => {
     expect(onSubmit).toHaveBeenCalledOnce()
   })
 
+  it('moves by its rise alone: no transition from the desktop box', () => {
+    setWidth(390)
+    render(<Harness />)
+    expect(screen.getByRole('dialog')).toHaveClass(
+      'transition-none',
+      'data-open:slide-in-from-bottom',
+      'translate-x-0',
+    )
+  })
+
   it('closes from the ✕', async () => {
     setWidth(390)
     const user = userEvent.setup()
