@@ -5,6 +5,7 @@ import * as React from 'react'
 
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
 import { cn } from '../lib/cn'
+import { ignoreWhenDisabled } from '../lib/disabled-pointer'
 import { CHECKBOX } from './checkbox'
 
 function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
@@ -18,9 +19,16 @@ function DropdownMenuPortal({
 }
 
 function DropdownMenuTrigger({
+  onPointerDown,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
-  return <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
+  return (
+    <DropdownMenuPrimitive.Trigger
+      data-slot="dropdown-menu-trigger"
+      onPointerDown={ignoreWhenDisabled(onPointerDown)}
+      {...props}
+    />
+  )
 }
 
 // Phones: the Claude iOS app's menu — a large rounded, translucent card,
