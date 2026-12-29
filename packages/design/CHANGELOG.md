@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.67.4
+
+### Patch Changes
+
+- [#333](https://github.com/kaycabral/toolkit/pull/333) [`e6dee72`](https://github.com/kaycabral/toolkit/commit/e6dee722a55a14894650dd75046ddb573070d5e9) Thanks [@kaycabral](https://github.com/kaycabral)! - Phone sheets (`CreateDialog`, settings) rise from the bottom again instead of coming in diagonally.
+
 ## 0.67.3
 
 ### Patch Changes
