@@ -50,8 +50,9 @@ type PageHeaderProps = Omit<React.ComponentProps<'div'>, 'title'> & {
 }
 
 /**
- * Title row of an app page: `<h1>` alone (no subtitle, as Claude) on the start side,
- * optional actions on the end side (wrapping below on narrow screens).
+ * Head of an app page: the `<h1>` alone (no subtitle, as Claude) and, right under
+ * it, one row with the tabs on the start side and every action on the end side.
+ * The same two rows on every page, whatever it has to offer.
  * Outer spacing is the caller's job — pass it via `className`.
  */
 function PageHeader({
@@ -94,7 +95,7 @@ function PageHeader({
       <div
         data-slot="page-header"
         className={cn(
-          'flex flex-wrap items-center justify-between gap-2',
+          'flex flex-wrap items-center justify-between gap-x-2',
           // Phones: the app bar already shows the title (Claude app) and the
           // create action is the floating pill, so the row draws no box of its
           // own (`contents`): only what is actually visible there takes part in
@@ -121,14 +122,11 @@ function PageHeader({
             data-slot="page-header-actions"
             start={tabs}
             className={cn(
-              // Claude's Projetos: the action shares the tabs/search row under
-              // the title. With no such row (only actions and/or the create
-              // action), it sits at the end of the title row instead of alone
-              // on a row of its own under it.
-              // `md:` only: on phones the header is `contents`, so this row sits in
-              // a column, where a full basis is a full HEIGHT — it would center
-              // the tabs in the empty space above an empty state.
-              tabs || toolbar ? 'md:basis-full md:mt-4' : 'shrink-0',
+              // Always the row under the title, with no space of its own between
+              // the two. `md:` only: on phones the header is `contents`, so this
+              // row sits in a column, where a full basis is a full HEIGHT (it
+              // would center the tabs in the empty space above an empty state).
+              'md:basis-full',
               // Phones: only the create action would be left here, and it floats instead.
               !tabs && !toolbar && !actions && 'max-md:hidden',
               // Phones without tabs: the row draws no box either, so a toolbar
