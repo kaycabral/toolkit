@@ -70,33 +70,20 @@ describe('PageHeaderSkeleton', () => {
 })
 
 describe('PageHeader layout', () => {
-  it('keeps a lone create action on the title row', () => {
-    render(
-      <PageHeader
-        role="group"
-        aria-label="Cabeçalho"
-        title="Leads"
-        primaryAction={{ label: 'Novo lead', onSelect: () => {} }}
-      />,
-    )
-    const html = screen.getByRole('group', { name: 'Cabeçalho' }).outerHTML
-    expect(html).not.toMatch(/page-header-actions"[^>]*basis-full/)
-  })
-
-  it('moves it to the row under the title when there is a toolbar', () => {
-    render(
-      <PageHeader
-        role="group"
-        aria-label="Cabeçalho"
-        title="Leads"
-        toolbar={<button type="button">Filtrar</button>}
-        primaryAction={{ label: 'Novo lead', onSelect: () => {} }}
-      />,
-    )
-    expect(screen.getByRole('group', { name: 'Cabeçalho' }).outerHTML).toMatch(
-      /page-header-actions"[^>]*basis-full/,
-    )
-  })
+  it.each([
+    ['only a create action', { primaryAction: { label: 'Novo lead', onSelect: () => {} } }],
+    ['only actions', { actions: <button type="button">Exportar</button> }],
+    ['a toolbar', { toolbar: <button type="button">Filtrar</button> }],
+  ])(
+    'puts every action on the row under the title, with no margin between them: %s',
+    (_, props) => {
+      render(<PageHeader role="group" aria-label="Cabeçalho" title="Leads" {...props} />)
+      const html = screen.getByRole('group', { name: 'Cabeçalho' }).outerHTML
+      expect(html).toMatch(/page-header-actions"[^>]*basis-full/)
+      expect(html).not.toMatch(/page-header-actions"[^>]*mt-/)
+      expect(html).not.toMatch(/data-slot="page-header" class="[^"]*\bgap-(y-)?\d/)
+    },
+  )
 
   describe('PageHeaderSkeleton sizes', () => {
     it('follows the display title size, with or without the real title', () => {
