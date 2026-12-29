@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.68.1
+
+### Patch Changes
+
+- [#337](https://github.com/kaycabral/toolkit/pull/337) [`c06d1a7`](https://github.com/kaycabral/toolkit/commit/c06d1a709d71031b2723778e7eda97ab6d8e0066) Thanks [@kaycabral](https://github.com/kaycabral)! - `PageHeaderSkeleton`'s `action` keeps the row the actions now have under the title, empty, so the page does not move down when they load.
+
 ## 0.68.0
 
 ### Minor Changes
