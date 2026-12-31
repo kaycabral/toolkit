@@ -112,6 +112,10 @@
   --data-8: oklch(0.55 0.17 345);
   --data-9: oklch(0.55 0.17 280);
   --data-10: oklch(0.55 0.135 125);
+  /* Deeper tones (brown, wine, plum), for more things than there are hues. */
+  --data-11: oklch(0.38 0.075 55);
+  --data-12: oklch(0.38 0.13 12);
+  --data-13: oklch(0.38 0.13 322);
   /*
    * Semantic status/finance tokens (contrast checked for WCAG AA: >= 4.5:1
    * for each foreground pair, and for `positive`/`negative` text on page and
@@ -198,6 +202,9 @@
   --data-8: oklch(0.75 0.17 345);
   --data-9: oklch(0.75 0.13 280);
   --data-10: oklch(0.75 0.17 125);
+  --data-11: oklch(0.65 0.09 55);
+  --data-12: oklch(0.67 0.2 12);
+  --data-13: oklch(0.67 0.19 322);
   --success: oklch(0.723 0.219 149.579);
   --success-foreground: oklch(0.145 0 0);
   --success-muted: oklch(0.266 0.065 152.934);
@@ -362,6 +369,9 @@
   --color-data-8: var(--data-8);
   --color-data-9: var(--data-9);
   --color-data-10: var(--data-10);
+  --color-data-11: var(--data-11);
+  --color-data-12: var(--data-12);
+  --color-data-13: var(--data-13);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-success-muted: var(--success-muted);
