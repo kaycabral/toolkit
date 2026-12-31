@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.73.0
+
+### Minor Changes
+
+- [#347](https://github.com/kaycabral/toolkit/pull/347) [`874853e`](https://github.com/kaycabral/toolkit/commit/874853ecbed786ddda94850612e91f687c5fa18d) Thanks [@kaycabral](https://github.com/kaycabral)! - Settings on phones: the lit ✓ keeps its fill inside the app bar pill, and an icon or color picker goes under its label. A group's title truncates before its action shrinks.
+
 ## 0.72.0
 
 ### Minor Changes
