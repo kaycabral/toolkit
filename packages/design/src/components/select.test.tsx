@@ -102,9 +102,12 @@ describe('Select', () => {
         </SelectContent>
       </Select>,
     )
-    const icon = screen.getByRole('img', { name: 'Loja' })
-    expect(icon.parentElement).toHaveClass('flex', 'items-center')
-    expect(icon.parentElement).toHaveTextContent('Loja do bairro')
+    const row = within(screen.getByRole('option')).getByText(
+      (_, element) => element?.getAttribute('data-slot') === 'select-item-row',
+    )
+    expect(row).toHaveClass('flex', 'items-center')
+    expect(within(row).getByRole('img', { name: 'Loja' })).toBeInTheDocument()
+    expect(within(row).getByText('Loja do bairro')).toBeInTheDocument()
   })
 
   it('renders a small trigger when size is sm', () => {
