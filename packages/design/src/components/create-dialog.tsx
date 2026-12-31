@@ -1,12 +1,12 @@
 'use client'
 
-import { ArrowRight, Trash2 } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import * as React from 'react'
 
 import { useMobileState } from '../hooks/use-mobile'
 import { pendingLabelFor, useSubmitGuard } from '../hooks/use-submit-guard'
 import { cn } from '../lib/cn'
-import { MOBILE_ROUND_BUTTON, MOBILE_SHEET_CONTENT } from '../lib/mobile-chrome'
+import { MOBILE_SHEET_CONTENT } from '../lib/mobile-chrome'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -117,8 +117,9 @@ export type CreateDialogProps = {
   discard?: CreateDialogDiscard
   /**
    * A destructive action of an edit dialog ("Excluir"): a red text button at
-   * the start of the footer on larger screens, a red trash icon before the ✓
-   * on phones. Ask for confirmation in `onSelect` when it cannot be undone.
+   * the start of the footer on larger screens; on phones a row of its own after
+   * the form, red and centered, as "Apagar Evento" in Apple's Calendar. Ask for
+   * confirmation in `onSelect` when it cannot be undone.
    */
   destructiveAction?: CreateDialogDestructiveAction
   /**
@@ -146,11 +147,11 @@ export type CreateDialogReading = {
 }
 
 export type CreateDialogDestructiveAction = {
-  /** "Excluir", "Arquivar"… (also the trash icon's accessible name on phones). */
+  /** "Excluir", "Arquivar"… */
   label: string
+  /** What it says on phones, where the row stands alone ("Excluir transação"). Defaults to `label`. */
+  phoneLabel?: string
   onSelect: () => void
-  /** Phone icon; defaults to a trash can. */
-  icon?: React.ReactNode
 }
 
 // Where a stepped dialog is and what its primary action does there. Without
@@ -253,15 +254,11 @@ function PhoneDestructive({
     <button
       type="button"
       data-slot="create-dialog-destructive"
-      aria-label={action.label}
       disabled={disabled}
       onClick={action.onSelect}
-      className={cn(
-        MOBILE_ROUND_BUTTON,
-        'text-destructive disabled:pointer-events-none disabled:opacity-50',
-      )}
+      className="bg-sheet-raised rounded-group text-destructive active:bg-muted focus-visible:bg-muted mt-3 min-h-13 w-full px-4 text-center text-base outline-none disabled:pointer-events-none disabled:opacity-50"
     >
-      {action.icon ?? <Trash2 aria-hidden />}
+      {action.phoneLabel ?? action.label}
     </button>
   )
 }
@@ -392,6 +389,9 @@ export function CreateDialog({
       }}
     >
       {children}
+      {mobile && destructiveAction ? (
+        <PhoneDestructive action={destructiveAction} disabled={pending} />
+      ) : null}
       <span role="status" aria-live="polite" className="sr-only">
         {pending ? progress : ''}
       </span>
@@ -429,11 +429,6 @@ export function CreateDialog({
               submitPending={pending}
               submitIcon={onFinalStep ? undefined : <ArrowRight aria-hidden />}
               form={formId}
-              actions={
-                destructiveAction ? (
-                  <PhoneDestructive action={destructiveAction} disabled={pending} />
-                ) : undefined
-              }
             />
             <div
               ref={scrollRef}

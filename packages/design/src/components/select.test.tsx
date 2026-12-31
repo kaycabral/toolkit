@@ -2,6 +2,7 @@ import { expectNoA11yViolations } from '@cbrl/testing/a11y'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { PHONE_CHECK_ROW, PHONE_CONTENT } from '../lib/phone-menu'
 import {
   Select,
   SelectContent,
@@ -34,6 +35,14 @@ function Picker({ defaultOpen = false }: { defaultOpen?: boolean }) {
 }
 
 describe('Select', () => {
+  it('opens on phones as the same card as a menu, the check before the name', () => {
+    render(<Picker defaultOpen />)
+    expect(screen.getByRole('listbox')).toHaveClass(...PHONE_CONTENT.split(' '))
+    expect(screen.getByRole('option', { name: 'Matriz' })).toHaveClass(
+      ...PHONE_CHECK_ROW.split(' '),
+    )
+  })
+
   it('renders the trigger with its placeholder when closed', () => {
     render(<Picker />)
     const trigger = screen.getByRole('combobox', { name: 'Unidade' })
