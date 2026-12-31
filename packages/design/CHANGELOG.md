@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.76.0
+
+### Minor Changes
+
+- [#355](https://github.com/kaycabral/toolkit/pull/355) [`e34f8e4`](https://github.com/kaycabral/toolkit/commit/e34f8e45f59796f7f484754ec3d8e9b96335df07) Thanks [@kaycabral](https://github.com/kaycabral)! - `StatCard` takes `info` (how the number is worked out, behind an "i") and `action` (a control in its corner); `InfoHint` is the "i" for any title. Phones: larger screen titles in the app bar; a `ToolbarSearch` that is a mode of the screen (`onClose`) takes the app bar's place at the top, and no longer has `actions`. A `Table` no longer holds the page's scroll when a finger goes down over it.
+
 ## 0.75.0
 
 ### Minor Changes
