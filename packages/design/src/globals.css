@@ -114,6 +114,16 @@
  */
 :root {
   --safe-top: max(env(safe-area-inset-top, 0px), 1rem);
+  /*
+   * How far actions floating at the bottom sit from the screen's edge: iOS
+   * measures it from the edge, not from the home indicator's area (28pt over a
+   * 34pt inset in Apple's Calendar), so they reach a little into it. Without
+   * an inset they keep the 1rem of the sides.
+   */
+  --safe-bottom: max(calc(env(safe-area-inset-bottom, 0px) - 0.375rem), 1rem);
+}
+@utility bottom-safe {
+  bottom: var(--safe-bottom);
 }
 @utility pt-safe {
   padding-top: var(--safe-top);
