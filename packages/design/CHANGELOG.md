@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.75.0
+
+### Minor Changes
+
+- [#353](https://github.com/kaycabral/toolkit/pull/353) [`7e0613f`](https://github.com/kaycabral/toolkit/commit/7e0613f06b34f431a0348fcb091f78c22076be28) Thanks [@kaycabral](https://github.com/kaycabral)! - `BottomActions`: a screen's tools as one pill at the bottom centre on phones. `FloatingAction` takes `size="icon"`. `ToolbarSearch` can be a mode of the screen (`onClose`, `focusOnOpen`, `actions`).
+
 ## 0.74.1
 
 ### Patch Changes
