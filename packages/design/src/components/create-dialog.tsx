@@ -308,7 +308,8 @@ function useLeave({
       setAsked(null)
       asked?.()
     },
-    requestOpenChange: (next: boolean) => (next ? onOpenChange(true) : go(close)),
+    // The dialog has no trigger inside: it only ever asks to close.
+    requestClose: () => go(close),
     requestCancel: () => go((reading ? undefined : onCancel) ?? close),
   }
 }
@@ -409,7 +410,7 @@ export function CreateDialog({
   if (mobile) {
     return (
       <>
-        <Dialog open={open} onOpenChange={leave.requestOpenChange}>
+        <Dialog open={open} onOpenChange={leave.requestClose}>
           <DialogContent
             data-slot="create-dialog"
             showCloseButton={false}
@@ -450,7 +451,7 @@ export function CreateDialog({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={leave.requestOpenChange}>
+      <Dialog open={open} onOpenChange={leave.requestClose}>
         <DialogContent
           ref={scrollRef}
           data-slot="create-dialog"

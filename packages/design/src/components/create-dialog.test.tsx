@@ -378,4 +378,48 @@ describe('CreateDialog reading', () => {
     await user.click(screen.getByRole('button', { name: 'Fechar' }))
     expect(onClose).toHaveBeenCalled()
   })
+
+  it.each([390, 1024])('takes its own labels, and closes without an onCancel (%i)', async (w) => {
+    setWidth(w)
+    const user = userEvent.setup()
+    const onOpenChange = vi.fn()
+    const props = { open: true, onOpenChange, title: 'Conta', onSubmit: vi.fn() }
+    const reading = { onEdit: vi.fn(), editLabel: 'Alterar', closeLabel: 'Voltar' }
+    const { rerender } = render(
+      <CreateDialog {...props} reading={reading}>
+        <Input aria-label="Nome" />
+      </CreateDialog>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Alterar' }))
+    expect(reading.onEdit).toHaveBeenCalledOnce()
+    expect(screen.getByRole('button', { name: 'Voltar' })).toBeInTheDocument()
+
+    rerender(
+      <CreateDialog {...props}>
+        <Input aria-label="Nome" />
+      </CreateDialog>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('goes on editing when what was typed is kept', async () => {
+    const user = userEvent.setup()
+    const onCancel = vi.fn()
+    render(
+      <CreateDialog
+        open
+        onOpenChange={vi.fn()}
+        title="Conta"
+        onSubmit={vi.fn()}
+        dirty
+        onCancel={onCancel}
+      >
+        <Input aria-label="Nome" />
+      </CreateDialog>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await user.click(await screen.findByRole('button', { name: 'Continuar editando' }))
+    expect(onCancel).not.toHaveBeenCalled()
+  })
 })
