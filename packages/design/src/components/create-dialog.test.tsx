@@ -319,7 +319,7 @@ describe('CreateDialog destructive action', () => {
     render(<EditHarness onDelete={onDelete} />)
     const button = screen.getByRole('button', { name: 'Excluir' })
     // Inside the form, not in the bar, and never its submit.
-    expect(button.closest('form')).not.toBeNull()
+    expect(button).toHaveProperty('form', expect.any(HTMLFormElement))
     expect(button).toHaveAttribute('type', 'button')
     await user.click(button)
     expect(onDelete).toHaveBeenCalledOnce()
