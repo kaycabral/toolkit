@@ -6,6 +6,13 @@ import * as React from 'react'
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
 import { cn } from '../lib/cn'
 import { ignoreWhenDisabled } from '../lib/disabled-pointer'
+import {
+  PHONE_CHECK_ROW,
+  PHONE_CONTENT,
+  PHONE_INDICATOR,
+  PHONE_LABEL,
+  PHONE_ROW,
+} from '../lib/phone-menu'
 import { CHECKBOX } from './checkbox'
 
 function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
@@ -30,15 +37,6 @@ function DropdownMenuTrigger({
     />
   )
 }
-
-// Phones: the Claude iOS app's menu — a large rounded, translucent card,
-// native-height rows (44px, 17px text) and the check on the left.
-const PHONE_CONTENT =
-  'max-md:bg-popover/85 max-md:rounded-[28px] max-md:p-2 max-md:shadow-2xl max-md:backdrop-blur-xl max-md:backdrop-saturate-150'
-const PHONE_ROW =
-  "max-md:min-h-11 max-md:gap-3 max-md:rounded-xl max-md:px-3 max-md:text-base max-md:[&_svg:not([class*='size-'])]:size-5"
-const PHONE_CHECK_ROW = cn(PHONE_ROW, 'max-md:pr-3 max-md:pl-10')
-const PHONE_INDICATOR = 'max-md:right-auto max-md:left-3'
 
 // Which `DropdownMenuDrill` of the open menu is expanded (null: none).
 const DrillContext = React.createContext<{
@@ -325,7 +323,8 @@ function DropdownMenuLabel({
       data-slot="dropdown-menu-label"
       data-inset={inset}
       className={cn(
-        'text-muted-foreground px-1.5 py-1 text-xs font-medium data-inset:pl-7 max-md:px-3 max-md:pt-2 max-md:text-sm',
+        'text-muted-foreground px-1.5 py-1 text-xs font-medium data-inset:pl-7',
+        PHONE_LABEL,
         className,
       )}
       {...props}

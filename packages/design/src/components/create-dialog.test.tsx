@@ -312,14 +312,15 @@ describe('CreateDialog destructive action', () => {
     expect(onDelete).toHaveBeenCalledOnce()
   })
 
-  it('is a trash icon in the sheet bar on phones', async () => {
+  it('is a row of its own after the form on phones', async () => {
     setWidth(390)
     const user = userEvent.setup()
     const onDelete = vi.fn()
     render(<EditHarness onDelete={onDelete} />)
     const button = screen.getByRole('button', { name: 'Excluir' })
-    // An icon: the label is only its accessible name.
-    expect(button).not.toHaveTextContent('Excluir')
+    // Inside the form, not in the bar, and never its submit.
+    expect(button.closest('form')).not.toBeNull()
+    expect(button).toHaveAttribute('type', 'button')
     await user.click(button)
     expect(onDelete).toHaveBeenCalledOnce()
   })
