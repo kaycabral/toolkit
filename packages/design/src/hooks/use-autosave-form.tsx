@@ -122,7 +122,8 @@ export function useAutosaveForm({ submit, successMessage, onSaved }: AutosaveFor
             'disabled:pointer-events-none disabled:opacity-50',
             dirty &&
               !pending &&
-              'bg-primary text-primary-foreground hover:bg-primary/90 border-transparent',
+              // The pill clears its buttons' fill: the lit one needs its own there too.
+              'bg-primary text-primary-foreground hover:bg-primary/90 in-data-[slot=app-bar-actions]:bg-primary in-data-[slot=app-bar-actions]:hover:bg-primary/90 border-transparent',
           )}
         >
           <Check />

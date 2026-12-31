@@ -53,6 +53,9 @@ describe('useAutosaveForm on phones', () => {
     await user.selectOptions(screen.getByLabelText('Tipo'), 'b')
     expect(submit).not.toHaveBeenCalled()
     expect(check).toBeEnabled()
+    // Its fill survives the pill, which clears the one of its buttons.
+    expect(check).toHaveClass('in-data-[slot=app-bar-actions]:bg-primary')
+    expect(check).not.toHaveClass('in-data-[slot=app-bar-actions]:bg-transparent')
 
     await user.click(check)
     await waitFor(() => expect(submit).toHaveBeenCalledOnce())

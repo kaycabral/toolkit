@@ -449,13 +449,13 @@ export function SettingsGroup({
       {title || action ? (
         <div className="flex min-h-8 items-center justify-between gap-4">
           {title ? (
-            <h3 className="text-sm font-medium max-md:text-muted-foreground max-md:px-4 max-md:font-normal">
+            <h3 className="min-w-0 text-sm font-medium max-md:text-muted-foreground max-md:px-4 max-md:font-normal">
               {title}
             </h3>
           ) : (
             <span />
           )}
-          {action ? <div className="flex items-center gap-2">{action}</div> : null}
+          {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
         </div>
       ) : null}
       {listLabel === undefined ? (
@@ -569,6 +569,9 @@ export function SettingsItem({
         stacked ? 'flex-col gap-2' : 'items-center justify-between',
         // Phones (Claude app): a text field sits in the row itself, right after
         // a fixed label column ("Nome completo  Guardian"), with no box.
+        // An icon or color picker is wider than the row: it goes under its label.
+        !stacked &&
+          'max-md:has-[[data-slot=icon-picker]]:flex-col max-md:has-[[data-slot=icon-picker]]:items-start max-md:has-[[data-slot=icon-picker]]:gap-2 max-md:has-[[data-slot=swatch-picker]]:flex-col max-md:has-[[data-slot=swatch-picker]]:items-start max-md:has-[[data-slot=swatch-picker]]:gap-2',
         !stacked &&
           'max-md:[&:has([data-slot=settings-item-control]_[data-slot=input])>:first-child]:w-32 max-md:[&:has([data-slot=settings-item-control]_[data-slot=input])>:first-child]:shrink-0',
         className,
