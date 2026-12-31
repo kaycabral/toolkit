@@ -1,19 +1,12 @@
 'use client'
 
-import { ArrowLeft, ArrowRight, Check, Trash2, X } from 'lucide-react'
-import { Dialog as DialogPrimitive } from 'radix-ui'
+import { ArrowRight, Trash2 } from 'lucide-react'
 import * as React from 'react'
 
 import { useMobileState } from '../hooks/use-mobile'
 import { pendingLabelFor, useSubmitGuard } from '../hooks/use-submit-guard'
-import { useThemeRepaintKey } from '../hooks/use-theme-repaint-key'
 import { cn } from '../lib/cn'
-import {
-  MOBILE_BAR_ROW,
-  MOBILE_ROUND_BUTTON,
-  MOBILE_SHEET_BAR,
-  MOBILE_SHEET_CONTENT,
-} from '../lib/mobile-chrome'
+import { MOBILE_ROUND_BUTTON, MOBILE_SHEET_CONTENT } from '../lib/mobile-chrome'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,7 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from './dialog'
-import { Spinner } from './spinner'
+import { SheetBar } from './sheet-bar'
 import { Stepper } from './stepper'
 
 // The "create something" modal of every app (space, account, goal…), as the
@@ -46,155 +39,14 @@ import { Stepper } from './stepper'
 // Phones: pill fields on raised fill, labels above (Claude's create sheet).
 const PHONE_FIELDS = cn(
   '[&_[data-slot=input]]:h-12 [&_[data-slot=input]]:rounded-full [&_[data-slot=input]]:bg-sheet-raised [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:text-base',
-  '[&_[data-slot=select-trigger]]:h-12 [&_[data-slot=select-trigger]]:w-full [&_[data-slot=select-trigger]]:rounded-full [&_[data-slot=select-trigger]]:bg-sheet-raised [&_[data-slot=select-trigger]]:px-4 [&_[data-slot=select-trigger]]:text-base',
+  // A `plain` select is the value of a list row, not a pill.
+  '[&_[data-slot=select-trigger]:not([data-variant=plain])]:h-12 [&_[data-slot=select-trigger]:not([data-variant=plain])]:w-full [&_[data-slot=select-trigger]:not([data-variant=plain])]:rounded-full [&_[data-slot=select-trigger]:not([data-variant=plain])]:bg-sheet-raised [&_[data-slot=select-trigger]:not([data-variant=plain])]:px-4 [&_[data-slot=select-trigger]:not([data-variant=plain])]:text-base',
   '[&_[data-slot=textarea]]:bg-sheet-raised [&_[data-slot=textarea]]:rounded-3xl [&_[data-slot=textarea]]:px-4 [&_[data-slot=textarea]]:text-base',
   '[&_[data-slot=field-label]]:text-muted-foreground [&_[data-slot=field-label]]:px-1 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium',
   '[&_[data-slot=label]]:text-muted-foreground [&_[data-slot=label]]:px-1 [&_[data-slot=label]]:text-base [&_[data-slot=label]]:font-medium',
   // An input with an addon (R$, a search icon): the group is the pill.
   '[&_[data-slot=input-group]]:h-12 [&_[data-slot=input-group]]:rounded-full [&_[data-slot=input-group]]:bg-sheet-raised [&_[data-slot=input-group]]:px-2 [&_[data-slot=input-group]_[data-slot=input]]:h-auto [&_[data-slot=input-group]_[data-slot=input]]:bg-transparent',
 )
-
-/**
- * The bar of a phone sheet (Claude's "Criar projeto"): ✕ on the left, the
- * title centered, extra icon buttons (`actions`) and the round ✓ on the right.
- * The ✓ is a submit button — of the surrounding form, or of `form` (an id).
- * Use inside a `DialogContent` with `SHEET_DIALOG_CLASS`; `CreateDialog`
- * builds on it, and screens with their own form (an editor) can use it alone.
- */
-export function SheetBar({
-  title,
-  description,
-  closeLabel = 'Cancelar',
-  onClose,
-  onBack,
-  backLabel = 'Voltar',
-  submitLabel,
-  submitDisabled = false,
-  submitPending = false,
-  form,
-  submitIcon,
-  actions,
-  className,
-}: {
-  title: React.ReactNode
-  /** For readers only (the bar has no room). */
-  description?: React.ReactNode
-  /** Accessible name of the ✕. */
-  closeLabel?: string
-  /** Runs on ✕; without it the ✕ closes the surrounding dialog. */
-  onClose?: () => void
-  /** Turns the ✕ into a ← that runs this (a step back in a stepped sheet). */
-  onBack?: () => void
-  /** Accessible name of the ←. Defaults to "Voltar". */
-  backLabel?: string
-  /** Accessible name of the ✓; no ✓ without it. */
-  submitLabel?: string
-  submitDisabled?: boolean
-  /** A submit in flight: the ✓ turns into a spinner and stays disabled. */
-  submitPending?: boolean
-  /** Id of the form the ✓ submits (else the form around the bar). */
-  form?: string
-  /** Icon of the round submit (a → to go to the next step). Defaults to ✓. */
-  submitIcon?: React.ReactNode
-  /** Icon buttons before the ✓ (e.g. delete, duplicate). */
-  actions?: React.ReactNode
-  className?: string
-}) {
-  const repaintKey = useThemeRepaintKey()
-  return (
-    <div
-      key={repaintKey}
-      data-slot="sheet-bar"
-      className={cn(
-        MOBILE_SHEET_BAR,
-        'relative flex shrink-0 items-center gap-2 px-4',
-        MOBILE_BAR_ROW,
-        className,
-      )}
-    >
-      <LeadingButton
-        closeLabel={closeLabel}
-        onClose={onClose}
-        backLabel={backLabel}
-        onBack={onBack}
-      />
-      {/* Centered over the bar; with extra icon buttons there is no room on
-          both sides, so the title takes the space between them instead of
-          sliding under them. */}
-      <DialogTitle
-        className={cn(
-          'pointer-events-none truncate text-center text-base font-semibold',
-          actions ? 'min-w-0 flex-1' : 'absolute inset-x-20',
-        )}
-      >
-        {title}
-      </DialogTitle>
-      {description ? (
-        <DialogDescription className="sr-only">{description}</DialogDescription>
-      ) : null}
-      <div className="ml-auto flex shrink-0 items-center gap-2">
-        {actions}
-        {submitLabel ? (
-          <button
-            type="submit"
-            form={form}
-            aria-label={submitLabel}
-            aria-busy={submitPending || undefined}
-            data-pending={submitPending ? '' : undefined}
-            disabled={submitDisabled || submitPending}
-            className={cn(
-              MOBILE_ROUND_BUTTON,
-              'disabled:pointer-events-none disabled:opacity-50',
-              submitPending && 'disabled:opacity-100',
-              (!submitDisabled || submitPending) &&
-                'bg-primary text-primary-foreground hover:bg-primary/90 border-transparent',
-            )}
-          >
-            {submitPending ? <Spinner /> : (submitIcon ?? <Check aria-hidden />)}
-          </button>
-        ) : null}
-      </div>
-    </div>
-  )
-}
-
-// The left button of a SheetBar: ← when there is a step to go back to, else ✕.
-function LeadingButton({
-  closeLabel,
-  onClose,
-  backLabel,
-  onBack,
-}: {
-  closeLabel: string
-  onClose?: () => void
-  backLabel: string
-  onBack?: () => void
-}) {
-  if (onBack) {
-    return (
-      <button type="button" aria-label={backLabel} className={MOBILE_ROUND_BUTTON} onClick={onBack}>
-        <ArrowLeft aria-hidden />
-      </button>
-    )
-  }
-  if (onClose) {
-    return (
-      <button
-        type="button"
-        aria-label={closeLabel}
-        className={MOBILE_ROUND_BUTTON}
-        onClick={onClose}
-      >
-        <X aria-hidden />
-      </button>
-    )
-  }
-  return (
-    <DialogPrimitive.Close aria-label={closeLabel} className={MOBILE_ROUND_BUTTON}>
-      <X aria-hidden />
-    </DialogPrimitive.Close>
-  )
-}
 
 /** `DialogContent` class of a phone sheet: full screen under the status bar. */
 export const SHEET_DIALOG_CLASS = MOBILE_SHEET_CONTENT
@@ -269,9 +121,28 @@ export type CreateDialogProps = {
    * on phones. Ask for confirmation in `onSelect` when it cannot be undone.
    */
   destructiveAction?: CreateDialogDestructiveAction
+  /**
+   * What exists already is being read, not edited: "Editar" takes the place of
+   * the submit. Leave it out once there is something to save.
+   */
+  reading?: CreateDialogReading
+  /**
+   * What ✕ / Cancelar does instead of closing (after asking about what would
+   * be lost): back to reading, from an edit started there. Esc and a click
+   * outside still close.
+   */
+  onCancel?: () => void
   /** The fields (`Field` + `FieldLabel` + `Input`/`Select`/`Textarea`…). */
   children: React.ReactNode
   className?: string
+}
+
+export type CreateDialogReading = {
+  onEdit: () => void
+  /** Defaults to "Editar". */
+  editLabel?: string
+  /** Label of the ✕ / close button while reading. Defaults to "Fechar". */
+  closeLabel?: string
 }
 
 export type CreateDialogDestructiveAction = {
@@ -332,6 +203,92 @@ function DiscardConfirm({
   )
 }
 
+// The footer's main button: the submit, or "Editar" while reading.
+function FooterPrimary({
+  formId,
+  label,
+  disabled,
+  pending,
+  progress,
+  reading,
+}: {
+  formId: string
+  label: string
+  disabled: boolean
+  pending: boolean
+  progress: string
+  reading: CreateDialogReading | undefined
+}) {
+  if (reading) return <Button onClick={reading.onEdit}>{reading.editLabel ?? 'Editar'}</Button>
+  return (
+    <Button
+      type="submit"
+      form={formId}
+      disabled={disabled}
+      pending={pending}
+      pendingLabel={progress}
+    >
+      {label}
+    </Button>
+  )
+}
+
+function PhoneDestructive({
+  action,
+  disabled,
+}: {
+  action: CreateDialogDestructiveAction
+  disabled: boolean
+}) {
+  return (
+    <button
+      type="button"
+      data-slot="create-dialog-destructive"
+      aria-label={action.label}
+      disabled={disabled}
+      onClick={action.onSelect}
+      className={cn(
+        MOBILE_ROUND_BUTTON,
+        'text-destructive disabled:pointer-events-none disabled:opacity-50',
+      )}
+    >
+      {action.icon ?? <Trash2 aria-hidden />}
+    </button>
+  )
+}
+
+const dismissLabelOf = (reading: CreateDialogReading | undefined, cancelLabel: string) =>
+  reading ? (reading.closeLabel ?? 'Fechar') : cancelLabel
+
+// Leaving the dialog: by ✕ / Cancelar (which may go back to reading instead of
+// closing) or by closing it. What is unsaved is asked about first.
+function useLeave({
+  unsaved,
+  onOpenChange,
+  onCancel,
+  reading,
+}: {
+  unsaved: boolean
+  onOpenChange: (open: boolean) => void
+  onCancel: (() => void) | undefined
+  reading: CreateDialogReading | undefined
+}) {
+  const [asked, setAsked] = React.useState<(() => void) | null>(null)
+  const close = () => onOpenChange(false)
+  // `() => way`: a function given to a setter is called, not stored.
+  const go = (way: () => void) => (unsaved ? setAsked(() => way) : way())
+  return {
+    asking: asked !== null,
+    stay: () => setAsked(null),
+    discard: () => {
+      setAsked(null)
+      asked?.()
+    },
+    requestOpenChange: (next: boolean) => (next ? onOpenChange(true) : go(close)),
+    requestCancel: () => go((reading ? undefined : onCancel) ?? close),
+  }
+}
+
 export function CreateDialog({
   open,
   onOpenChange,
@@ -347,14 +304,22 @@ export function CreateDialog({
   dirty = false,
   discard,
   destructiveAction,
+  reading,
+  onCancel,
   children,
   className,
 }: CreateDialogProps) {
   const formId = React.useId()
   const mobile = useMobileState() === true
   const { pending, run } = useSubmitGuard(pendingProp)
-  const [confirmingDiscard, setConfirmingDiscard] = React.useState(false)
+  const leave = useLeave({
+    unsaved: dirty && !pending,
+    onOpenChange,
+    onCancel,
+    reading,
+  })
   const scrollRef = React.useRef<HTMLDivElement>(null)
+  const dismissLabel = dismissLabelOf(reading, cancelLabel)
   const progress = pendingLabel ?? pendingLabelFor(submitLabel)
 
   const flow = stepFlow(steps, submitLabel, canSubmit)
@@ -364,14 +329,6 @@ export function CreateDialog({
   React.useEffect(() => {
     scrollRef.current?.scrollTo?.({ top: 0 })
   }, [step])
-
-  function requestOpenChange(next: boolean) {
-    if (!next && dirty && !pending) {
-      setConfirmingDiscard(true)
-      return
-    }
-    onOpenChange(next)
-  }
 
   const stepper = steps ? (
     <Stepper
@@ -403,7 +360,7 @@ export function CreateDialog({
           if (canAdvance) flow.goNext()
           return
         }
-        if (!canSubmit) return
+        if (!canSubmit || reading) return
         const data = new FormData(event.currentTarget)
         run(() => onSubmit(data))
       }}
@@ -417,20 +374,17 @@ export function CreateDialog({
 
   const discardDialog = (
     <DiscardConfirm
-      open={confirmingDiscard}
-      onOpenChange={setConfirmingDiscard}
+      open={leave.asking}
+      onOpenChange={leave.stay}
       copy={discard}
-      onDiscard={() => {
-        setConfirmingDiscard(false)
-        onOpenChange(false)
-      }}
+      onDiscard={leave.discard}
     />
   )
 
   if (mobile) {
     return (
       <>
-        <Dialog open={open} onOpenChange={requestOpenChange}>
+        <Dialog open={open} onOpenChange={leave.requestOpenChange}>
           <DialogContent
             data-slot="create-dialog"
             showCloseButton={false}
@@ -439,8 +393,9 @@ export function CreateDialog({
             <SheetBar
               title={title}
               description={description}
-              closeLabel={cancelLabel}
-              onClose={() => requestOpenChange(false)}
+              closeLabel={dismissLabel}
+              onClose={leave.requestCancel}
+              reading={reading}
               onBack={goBack}
               backLabel={flow.backLabel}
               submitLabel={flow.primaryLabel}
@@ -450,19 +405,7 @@ export function CreateDialog({
               form={formId}
               actions={
                 destructiveAction ? (
-                  <button
-                    type="button"
-                    data-slot="create-dialog-destructive"
-                    aria-label={destructiveAction.label}
-                    disabled={pending}
-                    onClick={destructiveAction.onSelect}
-                    className={cn(
-                      MOBILE_ROUND_BUTTON,
-                      'text-destructive disabled:pointer-events-none disabled:opacity-50',
-                    )}
-                  >
-                    {destructiveAction.icon ?? <Trash2 aria-hidden />}
-                  </button>
+                  <PhoneDestructive action={destructiveAction} disabled={pending} />
                 ) : undefined
               }
             />
@@ -482,7 +425,7 @@ export function CreateDialog({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={requestOpenChange}>
+      <Dialog open={open} onOpenChange={leave.requestOpenChange}>
         <DialogContent data-slot="create-dialog" className={cn('sm:max-w-md', className)}>
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
@@ -511,18 +454,17 @@ export function CreateDialog({
                 {flow.backLabel}
               </Button>
             ) : null}
-            <Button variant="outline" onClick={() => requestOpenChange(false)}>
-              {cancelLabel}
+            <Button variant="outline" onClick={leave.requestCancel}>
+              {dismissLabel}
             </Button>
-            <Button
-              type="submit"
-              form={formId}
+            <FooterPrimary
+              formId={formId}
+              label={flow.primaryLabel}
               disabled={flow.primaryDisabled}
               pending={pending}
-              pendingLabel={progress}
-            >
-              {flow.primaryLabel}
-            </Button>
+              progress={progress}
+              reading={reading}
+            />
           </DialogFooter>
         </DialogContent>
       </Dialog>

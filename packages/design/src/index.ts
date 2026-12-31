@@ -28,10 +28,10 @@ export { DrawerAccountButton, type DrawerAccountButtonProps } from './components
 export {
   CreateDialog,
   SHEET_DIALOG_CLASS,
-  SheetBar,
   type CreateDialogDestructiveAction,
   type CreateDialogDiscard,
   type CreateDialogProps,
+  type CreateDialogReading,
   type CreateDialogSteps,
 } from './components/create-dialog'
 export {
@@ -66,6 +66,7 @@ export {
   type SettingsWorkspace,
   type SettingsWorkspaces,
 } from './components/settings-mobile-blocks'
+export { SheetBar } from './components/sheet-bar'
 export { RoutedEditorSheet, SheetDialogContent } from './components/sheet-dialog'
 export { StatCard, type StatTrend } from './components/stat-card'
 export {
