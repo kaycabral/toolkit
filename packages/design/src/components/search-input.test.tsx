@@ -127,3 +127,18 @@ describe('ToolbarSearch', () => {
     vi.useRealTimers()
   })
 })
+
+describe('ToolbarSearch as a mode of the screen', () => {
+  it('stays open while empty, and the X and Esc close it', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<ToolbarSearch value="" label="Buscar" onSearch={vi.fn()} onClose={onClose} />)
+    const field = screen.getByRole('searchbox', { name: 'Buscar' })
+    await user.click(field)
+    await user.click(document.body)
+    expect(screen.getByRole('search')).toHaveAttribute('data-open')
+    await user.click(screen.getByRole('button', { name: 'Limpar busca' }))
+    await user.type(field, '{Escape}')
+    expect(onClose).toHaveBeenCalledTimes(2)
+  })
+})

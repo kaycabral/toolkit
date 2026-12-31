@@ -17,7 +17,7 @@ type AppBarSlot = {
   target: HTMLElement | null
   setTarget: (node: HTMLElement | null) => void
   floatingTarget: HTMLElement | null
-  setFloatingTarget: (node: HTMLElement | null) => void
+  setFloatingTarget?: (node: HTMLElement | null) => void
 }
 
 const AppBarSlotContext = React.createContext<AppBarSlot | null>(null)
@@ -75,6 +75,73 @@ export function AppBarActions({ children }: { children: React.ReactNode }) {
   }, [])
   if (!shown || !slot?.target) return null
   return createPortal(children, slot.target)
+}
+
+/**
+ * A pill of round buttons away from the app bar: what `AppBarActions` holds
+ * inside it (a `FilterMenu`, say) lands in this pill instead of the bar's.
+ */
+export function ActionPill({
+  label,
+  className,
+  children,
+}: {
+  /** Accessible name of the group. */
+  label?: string
+  className?: string
+  children: React.ReactNode
+}) {
+  const slot = React.useContext(AppBarSlotContext)
+  const [target, setTarget] = React.useState<HTMLElement | null>(null)
+  const value = React.useMemo(
+    () => ({ floatingTarget: null, ...slot, target, setTarget }),
+    [slot, target],
+  )
+  return (
+    <AppBarSlotContext.Provider value={value}>
+      {/* The slot's name is what `MOBILE_PILL_BUTTON` looks for. */}
+      <div
+        ref={setTarget}
+        role={label === undefined ? undefined : 'group'}
+        aria-label={label}
+        data-slot="app-bar-actions"
+        className={cn(MOBILE_ACTION_PILL, 'shrink-0', className)}
+      />
+      {children}
+    </AppBarSlotContext.Provider>
+  )
+}
+
+/**
+ * The screen's tools as one pill floating at the bottom centre (Apple's
+ * Calendar: calendars, inbox, search), between a button on the left and the
+ * `FloatingAction` on the right. Takes `AppBarActions`, and the components that
+ * draw themselves there. Phones only, anchored like the `FloatingAction`.
+ */
+export function BottomActions({ label, children }: { label: string; children: React.ReactNode }) {
+  const phone = useMobileState() !== false
+  const slot = React.useContext(AppBarSlotContext)
+  const { anchor, place } = usePillPlace(phone)
+  if (!phone) return null
+  const target = place === 'shell' ? slot?.floatingTarget : null
+  const pill = (
+    <ActionPill
+      label={label}
+      className={cn(
+        'bg-popover border-border bottom-safe left-1/2 z-40 -translate-x-1/2 shadow-lg md:hidden',
+        target ? 'absolute' : 'fixed',
+      )}
+    >
+      {children}
+    </ActionPill>
+  )
+  const placed = target ? createPortal(pill, target) : pill
+  return (
+    <>
+      <span ref={anchor} hidden />
+      {place === 'hidden' ? null : placed}
+    </>
+  )
 }
 
 /**
@@ -137,13 +204,15 @@ function usePillPlace(enabled: boolean) {
  * renders nothing and the page header keeps its button (before hydration CSS
  * hides it on `md+`). Inside `AppShell` it is anchored to the shell, out of the
  * scroller, as the app bar is. `asChild` renders the app's link instead of a
- * button.
+ * button. `size="icon"` is the icon alone, round (give it an `aria-label`), for
+ * a screen with other things floating beside it.
  */
 export function FloatingAction({
   className,
   asChild = false,
+  size = 'default',
   ...props
-}: React.ComponentProps<'button'> & { asChild?: boolean }) {
+}: React.ComponentProps<'button'> & { asChild?: boolean; size?: 'default' | 'icon' }) {
   const phone = useMobileState() !== false
   const slot = React.useContext(AppBarSlotContext)
   const { anchor, place } = usePillPlace(phone)
@@ -156,6 +225,7 @@ export function FloatingAction({
       type={asChild ? undefined : 'button'}
       className={cn(
         'bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50 bottom-safe right-4 z-40 inline-flex h-11 items-center gap-2 rounded-full px-4 text-base font-medium shadow-lg outline-none focus-visible:ring-3 md:hidden [&_svg]:size-5 [&_svg]:shrink-0',
+        size === 'icon' && 'w-11 justify-center px-0',
         target ? 'absolute' : 'fixed',
         className,
       )}

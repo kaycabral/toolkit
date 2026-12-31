@@ -10,6 +10,7 @@ import {
   AppBarButton,
   AppBarSlot,
   AppBarSlotProvider,
+  BottomActions,
   FloatingAction,
   FloatingActionSlot,
 } from './app-bar'
@@ -89,6 +90,55 @@ describe('app bar on phones', () => {
     ).toBeInTheDocument()
   })
 
+  it('draws the icon alone, round, with size icon', () => {
+    render(
+      <FloatingAction size="icon" aria-label="Novo">
+        <Plus />
+      </FloatingAction>,
+    )
+    expect(screen.getByRole('button', { name: 'Novo' })).toHaveClass('w-11', 'px-0')
+  })
+
+  it('gathers the tools of the screen in a pill at the bottom, not in the app bar', async () => {
+    render(
+      <AppBarSlotProvider>
+        <header aria-label="App bar">
+          <AppBarSlot />
+        </header>
+        <main>
+          <BottomActions label="Ferramentas">
+            <AppBarActions>
+              <AppBarButton aria-label="Filtros">
+                <SlidersHorizontal />
+              </AppBarButton>
+            </AppBarActions>
+          </BottomActions>
+        </main>
+        <FloatingActionSlot />
+      </AppBarSlotProvider>,
+    )
+    const button = await screen.findByRole('button', { name: 'Filtros' })
+    expect(screen.getByRole('banner', { name: 'App bar' })).not.toContainElement(button)
+    expect(screen.getByRole('main')).not.toContainElement(button)
+    expect(screen.getByRole('group', { name: 'Ferramentas' })).toHaveClass(
+      'absolute',
+      'bottom-safe',
+    )
+  })
+
+  it('pins the bottom pill to the screen outside a shell', async () => {
+    render(
+      <BottomActions label="Ferramentas">
+        <AppBarActions>
+          <AppBarButton aria-label="Filtros" />
+        </AppBarActions>
+      </BottomActions>,
+    )
+    const button = await screen.findByRole('button', { name: 'Filtros' })
+    expect(button).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Ferramentas' })).toHaveClass('fixed')
+  })
+
   it('renders the app links with asChild', () => {
     render(
       <>
@@ -125,6 +175,12 @@ describe('app bar on desktop', () => {
     setWidth(1024)
     render(<FloatingAction>Novo</FloatingAction>)
     expect(screen.queryByRole('button', { name: 'Novo' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the bottom pill to phones', () => {
+    setWidth(1024)
+    render(<BottomActions label="Ferramentas">dentro</BottomActions>)
+    expect(screen.queryByText('dentro')).not.toBeInTheDocument()
   })
 
   it('renders nothing outside the shell', () => {
@@ -203,5 +259,19 @@ describe('FloatingAction in a hidden route', () => {
     expect(screen.getAllByRole('button', { name: 'Novo cliente' })).toHaveLength(2)
     rerender(<Shell route="agenda" />)
     expect(await screen.findByText('Novo agendamento')).toBeInTheDocument()
+  })
+
+  it('takes the bottom pill along', async () => {
+    const page = (mode: 'visible' | 'hidden') => (
+      <Activity mode={mode}>
+        <BottomActions label="Ferramentas">
+          <span />
+        </BottomActions>
+      </Activity>
+    )
+    const { rerender } = render(page('visible'))
+    expect(await screen.findByRole('group', { name: 'Ferramentas' })).toBeInTheDocument()
+    rerender(page('hidden'))
+    await waitFor(() => expect(screen.queryByLabelText('Ferramentas')).not.toBeInTheDocument())
   })
 })

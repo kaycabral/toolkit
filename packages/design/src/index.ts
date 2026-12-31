@@ -15,7 +15,7 @@ export {
   type ActionSheetAction,
   type ActionSheetProps,
 } from './components/action-sheet'
-export { AppBarActions, AppBarButton, FloatingAction } from './components/app-bar'
+export { AppBarActions, AppBarButton, BottomActions, FloatingAction } from './components/app-bar'
 export {
   AppShell,
   type AppShellAction,
