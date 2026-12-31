@@ -90,6 +90,26 @@ describe('Select', () => {
     expect(within(trigger).getByRole('img', { name: 'Cartão' })).toBeInTheDocument()
   })
 
+  it('keeps an icon beside the text of its option, on one line', () => {
+    render(
+      <Select open>
+        <SelectTrigger aria-label="Espaço" />
+        <SelectContent>
+          <SelectItem value="shop">
+            <svg role="img" aria-label="Loja" />
+            Loja do bairro
+          </SelectItem>
+        </SelectContent>
+      </Select>,
+    )
+    const row = within(screen.getByRole('option')).getByText(
+      (_, element) => element?.getAttribute('data-slot') === 'select-item-row',
+    )
+    expect(row).toHaveClass('flex', 'items-center')
+    expect(within(row).getByRole('img', { name: 'Loja' })).toBeInTheDocument()
+    expect(within(row).getByText('Loja do bairro')).toBeInTheDocument()
+  })
+
   it('renders a small trigger when size is sm', () => {
     render(
       <Select>

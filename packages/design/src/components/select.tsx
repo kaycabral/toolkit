@@ -162,7 +162,12 @@ function SelectItem({
           <CheckIcon className="size-4 max-md:text-interactive max-md:size-5" />
         </SelectPrimitive.ItemIndicator>
       </span>
-      <SelectPrimitive.ItemText>{truncatingText(children)}</SelectPrimitive.ItemText>
+      {/* A row of its own: the item's flex stops at ItemText (which drops `className`), and an icon would sit over the text. */}
+      <SelectPrimitive.ItemText>
+        <span data-slot="select-item-row" className="flex min-w-0 items-center gap-2">
+          {truncatingText(children)}
+        </span>
+      </SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
   )
 }

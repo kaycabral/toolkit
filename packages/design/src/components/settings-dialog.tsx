@@ -419,7 +419,9 @@ function SettingsNav<K extends string>({
 }
 
 // Phones: each group is an inset card, like iOS grouped lists (Claude app).
-const GROUP_BODY = 'grid max-md:bg-sheet-raised max-md:rounded-2xl max-md:px-4'
+// `minmax(0,1fr)`, here and below: a long name truncates instead of widening the section.
+const GROUP_BODY =
+  'grid grid-cols-[minmax(0,1fr)] max-md:bg-sheet-raised max-md:rounded-2xl max-md:px-4'
 
 /** A titled block of settings rows ("Perfil", "Geral"…). */
 export function SettingsGroup({
@@ -445,7 +447,10 @@ export function SettingsGroup({
   const sectionTitle = useMobileSectionTitle()
   if (sectionTitle !== null && title === sectionTitle) title = undefined
   return (
-    <section data-slot="settings-group" className={cn('grid gap-1', className)}>
+    <section
+      data-slot="settings-group"
+      className={cn('grid grid-cols-[minmax(0,1fr)] gap-1', className)}
+    >
       {title || action ? (
         <div className="flex min-h-8 items-center justify-between gap-4">
           {title ? (
@@ -501,7 +506,7 @@ export function SettingsStack({ className, ...props }: React.ComponentProps<'div
   return (
     <div
       data-slot="settings-stack"
-      className={cn('grid gap-8 max-md:gap-6', className)}
+      className={cn('grid grid-cols-[minmax(0,1fr)] gap-8 max-md:gap-6', className)}
       {...props}
     />
   )
@@ -579,7 +584,7 @@ export function SettingsItem({
     >
       <div className="flex min-w-0 items-center gap-3">
         {leading ? <span className="flex shrink-0">{leading}</span> : null}
-        <div className="grid min-w-0 gap-0.5">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5">
           {hasInfo ? (
             <div className="flex items-center gap-1">
               {labelNode}
