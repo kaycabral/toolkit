@@ -131,7 +131,7 @@ function PhoneSearchBar({
       style={{ bottom: inset }}
       className={cn(
         MOBILE_BAR,
-        'fixed inset-x-0 z-50 flex items-center gap-2 px-4 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] md:hidden',
+        'fixed inset-x-0 z-50 flex items-center gap-2 px-4 pt-2 pb-(--safe-bottom) md:hidden',
       )}
     >
       <div className="min-w-0 flex-1">{children}</div>

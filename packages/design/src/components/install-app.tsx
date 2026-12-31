@@ -113,9 +113,9 @@ function InstallApp({
         <div
           data-slot="install-app"
           className={cn(
-            'animate-in fade-in slide-in-from-bottom-4 fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] z-50 sm:right-4 sm:left-auto sm:w-96',
+            'animate-in fade-in slide-in-from-bottom-4 bottom-safe fixed inset-x-4 z-50 sm:right-4 sm:left-auto sm:w-96',
             // Phones: above the page's floating create action (44px + 12px), never over it.
-            'max-md:in-[body:has([data-slot=floating-action-slot]>*)]:bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)]',
+            'max-md:in-[body:has([data-slot=floating-action-slot]>*)]:bottom-[calc(var(--safe-bottom)+3.5rem)]',
           )}
         >
           <Banner

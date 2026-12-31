@@ -155,7 +155,7 @@ export function FloatingAction({
       data-slot="floating-action"
       type={asChild ? undefined : 'button'}
       className={cn(
-        'bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50 right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] z-40 inline-flex h-11 items-center gap-2 rounded-full px-4 text-base font-medium shadow-lg outline-none focus-visible:ring-3 md:hidden [&_svg]:size-5 [&_svg]:shrink-0',
+        'bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50 bottom-safe right-4 z-40 inline-flex h-11 items-center gap-2 rounded-full px-4 text-base font-medium shadow-lg outline-none focus-visible:ring-3 md:hidden [&_svg]:size-5 [&_svg]:shrink-0',
         target ? 'absolute' : 'fixed',
         className,
       )}
