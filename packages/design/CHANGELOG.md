@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.69.0
+
+### Minor Changes
+
+- [#339](https://github.com/kaycabral/toolkit/pull/339) [`7f3b4ca`](https://github.com/kaycabral/toolkit/commit/7f3b4caab28a8845472204baa0342cdc53436480) Thanks [@kaycabral](https://github.com/kaycabral)! - `CreateDialog`: `reading` shows what exists already, with "Editar" in the submit's place, and `onCancel` takes ✕ / Cancelar back to it. `SelectTrigger variant="plain"`: the value alone, for the right side of a list row.
+
 ## 0.68.1
 
 ### Patch Changes
