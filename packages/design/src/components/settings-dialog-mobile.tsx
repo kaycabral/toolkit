@@ -192,6 +192,18 @@ export function MobileSettings<K extends string>({
     .find((s) => s.key === current)
   const inSection = view === 'section' && active !== undefined
   const repaintKey = useThemeRepaintKey()
+  // The list and the sections scroll in the same element: a section starts at
+  // its top, and the list comes back where it was left.
+  const scrollerRef = React.useRef<HTMLDivElement>(null)
+  const listTop = React.useRef(0)
+  const section = inSection ? active.key : null
+  React.useLayoutEffect(() => {
+    scrollerRef.current!.scrollTop = section === null ? listTop.current : 0
+  }, [section])
+  const open = (key: K) => {
+    listTop.current = scrollerRef.current!.scrollTop
+    onOpen(key)
+  }
   return (
     // A section's `AppBarActions` (e.g. a "+" to create) land on this bar.
     <AppBarSlotProvider>
@@ -234,7 +246,11 @@ export function MobileSettings<K extends string>({
           {inSection ? <AppBarSlot className="ml-auto" /> : null}
         </div>
 
-        <div className="pb-safe min-h-0 flex-1 overflow-y-auto overscroll-contain pt-14 [scroll-padding-top:3.5rem]">
+        <div
+          ref={scrollerRef}
+          data-slot="settings-mobile-scroller"
+          className="pb-safe min-h-0 flex-1 overflow-y-auto overscroll-contain pt-14 [scroll-padding-top:3.5rem]"
+        >
           {inSection ? (
             <div
               role="region"
@@ -256,7 +272,7 @@ export function MobileSettings<K extends string>({
               account={account}
               context={context}
               extras={extras}
-              onOpen={onOpen}
+              onOpen={open}
             />
           )}
         </div>
