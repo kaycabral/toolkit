@@ -6,8 +6,8 @@ import { createPortal } from 'react-dom'
 
 import { useMobileState } from '../hooks/use-mobile'
 import { cn } from '../lib/cn'
-import { MOBILE_BAR, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
-import { ActionPill, AppBarActions, AppBarButton } from './app-bar'
+import { MOBILE_APP_BAR_ROW, MOBILE_BAR, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
+import { AppBarActions, AppBarButton } from './app-bar'
 import { Button } from './button'
 
 type SearchInputProps = Omit<React.ComponentProps<'input'>, 'type'> & {
@@ -83,13 +83,11 @@ type ToolbarSearchProps = {
   /**
    * The search is a mode of the screen, which the app opens and closes: the
    * field is always there, with no magnifier to open it, and its "X" (or Esc)
-   * only calls this.
+   * only calls this. On phones it takes the app bar's place, at the top.
    */
   onClose?: () => void
   /** With `onClose`: the cursor starts in the field (the user has just asked to search). */
   focusOnOpen?: boolean
-  /** Phones: actions beside the field, which covers the ones floating at the bottom (a `FilterMenu`). */
-  actions?: React.ReactNode
 }
 
 /**
@@ -118,24 +116,25 @@ function useKeyboardInset(active: boolean): number {
 
 /**
  * The phone search bar (Claude iOS "Pesquisar"): the pill field pinned to the
- * bottom, above the keyboard, with a round "X" that clears and closes it.
+ * bottom, above the keyboard, with a round "X" that clears and closes it. When
+ * searching is a mode of the screen (`atTop`), it covers the app bar instead.
  */
 function PhoneSearchBar({
   name,
   clearLabel = 'Limpar busca',
   onClose,
   onSubmit,
-  actions,
+  atTop,
   children,
 }: {
   name: string
   clearLabel?: string
   onClose: () => void
   onSubmit: (event: React.FormEvent) => void
-  actions?: React.ReactNode
+  atTop: boolean
   children: React.ReactNode
 }) {
-  const inset = useKeyboardInset(true)
+  const inset = useKeyboardInset(!atTop)
   return createPortal(
     <form
       role="search"
@@ -143,23 +142,25 @@ function PhoneSearchBar({
       data-slot="toolbar-search"
       data-phone=""
       onSubmit={onSubmit}
-      style={{ bottom: inset }}
+      style={atTop ? undefined : { bottom: inset }}
       className={cn(
-        MOBILE_BAR,
-        'fixed inset-x-0 z-50 flex items-center gap-2 px-4 pt-2 pb-(--safe-bottom) md:hidden',
+        'fixed inset-x-0 md:hidden',
+        // Opaque at the top: the app bar's title and buttons are under it.
+        atTop ? 'bg-background pt-safe top-0 z-40' : [MOBILE_BAR, 'z-50 pt-2 pb-(--safe-bottom)'],
       )}
     >
-      {actions ? <ActionPill>{actions}</ActionPill> : null}
-      <div className="min-w-0 flex-1">{children}</div>
-      <button
-        type="button"
-        aria-label={`Fechar ${name.toLowerCase()}`}
-        title={clearLabel}
-        className={MOBILE_ROUND_BUTTON}
-        onClick={onClose}
-      >
-        <X aria-hidden />
-      </button>
+      <div className={cn('flex items-center gap-2 px-4', atTop && MOBILE_APP_BAR_ROW)}>
+        <div className="min-w-0 flex-1">{children}</div>
+        <button
+          type="button"
+          aria-label={`Fechar ${name.toLowerCase()}`}
+          title={clearLabel}
+          className={MOBILE_ROUND_BUTTON}
+          onClick={onClose}
+        >
+          <X aria-hidden />
+        </button>
+      </div>
     </form>,
     document.body,
   )
@@ -183,7 +184,6 @@ function ToolbarSearch({
   className,
   onClose,
   focusOnOpen = false,
-  actions,
 }: ToolbarSearchProps) {
   const name = label ?? placeholder ?? 'Buscar'
   const [draft, setDraft] = React.useState(value)
@@ -278,7 +278,7 @@ function ToolbarSearch({
             clearLabel={clearLabel}
             onClose={clear}
             onSubmit={submit}
-            actions={actions}
+            atTop={onClose !== undefined}
           >
             {field}
           </PhoneSearchBar>

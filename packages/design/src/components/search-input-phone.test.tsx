@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import * as React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { AppBarActions, AppBarSlot, AppBarSlotProvider } from './app-bar'
+import { AppBarSlot, AppBarSlotProvider } from './app-bar'
 import { ToolbarSearch } from './search-input'
 
 /** A phone: `(width < 48rem)` matches, nothing hovers. */
@@ -102,7 +102,7 @@ describe('ToolbarSearch on phones', () => {
     expect(bar).toHaveStyle({ bottom: '300px' })
   })
 
-  it('as a mode of the screen, is just the field with its actions, and the X only closes', async () => {
+  it('as a mode of the screen, takes the place of the app bar, and the X only closes', async () => {
     const user = userEvent.setup()
     const onSearch = vi.fn()
     const onClose = vi.fn()
@@ -111,23 +111,13 @@ describe('ToolbarSearch on phones', () => {
         <header aria-label="App bar">
           <AppBarSlot />
         </header>
-        <ToolbarSearch
-          value=""
-          label="Buscar"
-          focusOnOpen
-          onSearch={onSearch}
-          onClose={onClose}
-          actions={
-            <AppBarActions>
-              <button type="button">Filtros</button>
-            </AppBarActions>
-          }
-        />
+        <ToolbarSearch value="" label="Buscar" focusOnOpen onSearch={onSearch} onClose={onClose} />
       </AppBarSlotProvider>,
     )
     const bar = await screen.findByRole('search')
     expect(within(bar).getByRole('searchbox')).toHaveFocus()
-    expect(within(bar).getByRole('button', { name: 'Filtros' })).toBeInTheDocument()
+    // At the top: the keyboard never moves it.
+    expect(bar).not.toHaveAttribute('style')
     expect(screen.getByRole('banner', { name: 'App bar' })).toHaveTextContent('')
     await user.type(screen.getByRole('searchbox'), 'ana')
     await user.click(screen.getByRole('button', { name: 'Fechar buscar' }))

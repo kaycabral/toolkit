@@ -15,7 +15,9 @@ function Table({
   variant?: 'default' | 'settings'
 }) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    // Sideways only: with `overflow-x` alone the browser makes it scroll both ways,
+    // and a finger going down the page over it stops there.
+    <div data-slot="table-container" className="relative w-full overflow-x-auto overflow-y-hidden">
       <table
         data-slot="table"
         data-variant={variant}

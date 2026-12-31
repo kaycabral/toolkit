@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Wallet } from 'lucide-react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -28,6 +29,21 @@ describe('StatCard', () => {
     expect(screen.getByText('128')).toBeInTheDocument()
     expect(screen.getByText('+12%')).toHaveClass('text-positive')
     expect(screen.getByText('nos últimos 30 dias')).toBeInTheDocument()
+  })
+
+  it('explains itself behind an "i" and holds a control in its corner', async () => {
+    render(
+      <StatCard
+        label="Saldo"
+        value="R$ 10"
+        info="A soma das contas."
+        action={<button type="button">Ocultar</button>}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Ocultar' })).toBeInTheDocument()
+    expect(screen.queryByText('A soma das contas.')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Como é calculado' }))
+    expect(screen.getByRole('dialog')).toHaveTextContent('A soma das contas.')
   })
 
   it('defaults the trend to neutral and works without extras', () => {

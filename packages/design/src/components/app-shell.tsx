@@ -453,7 +453,7 @@ function MobileHeader({
         {title ? (
           <div
             data-slot="mobile-header-title"
-            className="pointer-events-none absolute inset-x-20 truncate text-center text-base font-semibold"
+            className="pointer-events-none absolute inset-x-20 truncate text-center text-xl font-semibold tracking-tight"
           >
             {title}
           </div>
