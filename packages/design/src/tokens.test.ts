@@ -136,12 +136,12 @@ function oklchToHex(value: string): string {
 }
 
 describe('categorical data palette', () => {
-  const names = Array.from({ length: 10 }, (_, i) => `data-${i + 1}`)
+  const names = Array.from({ length: 13 }, (_, i) => `data-${i + 1}`)
 
-  it.each([':root', '.dark'])('%s defines ten distinct data colors', (sel) => {
+  it.each([':root', '.dark'])('%s defines thirteen distinct data colors', (sel) => {
     const values = names.map((n) => token(block(sel), n))
     for (const v of values) expect(v).toMatch(/^oklch\(/)
-    expect(new Set(values).size).toBe(10)
+    expect(new Set(values).size).toBe(13)
   })
 
   it('maps every data color to a Tailwind color', () => {
@@ -149,10 +149,10 @@ describe('categorical data palette', () => {
     for (const n of names) expect(token(theme, `color-${n}`)).toBe(`var(--${n})`)
   })
 
-  it('exports ten light values whose hex matches the oklch', async () => {
+  it('exports the light values whose hex matches the oklch', async () => {
     const { tokens } = await import('./tokens')
     const data = Object.entries(tokens).filter(([name]) => /^data\d+$/.test(name))
-    expect(data).toHaveLength(10)
+    expect(data).toHaveLength(13)
     for (const [, t] of data) expect(oklchToHex(t.oklch)).toBe(t.hex)
   })
 })

@@ -141,7 +141,8 @@ institutions, chart series), use `data-1` … `data-10` instead of Tailwind
 palette classes: `bg-data-3`, `text-data-7`, `border-data-1`. Ten hues at even
 lightness, with light and dark values; each reaches 4.5:1 on `card`, so they
 work as dots, icons and badge text. Assign in order (`data-1` first) and cycle
-with `index % 10`. `chart-1` … `chart-5` stay as the neutral chart ramp.
+with `index % 10`. `data-11` … `data-13` (brown, wine, plum) are deeper tones for
+when ten are not enough. `chart-1` … `chart-5` stay as the neutral chart ramp.
 
 ```tsx
 const color = `bg-data-${(index % 10) + 1}` // list every class literally if Tailwind must see it
@@ -152,7 +153,7 @@ Brand colors of third parties (WhatsApp green, bank logos) are not tokens:
 keep them in the app's data module. The old `--wa` / `bg-wa` token was removed.
 
 For places CSS variables do not reach (OG images, emails), the light-theme
-values are exported as plain strings (`tokens.data1` … `tokens.data10` too):
+values are exported as plain strings (`tokens.data1` … `tokens.data13` too):
 
 ```ts
 import { tokens } from '@cbrl/design/tokens'
