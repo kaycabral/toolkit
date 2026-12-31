@@ -87,7 +87,7 @@ export function ActionPill({
   children,
 }: {
   /** Accessible name of the group. */
-  label?: string
+  label: string
   className?: string
   children: React.ReactNode
 }) {
@@ -102,7 +102,7 @@ export function ActionPill({
       {/* The slot's name is what `MOBILE_PILL_BUTTON` looks for. */}
       <div
         ref={setTarget}
-        role={label === undefined ? undefined : 'group'}
+        role="group"
         aria-label={label}
         data-slot="app-bar-actions"
         className={cn(MOBILE_ACTION_PILL, 'shrink-0', className)}

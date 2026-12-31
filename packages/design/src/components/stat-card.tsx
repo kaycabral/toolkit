@@ -3,6 +3,7 @@ import type * as React from 'react'
 
 import { cn } from '../lib/cn'
 import { Card } from './card'
+import { InfoHint } from './info-hint'
 
 /*
  * A dashboard metric (KPI): what it is, its value, and how it moved. The
@@ -31,6 +32,8 @@ export function StatCard({
   trend,
   hint,
   icon: Icon,
+  info,
+  action,
   className,
 }: {
   label: React.ReactNode
@@ -40,15 +43,25 @@ export function StatCard({
   hint?: React.ReactNode
   /** Small icon beside the label. */
   icon?: React.ComponentType<{ className?: string }>
+  /** How the value is worked out and where it comes from, behind an "i" by the label. */
+  info?: React.ReactNode
+  /** A control at the card's top right corner, where the value's width never moves it. */
+  action?: React.ReactNode
   className?: string
 }) {
   const TrendIcon = trend ? TREND_ICON[trend.direction] : null
   return (
-    <Card data-slot="stat-card" className={cn('gap-1 p-4', className)}>
+    <Card data-slot="stat-card" className={cn('relative gap-1 p-4', className)}>
       <div className="text-muted-foreground flex items-center gap-2 text-sm">
         {Icon ? <Icon className="size-4" aria-hidden /> : null}
         <span>{label}</span>
+        {info ? <InfoHint className="-ml-1">{info}</InfoHint> : null}
       </div>
+      {action ? (
+        <div data-slot="stat-card-action" className="absolute top-2 right-2">
+          {action}
+        </div>
+      ) : null}
       <div className="text-2xl font-semibold tracking-tight tabular-nums">{value}</div>
       {trend && TrendIcon ? (
         <div data-slot="stat-card-trend" className="flex items-center gap-1 text-sm">

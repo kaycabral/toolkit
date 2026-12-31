@@ -138,6 +138,7 @@ describe('public API surface', () => {
         "GroupedListItem",
         "HighlightedTextarea",
         "IconPicker",
+        "InfoHint",
         "Input",
         "InputGroup",
         "InputGroupAddon",

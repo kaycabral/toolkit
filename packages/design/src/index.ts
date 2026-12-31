@@ -52,6 +52,7 @@ export {
   type GroupedListItemProps,
   type GroupedListProps,
 } from './components/grouped-list'
+export { InfoHint } from './components/info-hint'
 export { MobileHeader, type MobileHeaderProps } from './components/mobile-header'
 export { ModeSwitch, type ModeSwitchOption, type ModeSwitchProps } from './components/mode-switch'
 export {
