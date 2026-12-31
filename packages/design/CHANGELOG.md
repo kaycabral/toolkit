@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.72.0
+
+### Minor Changes
+
+- [#345](https://github.com/kaycabral/toolkit/pull/345) [`0670945`](https://github.com/kaycabral/toolkit/commit/06709452ce4df2a597988946a63d908b413b7d60) Thanks [@kaycabral](https://github.com/kaycabral)! - Three deeper data colors, `data-11` (brown), `data-12` (wine) and `data-13` (plum), for lists of things that outgrow the ten hues.
+
 ## 0.71.0
 
 ### Minor Changes
