@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom'
 import { useMobileState } from '../hooks/use-mobile'
 import { cn } from '../lib/cn'
 import { MOBILE_BAR, MOBILE_ROUND_BUTTON } from '../lib/mobile-chrome'
-import { AppBarActions, AppBarButton } from './app-bar'
+import { ActionPill, AppBarActions, AppBarButton } from './app-bar'
 import { Button } from './button'
 
 type SearchInputProps = Omit<React.ComponentProps<'input'>, 'type'> & {
@@ -15,6 +15,8 @@ type SearchInputProps = Omit<React.ComponentProps<'input'>, 'type'> & {
   containerClassName?: string
   /** Shows the clear "X" while there is text; fired when it is pressed. */
   onClear?: () => void
+  /** Keeps the "X" while the field is empty too: it also closes something. */
+  clearAlways?: boolean
   /** Accessible name of the clear button. */
   clearLabel?: string
 }
@@ -29,6 +31,7 @@ function SearchInput({
   className,
   containerClassName,
   onClear,
+  clearAlways = false,
   clearLabel = 'Limpar busca',
   ...props
 }: SearchInputProps) {
@@ -51,7 +54,7 @@ function SearchInput({
         )}
         {...props}
       />
-      {onClear && filled ? (
+      {onClear && (filled || clearAlways) ? (
         <button
           type="button"
           aria-label={clearLabel}
@@ -77,6 +80,16 @@ type ToolbarSearchProps = {
   /** Typing pause before searching, in ms. */
   delay?: number
   className?: string
+  /**
+   * The search is a mode of the screen, which the app opens and closes: the
+   * field is always there, with no magnifier to open it, and its "X" (or Esc)
+   * only calls this.
+   */
+  onClose?: () => void
+  /** With `onClose`: the cursor starts in the field (the user has just asked to search). */
+  focusOnOpen?: boolean
+  /** Phones: actions beside the field, which covers the ones floating at the bottom (a `FilterMenu`). */
+  actions?: React.ReactNode
 }
 
 /**
@@ -112,12 +125,14 @@ function PhoneSearchBar({
   clearLabel = 'Limpar busca',
   onClose,
   onSubmit,
+  actions,
   children,
 }: {
   name: string
   clearLabel?: string
   onClose: () => void
   onSubmit: (event: React.FormEvent) => void
+  actions?: React.ReactNode
   children: React.ReactNode
 }) {
   const inset = useKeyboardInset(true)
@@ -134,6 +149,7 @@ function PhoneSearchBar({
         'fixed inset-x-0 z-50 flex items-center gap-2 px-4 pt-2 pb-(--safe-bottom) md:hidden',
       )}
     >
+      {actions ? <ActionPill>{actions}</ActionPill> : null}
       <div className="min-w-0 flex-1">{children}</div>
       <button
         type="button"
@@ -165,10 +181,14 @@ function ToolbarSearch({
   clearLabel,
   delay = 300,
   className,
+  onClose,
+  focusOnOpen = false,
+  actions,
 }: ToolbarSearchProps) {
   const name = label ?? placeholder ?? 'Buscar'
   const [draft, setDraft] = React.useState(value)
-  const [open, setOpen] = React.useState(value !== '')
+  const [opened, setOpen] = React.useState(value !== '')
+  const open = opened || onClose !== undefined
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const input = React.useRef<HTMLInputElement>(null)
   const applied = React.useRef(value)
@@ -182,6 +202,11 @@ function ToolbarSearch({
     else if (document.activeElement !== input.current) setOpen(false)
   }, [value])
   React.useEffect(() => () => clearTimeout(timer.current), [])
+  const mobile = useMobileState()
+  // In the same tap that opened it: iOS only brings the keyboard up then.
+  React.useLayoutEffect(() => {
+    if (focusOnOpen) input.current?.focus()
+  }, [focusOnOpen, mobile])
 
   const apply = (next: string) => {
     clearTimeout(timer.current)
@@ -191,12 +216,16 @@ function ToolbarSearch({
     onSearch(trimmed)
   }
   const clear = () => {
+    if (onClose) {
+      clearTimeout(timer.current)
+      onClose()
+      return
+    }
     setDraft('')
     apply('')
     setOpen(false)
   }
 
-  const mobile = useMobileState()
   const field = (
     <SearchInput
       ref={input}
@@ -204,6 +233,7 @@ function ToolbarSearch({
       placeholder={placeholder}
       aria-label={name}
       clearLabel={clearLabel}
+      clearAlways={onClose !== undefined}
       containerClassName={cn('md:w-72', !open && 'md:hidden')}
       onClear={mobile === true ? undefined : clear}
       onKeyDown={(event) => {
@@ -226,22 +256,30 @@ function ToolbarSearch({
   if (mobile === true) {
     return (
       <>
-        <AppBarActions>
-          <AppBarButton
-            aria-label={name}
-            indicator={value !== ''}
-            // First in the app bar's pill, whatever mounts before it (Claude iOS).
-            className="-order-1"
-            onClick={() => {
-              setOpen(true)
-              requestAnimationFrame(() => input.current?.focus())
-            }}
-          >
-            <Search />
-          </AppBarButton>
-        </AppBarActions>
+        {onClose ? null : (
+          <AppBarActions>
+            <AppBarButton
+              aria-label={name}
+              indicator={value !== ''}
+              // First in the app bar's pill, whatever mounts before it (Claude iOS).
+              className="-order-1"
+              onClick={() => {
+                setOpen(true)
+                requestAnimationFrame(() => input.current?.focus())
+              }}
+            >
+              <Search />
+            </AppBarButton>
+          </AppBarActions>
+        )}
         {open ? (
-          <PhoneSearchBar name={name} clearLabel={clearLabel} onClose={clear} onSubmit={submit}>
+          <PhoneSearchBar
+            name={name}
+            clearLabel={clearLabel}
+            onClose={clear}
+            onSubmit={submit}
+            actions={actions}
+          >
             {field}
           </PhoneSearchBar>
         ) : null}

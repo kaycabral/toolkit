@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import * as React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { AppBarSlot, AppBarSlotProvider } from './app-bar'
+import { AppBarActions, AppBarSlot, AppBarSlotProvider } from './app-bar'
 import { ToolbarSearch } from './search-input'
 
 /** A phone: `(width < 48rem)` matches, nothing hovers. */
@@ -100,5 +100,38 @@ describe('ToolbarSearch on phones', () => {
     expect(bar).toHaveStyle({ bottom: '0px' })
     keyboard.open(300)
     expect(bar).toHaveStyle({ bottom: '300px' })
+  })
+
+  it('as a mode of the screen, is just the field with its actions, and the X only closes', async () => {
+    const user = userEvent.setup()
+    const onSearch = vi.fn()
+    const onClose = vi.fn()
+    render(
+      <AppBarSlotProvider>
+        <header aria-label="App bar">
+          <AppBarSlot />
+        </header>
+        <ToolbarSearch
+          value=""
+          label="Buscar"
+          focusOnOpen
+          onSearch={onSearch}
+          onClose={onClose}
+          actions={
+            <AppBarActions>
+              <button type="button">Filtros</button>
+            </AppBarActions>
+          }
+        />
+      </AppBarSlotProvider>,
+    )
+    const bar = await screen.findByRole('search')
+    expect(within(bar).getByRole('searchbox')).toHaveFocus()
+    expect(within(bar).getByRole('button', { name: 'Filtros' })).toBeInTheDocument()
+    expect(screen.getByRole('banner', { name: 'App bar' })).toHaveTextContent('')
+    await user.type(screen.getByRole('searchbox'), 'ana')
+    await user.click(screen.getByRole('button', { name: 'Fechar buscar' }))
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(onSearch).not.toHaveBeenCalledWith('')
   })
 })

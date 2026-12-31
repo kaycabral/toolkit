@@ -45,6 +45,7 @@ describe('public API surface', () => {
         "Banner",
         "BannerDescription",
         "BannerTitle",
+        "BottomActions",
         "Breadcrumb",
         "BreadcrumbEllipsis",
         "BreadcrumbItem",
