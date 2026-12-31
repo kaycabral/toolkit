@@ -37,15 +37,15 @@ import { Stepper } from './stepper'
 // fields; the DS owns the chrome and the field looks.
 
 // Phones: pill fields on raised fill, labels above (Claude's create sheet).
+// Not in a grouped list: there a field is the value of its row.
 const PHONE_FIELDS = cn(
-  '[&_[data-slot=input]]:h-12 [&_[data-slot=input]]:rounded-full [&_[data-slot=input]]:bg-sheet-raised [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:text-base',
-  // A `plain` select is the value of a list row, not a pill.
-  '[&_[data-slot=select-trigger]:not([data-variant=plain])]:h-12 [&_[data-slot=select-trigger]:not([data-variant=plain])]:w-full [&_[data-slot=select-trigger]:not([data-variant=plain])]:rounded-full [&_[data-slot=select-trigger]:not([data-variant=plain])]:bg-sheet-raised [&_[data-slot=select-trigger]:not([data-variant=plain])]:px-4 [&_[data-slot=select-trigger]:not([data-variant=plain])]:text-base',
-  '[&_[data-slot=textarea]]:bg-sheet-raised [&_[data-slot=textarea]]:rounded-3xl [&_[data-slot=textarea]]:px-4 [&_[data-slot=textarea]]:text-base',
+  '[&_[data-slot=input]:not([data-slot=grouped-list]_*)]:h-12 [&_[data-slot=input]:not([data-slot=grouped-list]_*)]:rounded-full [&_[data-slot=input]:not([data-slot=grouped-list]_*)]:bg-sheet-raised [&_[data-slot=input]:not([data-slot=grouped-list]_*)]:px-4 [&_[data-slot=input]:not([data-slot=grouped-list]_*)]:text-base',
+  '[&_[data-slot=select-trigger]:not([data-slot=grouped-list]_*)]:h-12 [&_[data-slot=select-trigger]:not([data-slot=grouped-list]_*)]:w-full [&_[data-slot=select-trigger]:not([data-slot=grouped-list]_*)]:rounded-full [&_[data-slot=select-trigger]:not([data-slot=grouped-list]_*)]:bg-sheet-raised [&_[data-slot=select-trigger]:not([data-slot=grouped-list]_*)]:px-4 [&_[data-slot=select-trigger]:not([data-slot=grouped-list]_*)]:text-base',
+  '[&_[data-slot=textarea]:not([data-slot=grouped-list]_*)]:bg-sheet-raised [&_[data-slot=textarea]:not([data-slot=grouped-list]_*)]:rounded-3xl [&_[data-slot=textarea]:not([data-slot=grouped-list]_*)]:px-4 [&_[data-slot=textarea]:not([data-slot=grouped-list]_*)]:text-base',
   '[&_[data-slot=field-label]]:text-muted-foreground [&_[data-slot=field-label]]:px-1 [&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]]:font-medium',
   '[&_[data-slot=label]]:text-muted-foreground [&_[data-slot=label]]:px-1 [&_[data-slot=label]]:text-base [&_[data-slot=label]]:font-medium',
   // An input with an addon (R$, a search icon): the group is the pill.
-  '[&_[data-slot=input-group]]:h-12 [&_[data-slot=input-group]]:rounded-full [&_[data-slot=input-group]]:bg-sheet-raised [&_[data-slot=input-group]]:px-2 [&_[data-slot=input-group]_[data-slot=input]]:h-auto [&_[data-slot=input-group]_[data-slot=input]]:bg-transparent',
+  '[&_[data-slot=input-group]:not([data-slot=grouped-list]_*)]:h-12 [&_[data-slot=input-group]:not([data-slot=grouped-list]_*)]:rounded-full [&_[data-slot=input-group]:not([data-slot=grouped-list]_*)]:bg-sheet-raised [&_[data-slot=input-group]:not([data-slot=grouped-list]_*)]:px-2 [&_[data-slot=input-group]:not([data-slot=grouped-list]_*)_[data-slot=input]:not([data-slot=grouped-list]_*)]:h-auto [&_[data-slot=input-group]:not([data-slot=grouped-list]_*)_[data-slot=input]:not([data-slot=grouped-list]_*)]:bg-transparent',
 )
 
 /** `DialogContent` class of a phone sheet: full screen under the status bar. */
@@ -219,9 +219,18 @@ function FooterPrimary({
   progress: string
   reading: CreateDialogReading | undefined
 }) {
-  if (reading) return <Button onClick={reading.onEdit}>{reading.editLabel ?? 'Editar'}</Button>
+  // Keyed apart: reusing the node would turn it into the submit in the middle
+  // of its own click, and the edit would be sent as soon as it started.
+  if (reading) {
+    return (
+      <Button key="edit" type="button" onClick={reading.onEdit}>
+        {reading.editLabel ?? 'Editar'}
+      </Button>
+    )
+  }
   return (
     <Button
+      key="submit"
       type="submit"
       form={formId}
       disabled={disabled}
@@ -255,6 +264,21 @@ function PhoneDestructive({
       {action.icon ?? <Trash2 aria-hidden />}
     </button>
   )
+}
+
+// The edit starts at its first field, wherever the reading was scrolled to.
+function fromTheTop(
+  reading: CreateDialogReading | undefined,
+  scroller: React.RefObject<HTMLDivElement | null>,
+): CreateDialogReading | undefined {
+  if (!reading) return undefined
+  return {
+    ...reading,
+    onEdit: () => {
+      reading.onEdit()
+      scroller.current?.scrollTo?.({ top: 0 })
+    },
+  }
 }
 
 const dismissLabelOf = (reading: CreateDialogReading | undefined, cancelLabel: string) =>
@@ -304,11 +328,13 @@ export function CreateDialog({
   dirty = false,
   discard,
   destructiveAction,
-  reading,
+  reading: readingProp,
   onCancel,
   children,
   className,
 }: CreateDialogProps) {
+  const scrollRef = React.useRef<HTMLDivElement>(null)
+  const reading = fromTheTop(readingProp, scrollRef)
   const formId = React.useId()
   const mobile = useMobileState() === true
   const { pending, run } = useSubmitGuard(pendingProp)
@@ -318,7 +344,6 @@ export function CreateDialog({
     onCancel,
     reading,
   })
-  const scrollRef = React.useRef<HTMLDivElement>(null)
   const dismissLabel = dismissLabelOf(reading, cancelLabel)
   const progress = pendingLabel ?? pendingLabelFor(submitLabel)
 
@@ -426,14 +451,19 @@ export function CreateDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={leave.requestOpenChange}>
-        <DialogContent data-slot="create-dialog" className={cn('sm:max-w-md', className)}>
+        <DialogContent
+          ref={scrollRef}
+          data-slot="create-dialog"
+          className={cn('sm:max-w-md', className)}
+        >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             {description ? <DialogDescription>{description}</DialogDescription> : null}
           </DialogHeader>
           {stepper}
           {form}
-          <DialogFooter>
+          {/* In reach however long the form is, when the dialog scrolls. */}
+          <DialogFooter className="bg-popover sticky -bottom-4 z-10">
             {destructiveAction ? (
               <Button
                 variant="ghost"

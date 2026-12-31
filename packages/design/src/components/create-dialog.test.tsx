@@ -362,6 +362,8 @@ describe('CreateDialog reading', () => {
 
     await user.click(screen.getByRole('button', { name: 'Editar' }))
     expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled()
+    // The click that starts the edit never sends it.
+    expect(onSubmit).not.toHaveBeenCalled()
     await user.click(screen.getByRole('button', { name: 'Cancelar' }))
     expect(onClose).not.toHaveBeenCalled()
 
