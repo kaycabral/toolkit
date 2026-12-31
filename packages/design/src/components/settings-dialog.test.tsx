@@ -224,6 +224,25 @@ describe('SettingsDialog on phones', () => {
     expect(screen.getByRole('dialog', { name: 'Profile' })).toBeInTheDocument()
   })
 
+  it('opens a section at its top and brings the list back where it was', async () => {
+    setWidth(400)
+    const user = userEvent.setup()
+    render(
+      <SettingsDialog defaultOpen sections={GROUPED}>
+        body
+      </SettingsDialog>,
+    )
+    const scroller = screen.getByText(
+      (_, element) => element?.getAttribute('data-slot') === 'settings-mobile-scroller',
+    )
+    scroller.scrollTop = 80
+    await user.click(screen.getByRole('button', { name: 'Billing' }))
+    expect(scroller.scrollTop).toBe(0)
+    scroller.scrollTop = 30
+    await user.click(screen.getByRole('button', { name: 'Voltar' }))
+    expect(scroller.scrollTop).toBe(80)
+  })
+
   it('leaves homeHidden sections out of the home, reachable from the account card', async () => {
     setWidth(400)
     const user = userEvent.setup()
