@@ -4,10 +4,11 @@ import userEvent from '@testing-library/user-event'
 import * as React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { CreateDialog, SHEET_DIALOG_CLASS, SheetBar } from './create-dialog'
+import { CreateDialog, SHEET_DIALOG_CLASS } from './create-dialog'
 import { Dialog, DialogContent } from './dialog'
 import { Field, FieldLabel } from './field'
 import { Input } from './input'
+import { SheetBar } from './sheet-bar'
 
 const setWidth = (value: number) =>
   Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value })
@@ -321,5 +322,104 @@ describe('CreateDialog destructive action', () => {
     expect(button).not.toHaveTextContent('Excluir')
     await user.click(button)
     expect(onDelete).toHaveBeenCalledOnce()
+  })
+})
+
+describe('CreateDialog reading', () => {
+  afterEach(() => setWidth(1024))
+
+  function ReadHarness({ onClose, onSubmit }: { onClose: () => void; onSubmit: () => void }) {
+    const [editing, setEditing] = React.useState(false)
+    const [name, setName] = React.useState('Mercado')
+    return (
+      <CreateDialog
+        open
+        onOpenChange={onClose}
+        title={editing ? 'Editar' : 'Transação'}
+        submitLabel="Salvar"
+        dirty={name !== 'Mercado'}
+        onSubmit={onSubmit}
+        reading={editing ? undefined : { onEdit: () => setEditing(true) }}
+        onCancel={() => {
+          setName('Mercado')
+          setEditing(false)
+        }}
+      >
+        <Input aria-label="Nome" value={name} onChange={(e) => setName(e.target.value)} />
+      </CreateDialog>
+    )
+  }
+
+  it.each([390, 1024])('swaps Editar for the submit and comes back on cancel (%i)', async (w) => {
+    setWidth(w)
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    const onSubmit = vi.fn()
+    render(<ReadHarness onClose={onClose} onSubmit={onSubmit} />)
+    expect(screen.queryByRole('button', { name: 'Salvar' })).toBeNull()
+    await user.type(screen.getByLabelText('Nome'), '{Enter}')
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'Editar' }))
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled()
+    // The click that starts the edit never sends it.
+    expect(onSubmit).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(onClose).not.toHaveBeenCalled()
+
+    // Something typed: asks first, then back to reading.
+    await user.click(screen.getByRole('button', { name: 'Editar' }))
+    await user.type(screen.getByLabelText('Nome'), ' novo')
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await user.click(await screen.findByRole('button', { name: 'Descartar' }))
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Nome')).toHaveValue('Mercado')
+
+    await user.click(screen.getByRole('button', { name: 'Fechar' }))
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it.each([390, 1024])('takes its own labels, and closes without an onCancel (%i)', async (w) => {
+    setWidth(w)
+    const user = userEvent.setup()
+    const onOpenChange = vi.fn()
+    const props = { open: true, onOpenChange, title: 'Conta', onSubmit: vi.fn() }
+    const reading = { onEdit: vi.fn(), editLabel: 'Alterar', closeLabel: 'Voltar' }
+    const { rerender } = render(
+      <CreateDialog {...props} reading={reading}>
+        <Input aria-label="Nome" />
+      </CreateDialog>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Alterar' }))
+    expect(reading.onEdit).toHaveBeenCalledOnce()
+    expect(screen.getByRole('button', { name: 'Voltar' })).toBeInTheDocument()
+
+    rerender(
+      <CreateDialog {...props}>
+        <Input aria-label="Nome" />
+      </CreateDialog>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('goes on editing when what was typed is kept', async () => {
+    const user = userEvent.setup()
+    const onCancel = vi.fn()
+    render(
+      <CreateDialog
+        open
+        onOpenChange={vi.fn()}
+        title="Conta"
+        onSubmit={vi.fn()}
+        dirty
+        onCancel={onCancel}
+      >
+        <Input aria-label="Nome" />
+      </CreateDialog>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await user.click(await screen.findByRole('button', { name: 'Continuar editando' }))
+    expect(onCancel).not.toHaveBeenCalled()
   })
 })

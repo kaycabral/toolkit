@@ -10,8 +10,9 @@ import {
   AlertDialogTitle,
 } from './alert-dialog'
 import { Button } from './button'
-import { CreateDialog, SheetBar } from './create-dialog'
+import { CreateDialog } from './create-dialog'
 import { Dialog, DialogContent } from './dialog'
+import { SheetBar } from './sheet-bar'
 import { RoutedEditorSheet } from './sheet-dialog'
 import { SubmitButton } from './submit-button'
 

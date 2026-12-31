@@ -41,6 +41,23 @@ describe('Select', () => {
     expect(trigger).toHaveTextContent('Selecione')
   })
 
+  it('shows the value alone when plain', () => {
+    render(
+      <Select defaultValue="a">
+        <SelectTrigger aria-label="Categoria" variant="plain">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a">Mercado</SelectItem>
+        </SelectContent>
+      </Select>,
+    )
+    const trigger = screen.getByRole('combobox', { name: 'Categoria' })
+    expect(trigger).toHaveAttribute('data-variant', 'plain')
+    expect(trigger).toHaveClass('w-auto', 'border-transparent')
+    expect(trigger).not.toHaveClass('w-full')
+  })
+
   it('lets a long picked label shrink and truncate instead of widening the trigger', () => {
     const bank = 'Banco Inter Empresarial'
     render(

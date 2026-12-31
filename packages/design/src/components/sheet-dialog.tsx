@@ -4,8 +4,9 @@ import type * as React from 'react'
 
 import { useMobileState } from '../hooks/use-mobile'
 import { cn } from '../lib/cn'
-import { SHEET_DIALOG_CLASS, SheetBar } from './create-dialog'
+import { SHEET_DIALOG_CLASS } from './create-dialog'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './dialog'
+import { SheetBar } from './sheet-bar'
 
 /*
  * Dialogs that aren't a single "create" submit (an invite that hands out a
