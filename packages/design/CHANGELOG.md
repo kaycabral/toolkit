@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.74.1
+
+### Patch Changes
+
+- [#351](https://github.com/kaycabral/toolkit/pull/351) [`4b10e9e`](https://github.com/kaycabral/toolkit/commit/4b10e9edfb48c620e967b199b9ab7015420e4f8f) Thanks [@kaycabral](https://github.com/kaycabral)! - Phones: a settings section opens at its top even when the list was scrolled, and the list comes back where it was left.
+
 ## 0.74.0
 
 ### Minor Changes
