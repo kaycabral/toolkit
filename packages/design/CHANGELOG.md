@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.70.0
+
+### Minor Changes
+
+- [#341](https://github.com/kaycabral/toolkit/pull/341) [`f2512fd`](https://github.com/kaycabral/toolkit/commit/f2512fd1d78042d6261bbd065abd352d26cbd3a7) Thanks [@kaycabral](https://github.com/kaycabral)! - On phones a `Select` opens as the same card as a menu (44px rows, the check on the left, at most 60% of the screen), and the `destructiveAction` of a `CreateDialog` is a red row after the form instead of a trash icon in the bar (`phoneLabel` names it there).
+
 ## 0.69.0
 
 ### Minor Changes
