@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.71.0
+
+### Minor Changes
+
+- [#343](https://github.com/kaycabral/toolkit/pull/343) [`c022e87`](https://github.com/kaycabral/toolkit/commit/c022e877ec40ae2f1a13a60bee1be34f002c7173) Thanks [@kaycabral](https://github.com/kaycabral)! - `FloatingAction`, the phone search bar and the install banner sit lower on phones with a home indicator, 28pt from the edge as in Apple's apps. New `--safe-bottom` and `bottom-safe` for the actions an app floats beside them.
+
 ## 0.70.0
 
 ### Minor Changes
