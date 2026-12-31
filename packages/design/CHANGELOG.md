@@ -1,5 +1,11 @@
 # @cbrl/design
 
+## 0.74.0
+
+### Minor Changes
+
+- [#349](https://github.com/kaycabral/toolkit/pull/349) [`f79a60f`](https://github.com/kaycabral/toolkit/commit/f79a60f7195189d66c2aaa86f4bea38dcb73263d) Thanks [@kaycabral](https://github.com/kaycabral)! - Select options with an icon keep it beside the text, on one line. A long name in the settings truncates instead of widening the section.
+
 ## 0.73.0
 
 ### Minor Changes
