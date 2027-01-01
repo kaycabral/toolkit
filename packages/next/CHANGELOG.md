@@ -1,5 +1,11 @@
 # @cbrl/next
 
+## 0.9.0
+
+### Minor Changes
+
+- [#361](https://github.com/kaycabral/toolkit/pull/361) [`20e1488`](https://github.com/kaycabral/toolkit/commit/20e1488aaa5644438a37cb03599cdf998c1a3681) Thanks [@kaycabral](https://github.com/kaycabral)! - `WebAnalytics` takes the `utm_*` tags off the address bar once the origin of the visit is stored, so a copied or bookmarked link does not credit it again. `cleanUrlOn` limits it to some landing pages.
+
 ## 0.8.0
 
 ### Minor Changes
