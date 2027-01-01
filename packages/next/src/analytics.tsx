@@ -4,9 +4,13 @@
  * Cookieless Vercel Web Analytics with URL redaction. Every page view goes
  * through `redactAnalyticsUrl` before it leaves the browser: query string and
  * fragment are always dropped, and path segments of the listed routes are
- * replaced by their `[placeholder]`.
+ * replaced by their `[placeholder]`. The first page view of a tab also reports
+ * where the visit came from, as an `arrival` event.
  */
+import { track } from '@vercel/analytics'
 import { Analytics, type BeforeSendEvent } from '@vercel/analytics/next'
+import { useEffect, useState } from 'react'
+import { currentArrival } from './attribution'
 
 export type { BeforeSendEvent }
 
@@ -58,6 +62,37 @@ export function createAnalyticsBeforeSend(
   }
 }
 
+const REPORTED_KEY = 'cbrl:arrival-reported'
+
+/** True once per tab; with storage blocked, whenever asked. */
+function claimReport(): boolean {
+  try {
+    if (window.sessionStorage.getItem(REPORTED_KEY) !== null) return false
+    window.sessionStorage.setItem(REPORTED_KEY, '1')
+  } catch {
+    return true
+  }
+  return true
+}
+
+/**
+ * Wraps a `beforeSend` so the first page view also sends `arrival` with the
+ * channel, source and tags of the visit (nothing when they are unknown). It
+ * goes out from inside the hook because only then is the redaction surely in
+ * place: an event queued earlier could carry the raw URL.
+ */
+export function withArrivalReport(beforeSend: AnalyticsBeforeSend): AnalyticsBeforeSend {
+  let done = false
+  return (event) => {
+    if (!done && event.type === 'pageview') {
+      done = true
+      const arrival = currentArrival()
+      if (arrival && claimReport()) queueMicrotask(() => track('arrival', arrival))
+    }
+    return beforeSend(event)
+  }
+}
+
 export type WebAnalyticsProps = {
   /** Routes whose private ids are replaced by the placeholder, e.g. `'/orders/[id]'`. */
   redactRoutes?: readonly string[]
@@ -65,7 +100,16 @@ export type WebAnalyticsProps = {
   beforeSend?: AnalyticsBeforeSend
 }
 
-/** `<Analytics />` from `@vercel/analytics/next` with the URL redaction applied. */
+/**
+ * `<Analytics />` from `@vercel/analytics/next` with the URL redaction applied
+ * and the `arrival` event (see `@cbrl/next/attribution`).
+ */
 export function WebAnalytics({ redactRoutes, beforeSend }: WebAnalyticsProps) {
-  return <Analytics beforeSend={createAnalyticsBeforeSend(redactRoutes, beforeSend)} />
+  const [send] = useState(() =>
+    withArrivalReport(createAnalyticsBeforeSend(redactRoutes, beforeSend)),
+  )
+  // Before any client navigation drops the tags or the referrer, and even when
+  // a blocker stops the analytics script.
+  useEffect(() => void currentArrival(), [])
+  return <Analytics beforeSend={send} />
 }
