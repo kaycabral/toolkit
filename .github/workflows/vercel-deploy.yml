@@ -199,13 +199,32 @@ jobs:
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "### Vercel $TARGET: $url" >> "$GITHUB_STEP_SUMMARY"
 
+      # Through the API: `vercel promote` first looks up the token's user, which
+      # a token scoped to one project (the least it needs) may not read.
       - name: Promote to the production domains
         if: inputs.environment == 'production' && inputs.promote
         env:
           URL: ${{ steps.deploy.outputs.url }}
         run: |
-          $VERCEL promote "$URL" --yes --timeout=5m --token="$VERCEL_TOKEN"
-          echo "Promoted $URL" >> "$GITHUB_STEP_SUMMARY"
+          api() {
+            curl -sS --fail-with-body --retry 3 --max-time 30 -H @- "$@" <<<"Authorization: Bearer $VERCEL_TOKEN"
+          }
+          base=https://api.vercel.com
+          team="teamId=$VERCEL_ORG_ID"
+          id=$(api "$base/v13/deployments/${URL#https://}?$team" | jq -er .id)
+          api -X POST "$base/v10/projects/$VERCEL_PROJECT_ID/promote/$id?$team" >/dev/null
+          for _ in $(seq 1 60); do
+            live=$(api "$base/v9/projects/$VERCEL_PROJECT_ID?$team" | jq -r '.targets.production.id // empty')
+            states=$(api "$base/v1/projects/$VERCEL_PROJECT_ID/promote/aliases?$team" | jq -r '[.aliases[]?.status] | unique | join(" ")')
+            case "$states" in *failed*) echo "::error::A production domain was not moved."; exit 1 ;; esac
+            if [ "$live" = "$id" ] && [ "$states" = completed ]; then
+              echo "Promoted $URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Promotion not confirmed in 5 minutes (production: ${live:-none}, domains: ${states:-none})."
+          exit 1
 
       - name: Comment the preview URL on the PR
         if: inputs.environment == 'preview' && inputs.comment && github.event.pull_request.number
