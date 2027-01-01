@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { classifyArrival, currentArrival, parseArrival } from './attribution'
+import { classifyArrival, currentArrival, parseArrival, withoutTags } from './attribution'
 
 const URL_ = 'https://www.app.example/'
 const untagged = { medium: null, campaign: null }
@@ -133,5 +133,20 @@ describe('currentArrival', () => {
     }
     stubBrowser(URL_, 'https://github.com/', { getItem: blocked, setItem: blocked })
     expect(currentArrival()).toMatchObject({ source: 'github' })
+    window.location.href = `${URL_}?utm_source=linkedin`
+    expect(currentArrival()).toMatchObject({ source: 'github' })
+  })
+})
+
+describe('withoutTags', () => {
+  it.each([
+    ['?utm_source=linkedin&utm_medium=profile', ''],
+    ['?q=a%20b&utm_source=x&page=2', '?q=a%20b&page=2'],
+    ['?UTM_Source=x&q=1+2', '?q=1+2'],
+    ['?q=utm_source', '?q=utm_source'],
+    ['?a&&b', '?a&&b'],
+    ['', ''],
+  ])('turns %j into %j', (search, clean) => {
+    expect(withoutTags(search)).toBe(clean)
   })
 })

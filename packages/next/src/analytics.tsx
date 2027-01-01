@@ -5,12 +5,13 @@
  * through `redactAnalyticsUrl` before it leaves the browser: query string and
  * fragment are always dropped, and path segments of the listed routes are
  * replaced by their `[placeholder]`. The first page view of a tab also reports
- * where the visit came from, as an `arrival` event.
+ * where the visit came from, as an `arrival` event, and then the `utm_*` tags
+ * leave the address bar.
  */
 import { track } from '@vercel/analytics'
 import { Analytics, type BeforeSendEvent } from '@vercel/analytics/next'
 import { useEffect, useState } from 'react'
-import { currentArrival } from './attribution'
+import { cleanAddressBar, currentArrival } from './attribution'
 
 export type { BeforeSendEvent }
 
@@ -98,18 +99,36 @@ export type WebAnalyticsProps = {
   redactRoutes?: readonly string[]
   /** Runs after the redaction, with the already-redacted event. */
   beforeSend?: AnalyticsBeforeSend
+  /**
+   * Landing pages whose address loses its `utm_*` tags, e.g. `['/', '/pricing']`.
+   * Every page when left out; list them when other pages read the tags themselves.
+   */
+  cleanUrlOn?: readonly string[]
+}
+
+function cleansUrl(pathname: string, pages: readonly string[] | undefined): boolean {
+  return pages === undefined || pages.includes(pathname)
 }
 
 /**
  * `<Analytics />` from `@vercel/analytics/next` with the URL redaction applied
  * and the `arrival` event (see `@cbrl/next/attribution`).
  */
-export function WebAnalytics({ redactRoutes, beforeSend }: WebAnalyticsProps) {
+export function WebAnalytics({ redactRoutes, beforeSend, cleanUrlOn }: WebAnalyticsProps) {
   const [send] = useState(() =>
     withArrivalReport(createAnalyticsBeforeSend(redactRoutes, beforeSend)),
   )
   // Before any client navigation drops the tags or the referrer, and even when
   // a blocker stops the analytics script.
   useEffect(() => void currentArrival(), [])
+  // A tick later: the Next.js router takes over `history` in an effect of its
+  // own, and a change made before that would be undone. Landing page only.
+  const [pages] = useState(cleanUrlOn)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (cleansUrl(window.location.pathname, pages)) cleanAddressBar()
+    })
+    return () => clearTimeout(timer)
+  }, [pages])
   return <Analytics beforeSend={send} />
 }

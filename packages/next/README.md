@@ -260,6 +260,11 @@ run no JavaScript, so they never show up here.
 app, for the whole tab: it survives an OAuth redirect, so a sign-up can record
 it. Validate it with `parseArrival` on the server.
 
+Once the origin is stored, the `utm_*` tags leave the address bar (the other
+parameters stay), so a link copied or bookmarked from there does not credit the
+same origin again. If some pages read the tags themselves, list the landing pages
+to clean: `<WebAnalytics cleanUrlOn={['/', '/pricing']} />`.
+
 ## Rolling out an enforced CSP
 
 1. Ship `cspMode: 'report-only'` **with** `reportPath` and the `cspReportRoute`

@@ -152,6 +152,9 @@ function stored(): Arrival | null | undefined {
   }
 }
 
+/** The answer of a page whose storage is blocked: the tags may have left its URL since. */
+const unstored = new WeakMap<object, Arrival | null>()
+
 /**
  * Browser only. Where this tab's visit came from, decided on its first page and
  * remembered until the tab closes: later navigations and the way back from a
@@ -160,11 +163,36 @@ function stored(): Arrival | null | undefined {
 export function currentArrival(): Arrival | null {
   const known = stored()
   if (known !== undefined) return known
+  const remembered = unstored.get(window)
+  if (remembered !== undefined) return remembered
   const arrival = classifyArrival(window.location.href, document.referrer)
   try {
     window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(arrival))
   } catch {
     // Storage is blocked: the answer holds for this page only.
+    unstored.set(window, arrival)
   }
   return arrival
+}
+
+/** The search string without its `utm_*` tags; the rest keeps its exact spelling. */
+export function withoutTags(search: string): string {
+  const pairs = search.replace(/^\?/, '').split('&')
+  const kept = pairs.filter((pair) => !pair.toLowerCase().startsWith('utm_'))
+  if (kept.length === pairs.length) return search
+  return kept.length > 0 ? `?${kept.join('&')}` : ''
+}
+
+/**
+ * Browser only. Remembers the arrival, then takes the `utm_*` tags off the
+ * address bar, so a copied or bookmarked link does not credit this origin again.
+ * The null state lets Next.js keep its own history entry and learn the new URL.
+ */
+export function cleanAddressBar(): void {
+  currentArrival()
+  const { origin, pathname, search, hash } = window.location
+  const clean = withoutTags(search)
+  if (clean !== search) {
+    window.history.replaceState(null, '', `${origin}${pathname}${clean}${hash}`)
+  }
 }
