@@ -1,7 +1,15 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createAnalyticsBeforeSend, redactAnalyticsUrl, WebAnalytics } from './analytics'
+import {
+  createAnalyticsBeforeSend,
+  redactAnalyticsUrl,
+  WebAnalytics,
+  withArrivalReport,
+} from './analytics'
+
+const track = vi.hoisted(() => vi.fn())
+vi.mock('@vercel/analytics', () => ({ track }))
 
 const ORIGIN = 'https://app.example'
 const ROUTES = ['/orders/new', '/orders/[id]', '/invites/[orgId]/[inviteId]']
@@ -61,5 +69,63 @@ describe('createAnalyticsBeforeSend', () => {
 describe('WebAnalytics', () => {
   it('renders without markup on the server', () => {
     expect(renderToStaticMarkup(<WebAnalytics redactRoutes={ROUTES} />)).toBe('')
+  })
+})
+
+describe('withArrivalReport', () => {
+  const pageview = { type: 'pageview', url: `${ORIGIN}/?utm_source=linkedin` } as const
+  const items = new Map<string, string>()
+
+  function stubBrowser(referrer: string, setItem?: () => never): void {
+    vi.stubGlobal('document', { referrer })
+    vi.stubGlobal('window', {
+      location: { href: `${ORIGIN}/` },
+      sessionStorage: {
+        getItem: (key: string) => items.get(key) ?? null,
+        setItem: setItem ?? ((key: string, value: string) => void items.set(key, value)),
+      },
+    })
+  }
+
+  beforeEach(() => {
+    items.clear()
+    track.mockClear()
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('reports the arrival once per tab, keeping the redaction', async () => {
+    stubBrowser('https://chatgpt.com/')
+    const send = withArrivalReport(createAnalyticsBeforeSend())
+    expect(send(pageview)).toEqual({ type: 'pageview', url: `${ORIGIN}/` })
+    send(pageview)
+    withArrivalReport(createAnalyticsBeforeSend())(pageview)
+    await Promise.resolve()
+    expect(track).toHaveBeenCalledTimes(1)
+    expect(track).toHaveBeenCalledWith('arrival', {
+      channel: 'ai',
+      source: 'chatgpt',
+      medium: null,
+      campaign: null,
+    })
+  })
+
+  it('reports nothing for a custom event or an unknown origin', async () => {
+    stubBrowser('')
+    const send = withArrivalReport(createAnalyticsBeforeSend())
+    send({ type: 'event', url: `${ORIGIN}/` })
+    send(pageview)
+    await Promise.resolve()
+    expect(track).not.toHaveBeenCalled()
+  })
+
+  it('still reports once per page when storage is blocked', async () => {
+    stubBrowser('https://github.com/', () => {
+      throw new Error('blocked')
+    })
+    const send = withArrivalReport(createAnalyticsBeforeSend())
+    send(pageview)
+    send(pageview)
+    await Promise.resolve()
+    expect(track).toHaveBeenCalledTimes(1)
   })
 })

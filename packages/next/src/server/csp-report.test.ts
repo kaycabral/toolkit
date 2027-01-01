@@ -166,12 +166,14 @@ describe('cspReportRoute', () => {
         controller.close()
       },
     })
-    const undeclared = new Request('https://a.com/', {
+    // Node needs `duplex` for a stream body; the DOM types do not list it.
+    const streaming = {
       method: 'POST',
       body: stream,
       headers: { 'content-type': 'application/csp-report' },
       duplex: 'half',
-    })
+    }
+    const undeclared = new Request('https://a.com/', streaming)
     expect((await POST(undeclared)).status).toBe(413)
   })
 

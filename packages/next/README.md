@@ -10,6 +10,8 @@ Building blocks every Next.js 16 app here repeats, in one place:
 - **`@cbrl/next/pages`** (Client Components): `ErrorPage`, `NotFoundPage`, `GlobalError`.
 - **`@cbrl/next/analytics`** (Client Component): `WebAnalytics`, cookieless Vercel
   Web Analytics that strips query/fragment and redacts private ids from URLs.
+- **`@cbrl/next/attribution`** (client-safe): where a visit came from (search,
+  social, AI assistant, tagged link), without cookies.
 - **`@cbrl/next`** (isomorphic, safe in Client Components): `safeNext`, the
   open-redirect guard for `?next=` params.
 
@@ -236,6 +238,27 @@ import { WebAnalytics } from '@cbrl/next/analytics'
 `beforeSend` runs after the redaction with the redacted event (return `null` to
 drop it). `redactAnalyticsUrl(url, routes)` and `createAnalyticsBeforeSend(routes,
 hook)` are exported for tests and custom wiring.
+
+### Where visits come from
+
+The first page view of a tab also sends an `arrival` custom event (Vercel Pro)
+with `channel` (`ai`, `search`, `social`, `referral`, `campaign`), `source`
+(`chatgpt`, `google`, `linkedin`, the referring host…), `medium` and `campaign`.
+Visits with no known origin send nothing. Tag the links you publish:
+
+```
+https://app.example/?utm_source=linkedin&utm_medium=profile
+```
+
+Tags are short slugs (`a-z 0-9 . _ -`, 64 characters); anything else, such as an
+email, is dropped. The page URL itself is still sent without its query string.
+An assistant is recognised by its referrer or by the `utm_source` it adds; a
+visit from Google's AI answers looks like any other Google visit, and crawlers
+run no JavaScript, so they never show up here.
+
+`currentArrival()` from `@cbrl/next/attribution` gives the same answer to the
+app, for the whole tab: it survives an OAuth redirect, so a sign-up can record
+it. Validate it with `parseArrival` on the server.
 
 ## Rolling out an enforced CSP
 
