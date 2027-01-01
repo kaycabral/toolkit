@@ -1,5 +1,11 @@
 # @cbrl/next
 
+## 0.8.0
+
+### Minor Changes
+
+- [#358](https://github.com/kaycabral/toolkit/pull/358) [`e57d36b`](https://github.com/kaycabral/toolkit/commit/e57d36b409c270893d41a838b4c1a71fe51aaecf) Thanks [@kaycabral](https://github.com/kaycabral)! - `WebAnalytics` reports where a visit came from: one `arrival` custom event per tab with the channel (AI assistant, search, social, referral, campaign), source, medium and campaign, without cookies and with the URL still redacted. `@cbrl/next/attribution` exposes `currentArrival`, `classifyArrival` and `parseArrival` so an app can keep the origin of a sign-up.
+
 ## 0.7.0
 
 ### Minor Changes
